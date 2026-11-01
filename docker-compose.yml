@@ -1,0 +1,84 @@
+# ==============================================================================
+# HealthNex Production Cluster Orchestration (Docker Compose)
+# High-Availability Dual-Node Setup with Nginx Least-Connections Load Balancing
+# ==============================================================================
+
+version: '3.8'
+
+services:
+  # Upstream Application Instance 1
+  app1:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: healthnex-app-1
+    restart: always
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - NEXT_PUBLIC_CONVEX_URL=${NEXT_PUBLIC_CONVEX_URL}
+      - JWT_SECRET=${JWT_SECRET}
+      - CRON_SECRET=${CRON_SECRET}
+      - GOOGLE_AI_API_KEY=${GOOGLE_AI_API_KEY}
+    networks:
+      - healthnex-internal
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1:3000/api/ready"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 15s
+
+  # Upstream Application Instance 2 (Redundant Replica)
+  app2:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: healthnex-app-2
+    restart: always
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - NEXT_PUBLIC_CONVEX_URL=${NEXT_PUBLIC_CONVEX_URL}
+      - JWT_SECRET=${JWT_SECRET}
+      - CRON_SECRET=${CRON_SECRET}
+      - GOOGLE_AI_API_KEY=${GOOGLE_AI_API_KEY}
+    networks:
+      - healthnex-internal
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1:3000/api/ready"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 15s
+
+  # Reverse Proxy & Load Balancer
+  loadbalancer:
+    image: nginx:1.25-alpine
+    container_name: healthnex-loadbalancer
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      app1:
+        condition: service_healthy
+      app2:
+        condition: service_healthy
+    networks:
+      - healthnex-internal
+      - healthnex-public
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1/api/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+networks:
+  healthnex-internal:
+    driver: bridge
+    internal: true
+  healthnex-public:
+    driver: bridge
