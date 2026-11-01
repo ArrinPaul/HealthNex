@@ -102,3 +102,4 @@ tmp/
 # AI Agent Skills
 .agents/
 skills-lock.json
+.impeccable/

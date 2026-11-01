@@ -212,25 +212,23 @@ export default function DedicatedChatbotPage() {
   return (
     <ProtectedRoute>
       <div className="flex flex-col h-[calc(100vh-6rem)] max-h-[850px] gap-4 text-left animate-in fade-in duration-500 relative">
-        {/* Glow decorations */}
-        <div className="absolute top-0 right-1/4 w-96 h-96 bg-primary/5 rounded-full blur-[120px] pointer-events-none -z-10" />
-        <div className="absolute bottom-0 left-1/4 w-80 h-80 bg-emerald-500/5 rounded-full blur-[100px] pointer-events-none -z-10" />
+                <div className="absolute bottom-0 left-1/4 w-80 h-80 bg-emerald-500/5 rounded-full blur-[100px] pointer-events-none -z-10" />
 
         {/* Header section */}
         <div className="flex items-center justify-between pb-3 border-b border-border/40 shrink-0">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center border border-primary/20 shrink-0">
-              <Bot className="w-5.5 h-5.5 text-primary animate-pulse-subtle" />
+              <Bot className="w-5.5 h-5.5 text-primary " />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-xl font-bold tracking-tight text-foreground">Health AI Assistant</h1>
+                <h1 className="text-xl font-bold tracking-tight text-foreground">Public Health Guidance Assistant</h1>
                 <Badge className="bg-emerald-500/10 text-emerald-400 border-emerald-500/20 text-[8px] font-bold uppercase tracking-wider">
                   AI Powered
                 </Badge>
               </div>
-              <p className="text-[10px] text-muted-foreground mt-0.5 uppercase tracking-wider font-mono">
-                Public Health Guidance &amp; Symptom Support
+              <p className="text-xs text-muted-foreground mt-0.5">
+                Automated community health advisory · Non-diagnostic · Emergency: Dial 108
               </p>
             </div>
           </div>
@@ -249,7 +247,7 @@ export default function DedicatedChatbotPage() {
         </div>
 
         {/* Chat Interface Container */}
-        <div className="flex-1 min-h-0 flex flex-col overflow-hidden rounded-2xl bg-transparent">
+        <div className="flex-1 min-h-0 flex flex-col overflow-hidden rounded-xl border border-border/70 bg-card/40 shadow-sm">
           {/* Scrollable message box */}
           <div className="flex-1 overflow-y-auto p-5 space-y-4 scrollbar-thin text-xs">
             <AnimatePresence initial={false}>

@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Users, Stethoscope, MapPin, CheckCircle2, Upload, FileText } from 'lucide-react';
+import { Users, Stethoscope, MapPin, CheckCircle2, Upload, FileText, ShieldAlert, Radio } from 'lucide-react';
 import ThemeToggle from '@/components/layout/ThemeToggle';
 import Logo from '@/components/layout/Logo';
 import { PasswordInput } from '@/components/ui/PasswordInput';
@@ -83,103 +83,140 @@ export default function RegisterPage() {
   };
 
   const roles = [
-    { value: 'public-user', label: 'Public User', icon: Users, desc: 'View trends, education & decentralized reporting' },
-    { value: 'health-worker', label: 'Health Professional', icon: Stethoscope, desc: 'Medical verification & response' }
+    { value: 'public-user', label: 'Public Citizen Access', icon: Users, desc: 'Decentralized symptom logging, water alerts, and local triage' },
+    { value: 'health-worker', label: 'Field Health Worker', icon: Stethoscope, desc: 'Clinical verification, outbreak escalation, and sensory nodes' }
   ];
 
   return (
     <div className="min-h-screen flex flex-col md:flex-row bg-background overflow-hidden relative">
-      {/* Visual Side */}
-      <div className="hidden md:flex flex-1 relative items-center justify-center p-16 overflow-hidden bg-slate-950">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,var(--primary)_0%,transparent_70%)] opacity-10" />
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff05_1px,transparent_1px),linear-gradient(to_bottom,#ffffff05_1px,transparent_1px)] bg-[size:40px_40px]" />
-        
-        <div className="relative z-10 space-y-10 max-w-lg">
-           <Logo size="xl" className="dark:text-white" />
-           <div className="space-y-4">
-              <h2 className="text-4xl lg:text-5xl font-bold tracking-tight text-white leading-tight">
-                Join the <br />
-                <span className="text-primary">community.</span>
-              </h2>
-              <p className="text-slate-400 text-base leading-relaxed">
-                Help protect and inform your community through collaborative health monitoring.
-              </p>
-           </div>
+      {/* Swiss Editorial Institutional Side */}
+      <div className="hidden md:flex flex-1 relative flex-col justify-between p-12 lg:p-16 bg-zinc-950 border-r border-border/40 text-zinc-100">
+        <div className="space-y-12 max-w-lg">
+          <Logo size="xl" className="text-white" />
 
-           <div className="space-y-3">
-              {['Encrypted data', 'Real-time sync', 'AI-powered insights'].map((text, i) => (
-                <div key={i} className="flex items-center gap-3 text-white text-sm">
-                   <CheckCircle2 className="w-4 h-4 text-primary" />
-                   {text}
-                </div>
-              ))}
-           </div>
+          <div className="space-y-4">
+            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-zinc-900 border border-zinc-800 text-[11px] font-medium text-zinc-400">
+              Community Health Infrastructure
+            </div>
+            <h2 className="text-3xl lg:text-4xl font-semibold tracking-tight text-white leading-tight">
+              Join the regional surveillance network.
+            </h2>
+            <p className="text-zinc-400 text-sm leading-relaxed">
+              Every citizen and clinician acts as an observational sensor node. Help protect communities through coordinated ground reporting.
+            </p>
+          </div>
+
+          <div className="space-y-4 pt-4 border-t border-zinc-800/80">
+            <div className="flex items-start gap-3">
+              <div className="w-8 h-8 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center shrink-0 mt-0.5 text-zinc-300">
+                <Radio className="w-4 h-4 text-sky-400" />
+              </div>
+              <div>
+                <h4 className="text-xs font-semibold text-zinc-200">Decentralized Triage</h4>
+                <p className="text-[11px] text-zinc-400 leading-normal">
+                  Community-level water quality reports and cluster alerts processed instantly via zero-latency cloud queries.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3">
+              <div className="w-8 h-8 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center shrink-0 mt-0.5 text-zinc-300">
+                <ShieldAlert className="w-4 h-4 text-emerald-400" />
+              </div>
+              <div>
+                <h4 className="text-xs font-semibold text-zinc-200">Institutional Credential Gating</h4>
+                <p className="text-[11px] text-zinc-400 leading-normal">
+                  Health Professional tier requires institutional credential verification reviewed by registered public health admins.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3">
+              <div className="w-8 h-8 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center shrink-0 mt-0.5 text-zinc-300">
+                <CheckCircle2 className="w-4 h-4 text-amber-400" />
+              </div>
+              <div>
+                <h4 className="text-xs font-semibold text-zinc-200">Zero-Leakage Privacy Policy</h4>
+                <p className="text-[11px] text-zinc-400 leading-normal">
+                  Credential storage strictly authenticated via server-side streaming proxies with no public blob URLs.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="pt-8 border-t border-zinc-900 flex items-center justify-between text-[11px] text-zinc-500 font-mono">
+          <span>Identity Verification Protocol · v2.4</span>
+          <span>Convex Zero-Trust</span>
         </div>
       </div>
 
       {/* Form Side */}
-      <div className="flex-1 flex flex-col items-center justify-center p-6 md:p-12 lg:p-24 relative overflow-y-auto">
+      <div className="flex-1 flex flex-col items-center justify-center p-6 md:p-12 lg:p-24 relative overflow-y-auto bg-background">
         <div className="absolute top-8 right-8 flex items-center gap-6">
-           <ThemeToggle />
-           <Button asChild variant="ghost" className="text-[10px] font-bold uppercase tracking-widest">
-             <Link href="/">Close</Link>
-           </Button>
+          <ThemeToggle />
+          <Button asChild variant="ghost" className="text-xs font-medium">
+            <Link href="/">Back to Home</Link>
+          </Button>
         </div>
 
         <motion.div 
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
-          className="w-full max-w-md space-y-8 py-12"
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3 }}
+          className="w-full max-w-md space-y-6 py-8"
         >
-          <div className="space-y-2">
-             <div className="text-xs text-muted-foreground mb-2">
-               Step {step} of {role === 'health-worker' ? 3 : 2}
-             </div>
-             <h1 className="text-3xl font-bold tracking-tight">
-               {step === 1 ? 'Create Account' : step === 2 ? 'Set Up Profile' : 'Verify Identity'}
-             </h1>
-             <p className="text-muted-foreground text-sm">
-               {step === 1 ? 'Enter your details to get started.' : step === 2 ? 'Choose your role and set a password.' : 'Upload your professional credentials.'}
-             </p>
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2">
+              <span className="px-2 py-0.5 rounded text-[10px] font-mono font-medium bg-secondary text-secondary-foreground">
+                Step {step} of {role === 'health-worker' ? 3 : 2}
+              </span>
+            </div>
+            <h1 className="text-2xl font-bold tracking-tight text-foreground">
+              {step === 1 ? 'Create Account' : step === 2 ? 'Profile & Tier' : 'Professional Verification'}
+            </h1>
+            <p className="text-xs text-muted-foreground">
+              {step === 1 ? 'Provide your baseline account credentials.' : step === 2 ? 'Select your operational role and location.' : 'Upload official institutional or medical accreditation.'}
+            </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-8">
+          <form onSubmit={handleSubmit} className="space-y-6 p-6 rounded-xl border border-border/70 bg-card/50 shadow-sm">
             <AnimatePresence mode="wait">
               {step === 1 && (
                 <motion.div 
                   key="step1"
-                  initial={{ opacity: 0, x: -20 }}
+                  initial={{ opacity: 0, x: -12 }}
                   animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: 20 }}
-                  className="space-y-6"
+                  exit={{ opacity: 0, x: 12 }}
+                  className="space-y-4"
                 >
-                  <div className="space-y-2">
-                    <Label htmlFor="name" className="text-sm font-medium">Full Name</Label>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="name" className="text-xs font-medium">Full Name</Label>
                     <Input
                       id="name"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       required
-                      placeholder="John Doe"
-                      className="h-11 rounded-xl"
+                      placeholder="Jane Doe"
+                      className="h-10 rounded-lg text-xs"
                     />
                   </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="email" className="text-sm font-medium">Email</Label>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="email" className="text-xs font-medium">Email Address</Label>
                     <Input
                       id="email"
                       type="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       required
-                      placeholder="you@example.com"
-                      className="h-11 rounded-xl"
+                      placeholder="jane@organization.org"
+                      className="h-10 rounded-lg text-xs"
                     />
                   </div>
                   <div className="text-right pt-2">
-                     <Button type="button" onClick={handleNext} className="h-10 px-6 rounded-xl font-medium">
-                        Continue
-                     </Button>
+                    <Button type="button" onClick={handleNext} className="h-9 px-5 rounded-lg text-xs font-medium">
+                      Continue to Role
+                    </Button>
                   </div>
                 </motion.div>
               )}
@@ -187,65 +224,62 @@ export default function RegisterPage() {
               {step === 2 && (
                 <motion.div 
                   key="step2"
-                  initial={{ opacity: 0, x: 20 }}
+                  initial={{ opacity: 0, x: 12 }}
                   animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -20 }}
-                  className="space-y-8"
+                  exit={{ opacity: 0, x: -12 }}
+                  className="space-y-4"
                 >
-                  <div className="space-y-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="password" className="text-sm font-medium">Password</Label>
+                  <div className="space-y-3.5">
+                    <div className="space-y-1.5">
+                      <Label htmlFor="password" className="text-xs font-medium">Password</Label>
                       <PasswordInput
                         id="password"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         required
-                        className="h-11 rounded-xl"
+                        className="h-10 rounded-lg text-xs"
                       />
                       <PasswordStrengthIndicator password={password} />
                     </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="confirm" className="text-sm font-medium">Confirm Password</Label>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="confirm" className="text-xs font-medium">Confirm Password</Label>
                       <Input
                         id="confirm"
                         type="password"
                         value={confirmPassword}
                         onChange={(e) => setConfirmPassword(e.target.value)}
                         required
-                        placeholder="••••••••"
-                        className="h-11 rounded-xl"
+                        placeholder="••••••••••••"
+                        className="h-10 rounded-lg text-xs"
                       />
                     </div>
-                    <div className="space-y-3">
-                      <Label className="text-sm font-medium">Role</Label>
-                      <div className="text-xs bg-amber-500/10 border border-amber-500/20 text-amber-600 p-3 rounded-lg">
-                        All accounts start with Public access. Your requested role will be reviewed by an admin.
-                      </div>
+                    <div className="space-y-2 pt-1">
+                      <Label className="text-xs font-medium">Select Operational Role</Label>
                       <div className="grid gap-2">
-                         {roles.map((r) => (
-                           <button
-                             key={r.value}
-                             type="button"
-                             onClick={() => setRole(r.value as UserRole)}
-                             className={`flex items-center gap-3 p-3 rounded-xl border text-left transition-all ${
-                               role === r.value 
-                                 ? 'bg-primary/10 border-primary shadow-sm' 
-                                 : 'bg-secondary border-border hover:border-primary/40'
-                             }`}
-                           >
-                              <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${role === r.value ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}>
-                                 <r.icon className="w-4 h-4" />
-                              </div>
-                              <div>
-                                 <div className="font-medium text-sm">{r.label}</div>
-                                 <p className="text-xs text-muted-foreground">{r.desc}</p>
-                              </div>
-                           </button>
-                         ))}
+                        {roles.map((r) => (
+                          <button
+                            key={r.value}
+                            type="button"
+                            onClick={() => setRole(r.value as UserRole)}
+                            className={`flex items-start gap-3 p-3 rounded-lg border text-left transition-colors ${
+                              role === r.value 
+                                ? 'bg-primary/5 border-primary shadow-xs' 
+                                : 'bg-background border-border/80 hover:border-border'
+                            }`}
+                          >
+                            <div className={`w-8 h-8 rounded-md flex items-center justify-center shrink-0 mt-0.5 ${role === r.value ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}>
+                              <r.icon className="w-4 h-4" />
+                            </div>
+                            <div>
+                              <div className="font-semibold text-xs text-foreground">{r.label}</div>
+                              <p className="text-[11px] text-muted-foreground mt-0.5 leading-snug">{r.desc}</p>
+                            </div>
+                          </button>
+                        ))}
                       </div>
                     </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="location" className="text-sm font-medium">Location</Label>
+                    <div className="space-y-1.5 pt-1">
+                      <Label htmlFor="location" className="text-xs font-medium">Operational Location / District</Label>
                       <div className="relative">
                         <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                         <Input
@@ -253,28 +287,28 @@ export default function RegisterPage() {
                           value={location}
                           onChange={(e) => setLocation(e.target.value)}
                           required
-                          placeholder="City, State"
-                          className="h-11 pl-10 rounded-xl"
+                          placeholder="District / Zone (e.g. Pune Rural, Maharashtra)"
+                          className="h-10 pl-9 rounded-lg text-xs"
                         />
                       </div>
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between gap-4 pt-2">
-                    <button type="button" onClick={handleBack} className="text-sm text-muted-foreground hover:text-primary transition-colors">
+                  <div className="flex items-center justify-between gap-4 pt-3 border-t border-border/50">
+                    <button type="button" onClick={handleBack} className="text-xs text-muted-foreground hover:text-foreground transition-colors">
                       Back
                     </button>
                     {role === 'health-worker' ? (
-                       <Button type="button" onClick={handleNext} className="h-10 px-6 rounded-xl font-medium">
-                          Continue
-                       </Button>
+                      <Button type="button" onClick={handleNext} className="h-9 px-5 rounded-lg text-xs font-medium">
+                        Continue to Credentialing
+                      </Button>
                     ) : (
                       <Button 
                         type="submit" 
-                        className="h-10 px-6 rounded-xl font-medium" 
+                        className="h-9 px-5 rounded-lg text-xs font-medium" 
                         disabled={loading}
                       >
-                        {loading ? 'Creating account...' : 'Create Account'}
+                        {loading ? 'Registering...' : 'Create Citizen Account'}
                       </Button>
                     )}
                   </div>
@@ -284,50 +318,50 @@ export default function RegisterPage() {
               {step === 3 && role === 'health-worker' && (
                 <motion.div 
                   key="step3"
-                  initial={{ opacity: 0, x: 20 }}
+                  initial={{ opacity: 0, x: 12 }}
                   animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -20 }}
-                  className="space-y-6"
+                  exit={{ opacity: 0, x: -12 }}
+                  className="space-y-4"
                 >
-                   <div className="space-y-4">
-                      <div className="p-8 rounded-xl border-2 border-dashed border-border bg-secondary text-center space-y-3 hover:border-primary transition-colors cursor-pointer relative group">
-                         <input 
-                           type="file" 
-                           className="absolute inset-0 opacity-0 cursor-pointer" 
-                           onChange={(e) => {
-                             const file = e.target.files?.[0] || null;
-                             setSelectedFile(file);
-                             setVerificationFile(file ? file.name : null);
-                           }}
-                         />
-                         <Upload className="w-8 h-8 text-primary mx-auto" />
-                         <div>
-                            <h4 className="font-medium">Upload Credentials</h4>
-                            <p className="text-xs text-muted-foreground">Medical License, Gov ID, or NGO Authorization (PDF/JPG)</p>
-                         </div>
-                         {verificationFile && (
-                           <div className="flex items-center justify-center gap-2 p-2 bg-emerald-500/10 border border-emerald-500/20 rounded-lg text-emerald-600 text-xs">
-                              <FileText className="w-4 h-4" />
-                              <span className="truncate">{verificationFile}</span>
-                           </div>
-                         )}
+                  <div className="space-y-3">
+                    <div className="p-6 rounded-lg border border-dashed border-border bg-muted/20 text-center space-y-2 hover:border-primary/60 transition-colors cursor-pointer relative group">
+                      <input 
+                        type="file" 
+                        className="absolute inset-0 opacity-0 cursor-pointer" 
+                        onChange={(e) => {
+                          const file = e.target.files?.[0] || null;
+                          setSelectedFile(file);
+                          setVerificationFile(file ? file.name : null);
+                        }}
+                      />
+                      <Upload className="w-7 h-7 text-primary mx-auto" />
+                      <div>
+                        <h4 className="font-medium text-xs text-foreground">Upload Clinical Credentials</h4>
+                        <p className="text-[11px] text-muted-foreground">Medical Registration, State Health Council ID, or Institutional Authorization</p>
                       </div>
-                      
-                      <div className="p-4 rounded-xl bg-secondary border border-border text-xs text-muted-foreground">
-                         Your credentials will be reviewed within 12-24 hours.
-                      </div>
-                   </div>
+                      {verificationFile && (
+                        <div className="inline-flex items-center gap-2 px-2.5 py-1 bg-emerald-500/10 border border-emerald-500/20 rounded-md text-emerald-600 dark:text-emerald-400 text-xs mt-2">
+                          <FileText className="w-3.5 h-3.5" />
+                          <span className="truncate max-w-xs">{verificationFile}</span>
+                        </div>
+                      )}
+                    </div>
+                    
+                    <div className="p-3 rounded-lg bg-muted/30 border border-border/60 text-[11px] text-muted-foreground leading-relaxed">
+                      All submitted credentials are encrypted and subjected to institutional verification. Health Professional privileges will be granted upon administrator sign-off.
+                    </div>
+                  </div>
 
-                   <div className="flex items-center justify-between gap-4 pt-2">
-                    <button type="button" onClick={handleBack} className="text-sm text-muted-foreground hover:text-primary transition-colors">
+                  <div className="flex items-center justify-between gap-4 pt-3 border-t border-border/50">
+                    <button type="button" onClick={handleBack} className="text-xs text-muted-foreground hover:text-foreground transition-colors">
                       Back
                     </button>
                     <Button 
                       type="submit" 
-                      className="h-10 px-6 rounded-xl font-medium" 
+                      className="h-9 px-5 rounded-lg text-xs font-medium" 
                       disabled={loading}
                     >
-                      {loading ? 'Submitting...' : 'Submit for Review'}
+                      {loading ? 'Submitting Credentials...' : 'Submit for Verification'}
                     </Button>
                   </div>
                 </motion.div>
@@ -335,10 +369,13 @@ export default function RegisterPage() {
             </AnimatePresence>
           </form>
 
-          <div className="pt-4 border-t border-border text-center">
-             <p className="text-sm text-muted-foreground">
-               Already have an account? <Link href="/login" className="text-primary font-medium hover:underline">Sign in</Link>
-             </p>
+          <div className="pt-2 text-center">
+            <p className="text-xs text-muted-foreground">
+              Already registered?{' '}
+              <Link href="/login" className="text-primary font-medium hover:underline">
+                Sign in
+              </Link>
+            </p>
           </div>
         </motion.div>
       </div>
