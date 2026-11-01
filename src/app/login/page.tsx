@@ -11,6 +11,7 @@ import { motion } from 'framer-motion';
 import { Lock, Mail } from 'lucide-react';
 import ThemeToggle from '@/components/layout/ThemeToggle';
 import Logo from '@/components/layout/Logo';
+import { toast } from 'sonner';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('admin@test.com');
@@ -26,8 +27,9 @@ export default function LoginPage() {
       const loggedInUser = await login(email, password);
       // ProtectedRoute handles onboarding/pending-approval/dashboard routing
       window.location.href = '/dashboard';
-    } catch (error) {
+    } catch (error: any) {
       console.error('Login failed:', error);
+      toast.error('Authentication Failed', { description: error?.message || 'Invalid email or password.' });
     } finally {
       setLoading(false);
     }

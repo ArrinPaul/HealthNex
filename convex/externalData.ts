@@ -69,7 +69,7 @@ export const getGlobalStats = query({
   handler: async (ctx, args) => {
     return await ctx.db
       .query("externalInstitutionalData")
-      .filter((q) => q.eq(q.field("type"), args.type))
+      .withIndex("by_type", (q) => q.eq("type", args.type))
       .first();
   }
 });

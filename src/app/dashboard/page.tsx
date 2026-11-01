@@ -505,7 +505,9 @@ export default function DashboardPage() {
     try {
       setIsScraping(true);
       setTerminalLogs(prev => [...prev, "[SCRAPER] Triggering autonomous AI news scraper..."]);
-      const res = await fetch("/api/cron/scrape-diseases");
+      const res = await fetch("/api/cron/scrape-diseases", {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
       const result = await res.json();
       if (result.success) {
         toast.success("AI Scraper ran successfully! Outbreaks extracted and plotted.");
@@ -781,12 +783,12 @@ export default function DashboardPage() {
               className="flex flex-wrap items-center gap-2"
             >
               <Button
-                onClick={() => router.push('/surveillance')}
+                onClick={() => router.push('/community-reports')}
                 variant="outline"
                 className="h-9 px-3 rounded-lg text-xs font-medium border-border hover:bg-secondary flex items-center gap-1.5"
               >
                 <FileText className="w-3.5 h-3.5" />
-                Reports
+                Community Reports
               </Button>
               
               <Button
@@ -837,6 +839,13 @@ export default function DashboardPage() {
                       <Zap className="w-3.5 h-3.5 text-amber-500" />
                       <span>Simulate Incident Trigger</span>
                     </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onClick={() => setIsSimulateOpen(true)}
+                      className="flex items-center gap-2 cursor-pointer text-xs"
+                    >
+                      <AlertOctagon className="w-3.5 h-3.5 text-primary" />
+                      <span>Simulate Incident Form (Sandbox)</span>
+                    </DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem
                       onClick={handleMitigateAll}
@@ -851,7 +860,7 @@ export default function DashboardPage() {
               )}
               
               <Button
-                onClick={() => setIsSimulateOpen(true)}
+                onClick={() => router.push('/community-reports')}
                 className="h-9 px-4 rounded-lg text-xs font-semibold bg-primary text-primary-foreground hover:bg-primary/90 transition-colors flex items-center gap-1.5 shadow-sm"
               >
                 <Plus className="w-3.5 h-3.5" />
@@ -1387,10 +1396,10 @@ export default function DashboardPage() {
                 </button>
                 
                 <h3 className="text-xl font-bold mb-1.5 flex items-center gap-2">
-                  <AlertOctagon className="w-5.5 h-5.5 text-primary" /> Simulated Case Report
+                  <AlertOctagon className="w-5.5 h-5.5 text-primary" /> Simulated Case Report (Sandbox)
                 </h3>
                 <p className="text-xs text-muted-foreground mb-6">
-                  Inject a mock telemetry node on the Leaflet map in real time.
+                  Inject a mock telemetry node on the Leaflet map in real time for drills and simulation.
                 </p>
 
                 <form onSubmit={submitSimulationForm} className="space-y-4">

@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Upload, Loader2 } from 'lucide-react';
+import { Upload, Loader2, MapPin } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useMutation } from "convex/react";
 import { api } from "../../../convex/_generated/api";
@@ -18,7 +18,37 @@ export default function HealthReportForm() {
   const { user, token } = useAuth();
   const [loading, setLoading] = useState(false);
   const [processing, setProcessing] = useState(false);
+  const [locating, setLocating] = useState(false);
+  const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
   const addReport = useMutation(api.healthData.addHealthData);
+
+  const handleDetectGPS = () => {
+    if (!navigator.geolocation) {
+      toast.error('Geolocation Unavailable', { description: 'GPS is not supported by your browser.' });
+      return;
+    }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setCoords({
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude
+        });
+        toast.success('Location Tagged', {
+          description: `GPS coordinates (${pos.coords.latitude.toFixed(3)}, ${pos.coords.longitude.toFixed(3)}) attached to report.`
+        });
+        setLocating(false);
+      },
+      (err) => {
+        console.warn('GPS location error:', err.message);
+        toast.info('Location Note', {
+          description: 'Could not access GPS. Default regional coordinates will be used.'
+        });
+        setLocating(false);
+      },
+      { timeout: 8000 }
+    );
+  };
 
   const [formData, setFormData] = useState({
     patientName: '',
@@ -43,7 +73,7 @@ export default function HealthReportForm() {
         body
       });
       const result = await res.json();
-      if (result.data) {
+      if (res.ok && result.data) {
         setFormData(prev => ({
           ...prev,
           patientName: result.data.patientName || prev.patientName,
@@ -51,9 +81,13 @@ export default function HealthReportForm() {
           gender: result.data.gender || prev.gender,
           symptoms: result.data.symptoms || prev.symptoms,
         }));
+        toast.success('Document Analyzed', { description: 'Patient details and symptoms successfully extracted.' });
+      } else {
+        toast.error('Document Analysis Failed', { description: result.error || 'Could not extract data. Please fill in details manually.' });
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error(err);
+      toast.error('Upload Error', { description: err.message || 'Failed to analyze document.' });
     } finally {
       setProcessing(false);
     }
@@ -74,8 +108,8 @@ export default function HealthReportForm() {
           gender: formData.gender
         },
         location: {
-          latitude: 0,
-          longitude: 0,
+          latitude: coords?.lat || 20.5937,
+          longitude: coords?.lng || 78.9629,
           address: formData.location
         },
         severity: 5,
@@ -90,6 +124,7 @@ export default function HealthReportForm() {
         age: '',
         gender: ''
       });
+      setCoords(null);
     } catch (err) {
       console.error(err);
       toast.error(t('reportError', 'Failed to submit report.'));
@@ -137,7 +172,7 @@ export default function HealthReportForm() {
                     <Loader2 className="w-12 h-12 animate-spin text-primary relative z-10" />
                   </div>
                   <div className="space-y-1">
-                    <p className="text-base font-semibold text-foreground tracking-tight">Neural Engine is extracting data...</p>
+                    <p className="text-base font-semibold text-foreground tracking-tight">Automated clinical OCR is extracting data...</p>
                     <p className="text-sm text-muted-foreground">Parsing symptoms, patient details, and severity.</p>
                   </div>
                 </div>
@@ -181,9 +216,20 @@ export default function HealthReportForm() {
             </div>
 
             <div className="space-y-2 group">
-              <Label htmlFor="location" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider group-focus-within:text-primary transition-colors">
-                {t('location')}
-              </Label>
+              <div className="flex items-center justify-between">
+                <Label htmlFor="location" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider group-focus-within:text-primary transition-colors">
+                  {t('location')}
+                </Label>
+                <button
+                  type="button"
+                  onClick={handleDetectGPS}
+                  disabled={locating}
+                  className="text-[10px] font-bold text-primary hover:underline flex items-center gap-1"
+                >
+                  <MapPin className="w-3 h-3" />
+                  {locating ? 'Detecting...' : coords ? `GPS Tagged (${coords.lat.toFixed(2)}, ${coords.lng.toFixed(2)})` : 'Attach GPS'}
+                </button>
+              </div>
               <Input
                 id="location"
                 value={formData.location}

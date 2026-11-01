@@ -18,7 +18,21 @@ export async function GET(request: NextRequest) {
     }
 
     const authHeader = request.headers.get("authorization");
-    if (authHeader !== `Bearer ${cronSecret}`) {
+    let isAuthorized = Boolean(authHeader && authHeader === `Bearer ${cronSecret}`);
+    if (!isAuthorized && authHeader?.startsWith("Bearer ") && process.env.JWT_SECRET) {
+      try {
+        const { JWTService } = await import("@/lib/jwt");
+        const token = authHeader.slice(7);
+        const payload = JWTService.verifyToken(token);
+        if (payload && payload.role === "admin") {
+          isAuthorized = true;
+        }
+      } catch {
+        // Fall through to unauthorized
+      }
+    }
+
+    if (!isAuthorized) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 

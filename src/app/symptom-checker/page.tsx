@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import AppLayout from "@/components/layout/AppLayout";
 import ProtectedRoute from "@/components/layout/ProtectedRoute";
 import SymptomCheckerModal from "@/components/SymptomCheckerModal";
 import { Button } from "@/components/ui/button";
@@ -23,8 +22,7 @@ export default function SymptomCheckerPage() {
 
   return (
     <ProtectedRoute allowedRoles={["admin", "health-worker", "public-user"]}>
-      <AppLayout>
-        <div className="max-w-4xl mx-auto space-y-6">
+      <div className="max-w-4xl mx-auto space-y-6">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
             <div>
               <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground flex items-center gap-2">
@@ -105,7 +103,6 @@ export default function SymptomCheckerPage() {
           onClose={() => setIsModalOpen(false)}
           onComplete={() => setIsModalOpen(false)}
         />
-      </AppLayout>
     </ProtectedRoute>
   );
 }

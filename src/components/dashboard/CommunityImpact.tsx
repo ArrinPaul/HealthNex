@@ -5,6 +5,7 @@ import { Users, Heart, Award, Star, MessageSquare, CheckCircle2, TrendingUp } fr
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import Link from 'next/link';
 
 export default function CommunityImpact() {
   return (
@@ -63,7 +64,7 @@ export default function CommunityImpact() {
              <TrendingUp className="w-3 h-3" />
              <span className="text-[8px] font-bold uppercase tracking-widest">+12% This Week</span>
           </div>
-          <Button variant="ghost" size="sm" className="h-6 text-[8px] font-bold uppercase tracking-widest px-2">Leaderboard</Button>
+          <Button asChild variant="ghost" size="sm" className="h-6 text-[8px] font-bold uppercase tracking-widest px-2"><Link href="/community-reports">View Reports</Link></Button>
        </div>
     </div>
   );

@@ -2,6 +2,7 @@
 
 import LandingLayout from '@/components/layout/LandingLayout';
 import { motion } from 'framer-motion';
+import Link from 'next/link';
 import { Building2, Globe, Users, Award, ShieldCheck, Heart, Handshake, Network, ArrowRight } from 'lucide-react';
 
 const PartnerCard = ({ name, type, desc, icon: Icon, delay }: any) => (
@@ -184,9 +185,9 @@ export default function OrganizationPage() {
                    <h2 className="text-3xl md:text-4xl font-bold tracking-tight leading-tight">Partner with <br />HealthNex.</h2>
                    <p className="text-primary-foreground/80 text-lg">Join the world's most advanced health monitoring network. Establish visibility in your region today.</p>
                 </div>
-                <button className="h-14 px-8 rounded-xl bg-white text-primary font-semibold text-base hover:bg-white/90 transition-colors shadow-sm flex items-center gap-3">
+                <Link href="/register" className="h-14 px-8 rounded-xl bg-white text-primary font-semibold text-base hover:bg-white/90 transition-colors shadow-sm flex items-center gap-3">
                    Get Started <ArrowRight className="w-5 h-5" />
-                </button>
+                </Link>
              </div>
           </motion.div>
         </div>

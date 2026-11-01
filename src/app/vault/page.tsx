@@ -69,6 +69,35 @@ export default function HealthVaultPage() {
     }
   };
 
+  const handleExportRecords = () => {
+    if (!healthRecords || healthRecords.length === 0) {
+      toast.info("No records to export", { description: "Log your clinical records before exporting." });
+      return;
+    }
+    const exportPayload = {
+      patientName: user?.name || "Anonymous",
+      exportedAt: new Date().toISOString(),
+      recordCount: healthRecords.length,
+      records: healthRecords.map((r: any) => ({
+        id: r._id,
+        type: r.type,
+        data: r.data,
+        notes: r.notes,
+        severity: r.severity,
+        address: r.address,
+        createdAt: r.createdAt ? new Date(r.createdAt).toISOString() : undefined,
+      }))
+    };
+    const blob = new Blob([JSON.stringify(exportPayload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `healthnex-vault-records-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.success("Health records exported successfully");
+  };
+
   // Modal Dialog states
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingRecordId, setEditingRecordId] = useState<string | null>(null);
@@ -438,8 +467,8 @@ export default function HealthVaultPage() {
                    <p className="text-xs text-muted-foreground leading-relaxed">
                      Compile your health record files into a temporary sharing link for doctors and verified health workers.
                    </p>
-                   <Button variant="outline" size="sm" className="w-full rounded-xl border-border h-10 font-bold text-xs" onClick={() => toast.info('Feature coming soon')}>
-                      Generate Sharing Token
+                   <Button variant="outline" size="sm" className="w-full rounded-xl border-border h-10 font-bold text-xs" onClick={handleExportRecords}>
+                      Export Health Records (JSON)
                    </Button>
                 </CardContent>
               </Card>

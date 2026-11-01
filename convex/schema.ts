@@ -184,7 +184,8 @@ export default defineSchema({
     type: v.string(), // e.g., "outbreak_global", "indicator_life_expectancy"
     data: v.any(),
     lastUpdated: v.number(),
-  }).index("by_source_and_type", ["source", "type"]),
+  }).index("by_source_and_type", ["source", "type"])
+    .index("by_type", ["type"]),
 
   healthAssessments: defineTable({
     userId: v.id("users"),

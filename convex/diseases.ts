@@ -392,7 +392,7 @@ export const getPendingOutbreaks = query({
   handler: async (ctx) => {
     return await ctx.db
       .query("diseaseOutbreaks")
-      .filter((q: any) => q.eq(q.field("status"), "pending"))
+      .withIndex("by_status", (q) => q.eq("status", "pending"))
       .order("desc")
       .collect();
   }

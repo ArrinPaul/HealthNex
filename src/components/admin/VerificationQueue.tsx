@@ -5,7 +5,7 @@ import { api } from "../../../convex/_generated/api";
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import { Check, X, Loader2, User } from "lucide-react";
+import { Check, X, Loader2, User, FileText } from "lucide-react";
 import { useState } from "react";
 
 export default function VerificationQueue() {
@@ -14,6 +14,51 @@ export default function VerificationQueue() {
   const pendingUsers = useQuery(api.users.getPendingVerifications, token ? { token } : "skip");
   const verifyUser = useMutation(api.users.verifyUser);
   const [loadingId, setLoadingId] = useState<string | null>(null);
+  const [viewingDocId, setViewingDocId] = useState<string | null>(null);
+
+  const handleViewCredential = async (targetUserId: string, userName: string) => {
+    if (!token) return;
+    setViewingDocId(targetUserId);
+    try {
+      const res = await fetch(`/api/admin/users/${targetUserId}/credential?stream=true`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (!res.ok) {
+        const errorJson = await res.json().catch(() => ({}));
+        if (errorJson.isLegacy) {
+          toast.info(`Legacy Registration: ${userName}`, {
+            description: `Only filename recorded (${errorJson.fileName || 'none'}). Document was not uploaded to cloud storage.`
+          });
+          return;
+        }
+        throw new Error(errorJson.error || 'Failed to retrieve credential document');
+      }
+
+      const contentType = res.headers.get('content-type') || '';
+      if (contentType.includes('application/json')) {
+        const data = await res.json();
+        if (data.isLegacy) {
+          toast.info(`Legacy Registration: ${userName}`, {
+            description: `Only filename recorded (${data.fileName || 'none'}). Document was not uploaded to cloud storage.`
+          });
+          return;
+        }
+      }
+
+      const blob = await res.blob();
+      const objectUrl = URL.createObjectURL(blob);
+      window.open(objectUrl, '_blank', 'noopener,noreferrer');
+      toast.success("Credential Opened", {
+        description: `Verified document opened in secure viewer.`
+      });
+    } catch (err: any) {
+      toast.error("Credential Retrieval Failed", {
+        description: err.message || "Failed to stream credential document"
+      });
+    } finally {
+      setViewingDocId(null);
+    }
+  };
 
   if (!currentUser) return null;
 
@@ -103,6 +148,16 @@ export default function VerificationQueue() {
             </div>
 
             <div className="flex items-center gap-2">
+               <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={viewingDocId === u._id}
+                  onClick={() => handleViewCredential(u._id, u.name)}
+                  className="text-xs flex items-center gap-1"
+               >
+                  {viewingDocId === u._id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <FileText className="w-3.5 h-3.5" />}
+                  View Credential
+               </Button>
                <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-rose-500" onClick={() => handleReject(u._id)}>
                   <X className="w-4 h-4 mr-1" />
                   Reject

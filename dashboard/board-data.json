@@ -1,0 +1,190 @@
+{
+  "stats": [
+    {
+      "cls": "done",
+      "n": 283,
+      "t": "automated tests passing (19/19 test suites, 0 failures)"
+    },
+    {
+      "cls": "wip",
+      "n": 10,
+      "t": "active Antigravity AI engineering agents in Paperclip"
+    },
+    {
+      "cls": "wait",
+      "n": 9,
+      "t": "authoritative engineering workstreams scheduled (HEA-1 to HEA-9)"
+    },
+    {
+      "cls": "done",
+      "n": 54,
+      "t": "Next.js production routes compiled cleanly with 0 type errors"
+    }
+  ],
+  "nextSteps": [
+    "<b>Wave 2 In Progress:</b> Backend Engineer is auditing Convex schema & indexes (HEA-4).",
+    "<b>Wave 2 In Progress:</b> Product Analyst is verifying clinical safety & AI fallback disclaimers (HEA-5).",
+    "<b>HEA-1 Verified:</b> Security Engineer closed storage bearer URL leakage (283/283 tests passing).",
+    "<b>Next Up (Wave 3):</b> Dispatch UI/UX audit (HEA-2) and Frontend form controls (HEA-3).",
+    "<b>Next Up (Wave 4):</b> Verify Serwist PWA cache (HEA-6) and execute QA automated test matrix (HEA-7)."
+  ],
+  "register": [
+    ["Baseline verified", 19, "var(--done)"],
+    ["In progress", 2, "var(--wip)"],
+    ["Completed workstreams", 1, "var(--done)"],
+    ["Open workstreams", 6, "var(--wait)"],
+    ["Governance gates", 1, "var(--warn)"]
+  ],
+  "phases": [
+    [
+      "0",
+      "Baseline & Discovery",
+      "done",
+      "Done",
+      "32 pages, 30 API routes, 13 Convex tables audited; 283/283 tests passing, clean build"
+    ],
+    [
+      "1",
+      "Security & Auth Audit",
+      "done",
+      "Done",
+      "HEA-1 completed: 283 tests pass, authenticated binary streaming active on /credential, 0 URL leakage"
+    ],
+    [
+      "2",
+      "Convex Backend & Schema",
+      "wip",
+      "In Progress",
+      "HEA-4 in progress: Backend Engineer auditing 13 Convex tables, schema indexes & API sync"
+    ],
+    [
+      "3",
+      "UI/UX & Design System",
+      "todo",
+      "Todo",
+      "HEA-2: 32-route responsive layout, contrast, accessibility, and visual consistency"
+    ],
+    [
+      "4",
+      "Frontend Controls & Forms",
+      "todo",
+      "Todo",
+      "HEA-3: Form submission debounce, hydration, loading skeletons, and error states"
+    ],
+    [
+      "5",
+      "Medical AI & Reliability",
+      "wip",
+      "In Progress",
+      "HEA-5 in progress: Product Analyst verifying clinical safety, triage & AI fallback rules"
+    ],
+    [
+      "6",
+      "PWA & Offline Capability",
+      "todo",
+      "Todo",
+      "HEA-6: Serwist service worker, cache expiration, and offline outbreak viewing"
+    ],
+    [
+      "7",
+      "Automated Test Matrix",
+      "todo",
+      "Todo",
+      "HEA-7: Unit, Convex integration, end-to-end, and cross-browser regression suites"
+    ],
+    [
+      "8",
+      "DevOps & Staging Isolation",
+      "todo",
+      "Todo",
+      "HEA-8: Staging environments, Vercel preview isolation, and rollback procedures"
+    ],
+    [
+      "9",
+      "Project Documentation",
+      "todo",
+      "Todo",
+      "HEA-9: Master plan, architecture diagrams, runbooks, and API specifications"
+    ],
+    [
+      "10",
+      "Release Readiness",
+      "todo",
+      "Todo",
+      "Final security sign-off, performance audit, and staging deployment verification"
+    ]
+  ],
+  "cols": [
+    {
+      "title": "Verified Baseline",
+      "cls": "done",
+      "hint": "Verified evidence directly from test and build execution.",
+      "items": [
+        ["19/19 Unit Test Suites Pass", "283 tests executed with Vitest in 10.07s, 0 failures.", "ok"],
+        ["HNX-SECURITY-01 (HEA-1)", "Security Engineer completed storage bearer URL & JWT audit (283/283 tests pass).", "ok"],
+        ["TypeScript Typecheck Clean", "tsc --noEmit completed with 0 errors.", "ok"],
+        ["ESLint Clean", "eslint . completed with 0 errors and 0 warnings.", "ok"],
+        ["Next.js Production Build Passes", "Compiled 54 server and client routes in 14.5s.", "ok"],
+        ["Antigravity AI Agent Organization", "10 agents deployed in Paperclip using agy runtime.", "ok"],
+        ["Authoritative Project Master Plan", "Created docs/PROJECT_MASTER_PLAN.md with full scope.", "ok"],
+        ["System Architecture Specification", "Created docs/ARCHITECTURE.md with system maps.", "ok"],
+        ["Issue Register & Tracking Matrix", "Created docs/ISSUE_REGISTER.md linking all workstreams.", "ok"]
+      ]
+    },
+    {
+      "title": "In Flight & Governance",
+      "cls": "wip",
+      "hint": "Active execution or awaiting policy/review confirmation.",
+      "items": [
+        ["HNX-BACKEND-01 (HEA-4)", "Backend Engineer actively auditing 13 Convex table schemas, index coverage & sync.", "wip"],
+        ["HNX-AI-01 (HEA-5)", "Product Analyst auditing public-health medical safety disclaimers & AI fallbacks.", "wip"],
+        ["SEC-CRED-01 Governance Gate", "Retention governance gate: credentials cannot be deleted without institutional sign-off.", "p2"],
+        ["CTO Engineering Coordination", "CTO coordinating execution across specialist agent teams.", "free"]
+      ]
+    },
+    {
+      "title": "Engineering Backlog",
+      "cls": "todo",
+      "hint": "Prioritized roadmap scheduled in Paperclip.",
+      "items": [
+        ["HNX-UIUX-01 (HEA-2)", "Complete 32-route design system, accessibility, and visual audit.", "p2"],
+        ["HNX-FRONTEND-01 (HEA-3)", "Interactive controls, form double-submission protection, and loading states.", "p2"],
+        ["HNX-PWA-01 (HEA-6)", "Serwist service worker, cache-control headers, and offline capability.", "p2"],
+        ["HNX-QA-01 (HEA-7)", "Comprehensive automated test matrix and browser verification suite.", "p2"],
+        ["HNX-DEVOPS-01 (HEA-8)", "Staging environment isolation, preview branches, and rollback runbooks.", "p2"],
+        ["HNX-DOCS-01 (HEA-9)", "Authoritative documentation suite, API references, and deployment guides.", "p3"]
+      ]
+    }
+  ],
+  "tests": [
+    ["Vitest Unit Suite", "283 / 283 (19 files)", "pass", "Zero test failures, including 11 security tests (10.07s)"],
+    ["TypeScript Typecheck", "clean (0 errors)", "pass", "tsc --noEmit passed"],
+    ["ESLint Code Quality", "clean (0 errors, 0 warnings)", "pass", "Next.js core web vitals rules passing"],
+    ["Next.js Production Build", "54 / 54 routes compiled", "pass", "Static & dynamic routes compiled cleanly"],
+    ["Convex Schema Indexing", "13 tables", "gap", "Audit in progress via HEA-4 (Backend Engineer)"],
+    ["PWA Service Worker Offline", "sw.js compiled", "gap", "Offline cache audit pending in HEA-6"],
+    ["End-to-End Playwright Suite", "Matrix definition pending", "gap", "Browser test suite scheduled in HEA-7"]
+  ],
+  "risks": [
+    [
+      "Low",
+      "SEC-STOR-01 Raw Storage Blob Leakage (MITIGATED)",
+      "Server streaming proxy enforced on /credential with Cache-Control no-store. Zero blob URL leakage (HEA-1 verified)."
+    ],
+    [
+      "High",
+      "Medical AI Misinterpretation",
+      "Public health surveillance outputs must never be presented as diagnostic medical conclusions. Safeguard checks under HEA-5."
+    ],
+    [
+      "Medium",
+      "Offline Stale Epidemiological Data",
+      "PWA service workers caching outbreak data must enforce explicit cache invalidation to prevent stale advisory displays. Addressed in HEA-6."
+    ],
+    [
+      "Medium",
+      "SEC-CRED-01 Governance Retention Gate",
+      "Automated credential purging is blocked by policy until institutional approval is granted."
+    ]
+  ]
+}

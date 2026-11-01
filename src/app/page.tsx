@@ -58,10 +58,9 @@ const InteractiveDashboardMockup = ({ stats }: { stats?: any }) => {
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  const handleResolve = (id: string, e: React.MouseEvent) => {
+  const handleSelectHotspot = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    setMockOutbreaks(prev => prev.filter(o => o.id !== id));
-    if (selectedId === id) setSelectedId(null);
+    setSelectedId(selectedId === id ? null : id);
   };
 
   // Calculate dynamic stats for mockup
@@ -241,7 +240,7 @@ const InteractiveDashboardMockup = ({ stats }: { stats?: any }) => {
               
               <div className="space-y-2 overflow-y-auto flex-1 pr-1 text-[11px] scrollbar-thin">
                 {mockOutbreaks.length === 0 ? (
-                  <div className="text-center text-muted-foreground/60 italic py-6">All outbreaks resolved!</div>
+                  <div className="text-center text-muted-foreground/60 italic py-6">No active outbreaks reported</div>
                 ) : (
                   mockOutbreaks.map((hotspot) => {
                     const isSelected = selectedId === hotspot.id;
@@ -269,10 +268,11 @@ const InteractiveDashboardMockup = ({ stats }: { stats?: any }) => {
                         <div className="flex justify-between items-center text-[10px] text-muted-foreground">
                           <span>{hotspot.disease} ({hotspot.cases} cases)</span>
                           <button
-                            onClick={(e) => handleResolve(hotspot.id, e)}
-                            className="px-1.5 py-0.5 rounded bg-emerald-500/15 hover:bg-emerald-500 text-emerald-500 hover:text-white font-extrabold transition-all border border-emerald-500/20 text-[8px]"
+                            onClick={(e) => handleSelectHotspot(hotspot.id, e)}
+                            className="px-2 py-0.5 rounded bg-primary/15 hover:bg-primary text-primary hover:text-primary-foreground font-bold transition-all border border-primary/20 text-[9px]"
+                            title="Inspect incident in live surveillance"
                           >
-                            Resolve
+                            {isSelected ? 'Selected' : 'Inspect'}
                           </button>
                         </div>
                       </div>

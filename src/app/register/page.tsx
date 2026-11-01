@@ -14,6 +14,7 @@ import Logo from '@/components/layout/Logo';
 import { PasswordInput } from '@/components/ui/PasswordInput';
 import PasswordStrengthIndicator from '@/components/ui/PasswordStrengthIndicator';
 import { validatePassword } from '@/lib/passwordValidation';
+import { toast } from 'sonner';
 
 export default function RegisterPage() {
   const [step, setStep] = useState(1);
@@ -42,18 +43,18 @@ export default function RegisterPage() {
     e.preventDefault();
     
     if (role === 'health-worker' && !verificationFile) {
-      alert('Verification credentials are required for Health Professionals.');
+      toast.error('Verification credentials required', { description: 'Please upload verification documents for Health Professional registration.' });
       return;
     }
 
     const { isValid } = validatePassword(password);
     if (!isValid) {
-      alert('Security requirements not met. Please check your access key strength.');
+      toast.error('Weak password', { description: 'Password does not meet the security criteria.' });
       return;
     }
     
     if (password !== confirmPassword) {
-      alert('Access keys do not match.');
+      toast.error('Password mismatch', { description: 'Passwords do not match.' });
       return;
     }
 
@@ -73,8 +74,9 @@ export default function RegisterPage() {
         }
       }
       router.push('/education');
-    } catch (error) {
+    } catch (error: any) {
       console.error('Registration failed:', error);
+      toast.error('Registration Failed', { description: error?.message || 'Could not create account. Please try again.' });
     } finally {
       setLoading(false);
     }
