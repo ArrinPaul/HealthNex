@@ -24,21 +24,25 @@
 | `src/lib/jwt.test.ts` | HS256 JWT creation, validation, expiration, and tampering | 6 | PASSED |
 | `src/lib/passwordValidation.test.ts` | Password complexity rules (length, uppercase, numbers) | 12 | PASSED |
 | `src/lib/utils.test.ts` | Utility functions (`cn` classnames, date formatters) | 2 | PASSED |
-| `src/middleware.test.ts` | Next.js Edge middleware routing, token decoding, RBAC | 8 | PASSED |
+| `src/middleware.test.ts` | Next.js Edge middleware routing, token decoding, RBAC | 12 | PASSED |
 | `src/rbac.test.ts` | Role-based route guard enforcement | 6 | PASSED |
-| `src/sec_stor_02.test.ts` | SEC-STOR-02 durable storage retry queue & reference checks | 10 | PASSED |
+| `src/sec_stor_01.test.ts` | SEC-STOR-01 storage cleanup, orphaned file detection, expiration rules | 18 | PASSED |
+| `src/sec_stor_02.test.ts` | SEC-STOR-02 durable storage retry queue & reference checks | 11 | PASSED |
+| `src/hea3_frontend_controls.test.ts` | HEA-3 interactive controls, form validation, and reactive state | 11 | PASSED |
+| `src/hea5_ai_safety.test.ts` | HEA-5 public-health medical safety & AI fallback fail-closed reliability | 11 | PASSED |
+| `src/pwa_sw_offline.test.ts` | HEA-6 Serwist service worker, cache headers, offline fallback HTML | 9 | PASSED |
 | `src/phase1c.test.ts` | Phase 1C: Support ticket validation & secret checks | 11 | PASSED |
-| `src/phase1d.test.ts` | Phase 1D: AI diagnostic safety & fallback score removal | 14 | PASSED |
-| `src/phase1e.test.ts` | Phase 1E: Profile updates, password hashing, Vault data ownership | 18 | PASSED |
-| `src/phase1f.test.ts` | Phase 1F: Password hash stripping, token derivation, bcrypt | 16 | PASSED |
-| `src/phase2a.test.ts` | Phase 2A: Health-worker credential upload, magic byte check (PDF/JPEG) | 28 | PASSED |
+| `src/phase1d.test.ts` | Phase 1D: AI diagnostic safety & fallback score removal | 20 | PASSED |
+| `src/phase1e.test.ts` | Phase 1E: Profile updates, password hashing, Vault data ownership | 22 | PASSED |
+| `src/phase1f.test.ts` | Phase 1F: Password hash stripping, token derivation, bcrypt | 24 | PASSED |
+| `src/phase2a.test.ts` | Phase 2A: Health-worker credential upload, magic byte check (PDF/JPEG) | 34 | PASSED |
 | `src/phase2b.test.ts` | Phase 2B: Cache-Control `no-store` headers & service worker rules | 42 | PASSED |
-| `src/phase2c.test.ts` | Phase 2C: Community report attachment upload, proxy streaming, DTO sanitization | 24 | PASSED |
+| `src/phase2c.test.ts` | Phase 2C: Community report attachment upload, proxy streaming, DTO sanitization | 35 | PASSED |
 | `src/phase3.test.ts` | Phase 3: Outbreak coordinates validation & non-zero case counts | 5 | PASSED |
 | `src/phase4_2.test.ts` | Phase 4.2: Global statistics mutation internalization (SEC-MUT-03) | 2 | PASSED |
-| `src/phase4_3.test.ts` | Phase 4.3: Support API gateway abuse rate-limiting (SEC-ABUSE-01) | 50 | PASSED |
+| `src/phase4_3.test.ts` | Phase 4.3: Support API gateway abuse rate-limiting (SEC-ABUSE-01) | 18 | PASSED |
 | `src/app/api/cron/scrape-diseases/route.test.ts` | Scraper auth with `CRON_SECRET` & fail-closed behavior | 10 | PASSED |
-| **TOTAL** | **18 Test Files** | **272 Tests** | **100% PASS** |
+| **TOTAL** | **22 Test Files** | **313 Tests** | **100% PASS** |
 
 ---
 
