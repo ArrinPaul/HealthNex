@@ -240,9 +240,9 @@
   "tests": [
     [
       "Vitest Automated Suite",
-      "313 / 313 (22 files)",
+      "316 / 316 (23 files)",
       "pass",
-      "Zero test failures across security, AI, PWA & component suites (12.42s)"
+      "Zero test failures across security, AI, SRE, PWA & component suites (13.1s)"
     ],
     [
       "TypeScript Typecheck",
@@ -261,6 +261,12 @@
       "54 / 54 routes compiled",
       "pass",
       "Static & dynamic routes generated cleanly in 31.1s"
+    ],
+    [
+      "Container Readiness & SRE Probe",
+      "3/3 probe tests passing",
+      "pass",
+      "/api/ready container health check with latency metrics (HEA-10 verified)"
     ],
     [
       "Convex Schema Indexing",

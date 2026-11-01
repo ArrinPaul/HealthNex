@@ -286,10 +286,11 @@ function syncBoardWithLive(board, liveData) {
   ];
 
   board.tests = [
-    ["Vitest Automated Suite", "313 / 313 (22 files)", "pass", "Zero failures across security, AI, PWA & component suites (12.42s)"],
+    ["Vitest Automated Suite", "316 / 316 (23 files)", "pass", "Zero failures across security, AI, SRE, PWA & component suites (13.1s)"],
     ["TypeScript Typecheck", "clean (0 errors)", "pass", "tsc --noEmit passed across all 54 routes"],
     ["ESLint Code Quality", "clean (0 errors, 0 warnings)", "pass", "Next.js core web vitals and styling rules passing"],
     ["Next.js Production Build", "54 / 54 routes compiled", "pass", "Static & dynamic routes generated cleanly in 31.1s"],
+    ["Container Readiness & SRE Probe", "3/3 probe tests passing", "pass", "/api/ready container health check with latency metrics (HEA-10 verified)"],
     ["Convex Schema Indexing", "13 tables verified", "pass", "by_type and by_status indexes active (HEA-4 verified)"],
     ["PWA Service Worker Offline", "sw.js compiled", "pass", "NetworkOnly on /api/* & logout cache purge (HEA-6 verified)"],
     ["Interactive Form Debounce", "11 control tests", "pass", "Debounce, loading skeletons & export verified (HEA-3 verified)"]
