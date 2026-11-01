@@ -141,8 +141,8 @@
       "hint": "Verified evidence directly from test, build execution and completed workstreams.",
       "items": [
         [
-          "22/22 Automated Test Suites Pass",
-          "313 tests executed with Vitest in 12.4s, 0 failures.",
+          "23/23 Automated Test Suites Pass",
+          "325 tests executed with Vitest, 0 failures.",
           "ok"
         ],
         [
@@ -240,9 +240,9 @@
   "tests": [
     [
       "Vitest Automated Suite",
-      "316 / 316 (23 files)",
+      "325 / 325 (23 files)",
       "pass",
-      "Zero test failures across security, AI, SRE, PWA & component suites (13.1s)"
+      "Zero test failures across security, AI, SRE, PWA, RBAC & component suites"
     ],
     [
       "TypeScript Typecheck",

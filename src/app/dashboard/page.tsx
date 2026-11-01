@@ -13,7 +13,7 @@ import {
   Globe, Map as MapIcon, Zap, LayoutGrid, Bell, 
   Activity, ArrowRight, ShieldCheck, Download, Plus, Filter,
   RefreshCw, Radio, FileText, CheckCircle2, AlertOctagon, Terminal as TerminalIcon, Send, Eye, X, Check, ShieldAlert,
-  Mic, Volume2, Sliders, CheckSquare, Trash2, Flame, Play, Square, Settings, MessageSquare, Database, Droplet
+  Mic, Volume2, Sliders, CheckSquare, Trash2, Flame, Play, Square, Settings, MessageSquare, Database, Droplet, Bot
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '@/contexts/AuthContext';
@@ -251,6 +251,8 @@ export default function DashboardPage() {
 
   // WHO & Weather Telemetry States
   const [configTab, setConfigTab] = useState<"hud" | "who">("hud");
+
+
   const [whoRecords, setWhoRecords] = useState<any[]>([]);
   const [whoDisease, setWhoDisease] = useState<string>("cholera");
   const [whoLoading, setWhoLoading] = useState<boolean>(false);
@@ -319,6 +321,12 @@ export default function DashboardPage() {
   const approvePending = useApprovePending();
   const aggregates = useDashboardAggregates();
   const { user, token } = useAuth();
+
+  useEffect(() => {
+    if (user?.role === ROLES.PUBLIC_USER && configTab === "hud") {
+      setConfigTab("who");
+    }
+  }, [user?.role, configTab]);
   const trackUsage = useMutation(api.usage.trackUsage as any);
 
   // Track usage on mount
@@ -712,67 +720,47 @@ export default function DashboardPage() {
   return (
     <ProtectedRoute allowedRoles={['admin', 'health-worker', 'public-user']}>
       <div className="flex flex-col gap-6 animate-in fade-in duration-500 relative">
-        {/* Ambient background glows */}
-        <div className="absolute top-0 right-0 w-96 h-96 bg-primary/5 rounded-full blur-[120px] pointer-events-none -z-10" />
-        <div className="absolute bottom-0 left-0 w-96 h-96 bg-violet-500/5 rounded-full blur-[120px] pointer-events-none -z-10" />
-        
-        {/* Header Section */}
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-card via-card to-primary/5 border border-border/50 p-6 lg:p-8">
-          {/* Decorative background elements */}
-          <div className="absolute top-0 right-0 w-64 h-64 bg-primary/8 rounded-full blur-[80px] pointer-events-none" />
-          <div className="absolute bottom-0 left-0 w-48 h-48 bg-cyan-500/8 rounded-full blur-[60px] pointer-events-none" />
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-gradient-to-br from-primary/3 to-transparent rounded-full blur-[100px] pointer-events-none" />
-          
-          <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-            <div className="space-y-2">
-              {/* Live Status Badge */}
-              <motion.div 
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25"
-              >
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                </span>
-                <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold tracking-wide">IDSP Active Surveillance</span>
-                <span className="text-[10px] text-muted-foreground font-mono">LIVE FEED</span>
-              </motion.div>
+        {/* Clean Architectural Header Section */}
+        <div className="rounded-2xl bg-card border border-border/70 p-6 lg:p-8 shadow-xs">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div className="space-y-2.5">
+              {/* Status Badge */}
+              <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                <span className="text-[11px] font-semibold tracking-wide uppercase">Integrated Disease Surveillance Network</span>
+              </div>
               
-              {/* Main Title */}
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.1 }}
-              >
-                <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-foreground">
-                  Public Health Surveillance Center
+              {/* Title & Role-Aware Subtitle */}
+              <div>
+                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+                  {user?.role === ROLES.PUBLIC_USER
+                    ? 'Public Health Advisory & Outbreak Surveillance'
+                    : user?.role === ROLES.HEALTH_WORKER
+                    ? 'Clinical Field Epidemiological Operations'
+                    : 'Surveillance Command & Institutional Administration'}
                 </h1>
-                <p className="text-sm text-muted-foreground mt-1.5 max-w-xl">
-                  Integrated disease monitoring and rapid alert network — Real-time health event tracking across Indian states and union territories.
+                <p className="text-sm text-muted-foreground mt-1 max-w-2xl leading-relaxed">
+                  {user?.role === ROLES.PUBLIC_USER
+                    ? 'Verified health advisories, active regional incident mapping, and immediate emergency referrals for citizens.'
+                    : 'Real-time telemetry, spatial incident triage, laboratory sync, and coordinated community countermeasures.'}
                 </p>
-              </motion.div>
+              </div>
               
-              {/* Quick Stats Row */}
-              <motion.div 
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.2 }}
-                className="flex flex-wrap items-center gap-4 pt-1"
-              >
-                <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                  <div className="w-2 h-2 rounded-full bg-primary" />
-                  <span className="font-semibold text-foreground">{outbreaks.length}</span> Active Surveillance Records
+              {/* Operational Metrics */}
+              <div className="flex flex-wrap items-center gap-4 pt-1 text-xs text-muted-foreground">
+                <div className="flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-primary" />
+                  <span className="font-semibold text-foreground">{outbreaks.length}</span> Active Case Records
                 </div>
-                <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                  <div className="w-2 h-2 rounded-full bg-destructive" />
+                <div className="flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-destructive" />
                   <span className="font-semibold text-foreground">{outbreaks.filter(h => h.severity === 'critical' || h.severity === 'high').length}</span> Critical Advisories
                 </div>
-                <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                  <div className="w-2 h-2 rounded-full bg-emerald-500" />
-                  <span>24/7 Live Sync</span>
+                <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-medium">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                  IDSP 24/7 Live Sync
                 </div>
-              </motion.div>
+              </div>
             </div>
             
             {/* Action Buttons */}
@@ -924,9 +912,15 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 font-mono text-[10px] text-muted-foreground/80 bg-card px-3 py-1.5 rounded-xl border border-border/55">
-            <Radio className="w-3 h-3 text-emerald-500 animate-pulse" />
-            <span>NODE_ID: {user?.id?.slice(0, 8) || 'healthnex'} ({user?.role})</span>
+          <div className="flex items-center gap-2 text-[11px] font-medium text-muted-foreground bg-card px-3 py-1.5 rounded-lg border border-border/70">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+            <span className="uppercase tracking-wider text-[10px] font-semibold text-foreground">
+              {user?.role === ROLES.ADMIN
+                ? 'Role: System Administrator'
+                : user?.role === ROLES.HEALTH_WORKER
+                ? 'Role: Field Health Worker'
+                : 'Role: Public Citizen Access'}
+            </span>
           </div>
         </div>
 
@@ -1057,37 +1051,46 @@ export default function DashboardPage() {
                     </div>
                   </div>
 
-                  {/* Add Log / Action Form */}
-                  <form onSubmit={handleAddNodeLog} className="mt-auto pt-3 border-t border-border/40 space-y-2">
-                    <div className="flex gap-2">
-                      <input
-                        value={nodeLogInput}
-                        onChange={(e) => setNodeLogInput(e.target.value)}
-                        placeholder="Log new countermeasure..."
-                        className="flex-1 bg-secondary border border-border px-3 py-2 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-primary text-foreground placeholder:text-muted-foreground"
-                      />
-                      <Button type="submit" className="h-8 px-3 rounded-xl text-[10px] font-bold bg-primary text-primary-foreground shrink-0">
-                        Log
-                      </Button>
+                  {/* Role-Gated Action Controls */}
+                  {user?.role === ROLES.PUBLIC_USER ? (
+                    <div className="mt-auto pt-3 border-t border-border/40 text-center">
+                      <div className="p-2.5 rounded-xl bg-primary/5 border border-primary/15 text-[11px] text-muted-foreground flex items-center justify-center gap-2">
+                        <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0" />
+                        <span>Active public health advisory monitored by IDSP rapid response authorities.</span>
+                      </div>
                     </div>
+                  ) : (
+                    <form onSubmit={handleAddNodeLog} className="mt-auto pt-3 border-t border-border/40 space-y-2">
+                      <div className="flex gap-2">
+                        <input
+                          value={nodeLogInput}
+                          onChange={(e) => setNodeLogInput(e.target.value)}
+                          placeholder="Log new countermeasure..."
+                          className="flex-1 bg-secondary border border-border px-3 py-2 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-primary text-foreground placeholder:text-muted-foreground"
+                        />
+                        <Button type="submit" className="h-8 px-3 rounded-xl text-[10px] font-bold bg-primary text-primary-foreground shrink-0">
+                          Log
+                        </Button>
+                      </div>
 
-                    <div className="flex gap-2 pt-1">
-                      <button
-                        type="button"
-                        onClick={() => handleResolveIncident(inspectedNode.id, inspectedNode.location)}
-                        className="flex-1 py-2 rounded-xl bg-emerald-500 text-white font-bold text-[10px] text-center hover:bg-emerald-600 transition-all"
-                      >
-                        Contain outbreak
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleEscalateIncident(inspectedNode.id, inspectedNode.location)}
-                        className="flex-1 py-2 rounded-xl bg-secondary hover:bg-secondary/80 border border-border font-bold text-[10px] text-center text-foreground transition-all"
-                      >
-                        {escalatedList.includes(inspectedNode.id) ? "De-escalate" : "Escalate Warnings"}
-                      </button>
-                    </div>
-                  </form>
+                      <div className="flex gap-2 pt-1">
+                        <button
+                          type="button"
+                          onClick={() => handleResolveIncident(inspectedNode.id, inspectedNode.location)}
+                          className="flex-1 py-2 rounded-xl bg-emerald-500 text-white font-bold text-[10px] text-center hover:bg-emerald-600 transition-all"
+                        >
+                          Contain outbreak
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleEscalateIncident(inspectedNode.id, inspectedNode.location)}
+                          className="flex-1 py-2 rounded-xl bg-secondary hover:bg-secondary/80 border border-border font-bold text-[10px] text-center text-foreground transition-all"
+                        >
+                          {escalatedList.includes(inspectedNode.id) ? "De-escalate" : "Escalate Warnings"}
+                        </button>
+                      </div>
+                    </form>
+                  )}
                 </motion.div>
               ) : (
                 /* INCIDENT DIRECTORY CARD LIST */
@@ -1214,53 +1217,134 @@ export default function DashboardPage() {
             />
           </div>
 
-          {/* Interactive Console Shell (Includes Speech Trigger) */}
+          {/* Citizen Quick Guidance for Public Users OR AI Analysis Console for Staff/Admin */}
           <div className="lg:col-span-4 flex flex-col">
-            <div className="bg-card border border-border rounded-2xl p-5 flex flex-col shadow-lg flex-1 min-h-[300px]">
-              <div className="flex items-center justify-between mb-4 border-b border-border/40 pb-3">
-                <div className="flex items-center gap-2 text-xs font-bold text-foreground">
-                  <TerminalIcon className="w-4 h-4 text-primary" /> AI Analysis Console
-                </div>
-                
-                {/* Speech Micro Sensor Simulation Trigger */}
-                <button
-                  onClick={triggerAudioScanner}
-                  disabled={isRecording}
-                  className={`w-7 h-7 rounded-lg flex items-center justify-center border transition-all ${
-                    isRecording 
-                      ? "bg-red-500 border-red-500 text-white animate-pulse" 
-                      : "bg-secondary hover:bg-secondary/80 border-border text-muted-foreground hover:text-foreground"
-                  }`}
-                  title="Simulate Voice Report Ingestion"
-                >
-                  <Mic className="w-3.5 h-3.5" />
-                </button>
-              </div>
-              
-              <div className="flex-1 bg-secondary/40 rounded-xl border border-border p-4 font-mono text-[10px] text-muted-foreground flex flex-col justify-between h-[160px]">
-                <div className="overflow-y-auto space-y-1.5 max-h-[140px] pr-1 scrollbar-thin">
-                  {terminalLogs.map((log, i) => (
-                    <div key={i} className="whitespace-pre-wrap leading-relaxed">
-                      {log}
+            {user?.role === ROLES.PUBLIC_USER ? (
+              <div className="bg-card border border-border rounded-2xl p-5 flex flex-col shadow-lg flex-1 min-h-[300px] justify-between">
+                <div>
+                  <div className="flex items-center gap-2 mb-3 border-b border-border/40 pb-3 text-xs font-bold text-foreground">
+                    <ShieldCheck className="w-4 h-4 text-emerald-500" />
+                    <span>Citizen Public Health Guidance</span>
+                  </div>
+                  <p className="text-xs text-muted-foreground mb-4 leading-relaxed">
+                    Direct access to public health assistance, verified emergency services, and community symptom triage.
+                  </p>
+                  <div className="space-y-2.5">
+                    <div className="p-3 rounded-xl bg-destructive/10 border border-destructive/20 flex items-center justify-between">
+                      <div className="flex items-center gap-2.5">
+                        <div className="w-8 h-8 rounded-lg bg-destructive/20 text-destructive flex items-center justify-center font-bold text-xs">
+                          108
+                        </div>
+                        <div>
+                          <span className="text-xs font-bold text-foreground block">Emergency Dispatch</span>
+                          <span className="text-[10px] text-muted-foreground">National Ambulance Helpline</span>
+                        </div>
+                      </div>
+                      <a 
+                        href="tel:108"
+                        className="px-2.5 py-1 rounded-lg bg-destructive text-white text-[10px] font-bold hover:bg-destructive/90 transition-all shadow-xs"
+                      >
+                        Call 108
+                      </a>
                     </div>
-                  ))}
-                  <div ref={terminalEndRef} />
+
+                    <button
+                      type="button"
+                      onClick={() => router.push('/chatbot')}
+                      className="w-full p-2.5 rounded-xl bg-secondary/50 hover:bg-secondary border border-border/60 text-left flex items-center justify-between transition-all"
+                    >
+                      <div className="flex items-center gap-2">
+                        <Bot className="w-4 h-4 text-primary" />
+                        <div>
+                          <span className="text-xs font-semibold text-foreground block">Health Assistant AI</span>
+                          <span className="text-[10px] text-muted-foreground">General wellness inquiries</span>
+                        </div>
+                      </div>
+                      <ArrowRight className="w-3.5 h-3.5 text-muted-foreground" />
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => router.push('/symptom-checker')}
+                      className="w-full p-2.5 rounded-xl bg-secondary/50 hover:bg-secondary border border-border/60 text-left flex items-center justify-between transition-all"
+                    >
+                      <div className="flex items-center gap-2">
+                        <Activity className="w-4 h-4 text-violet-400" />
+                        <div>
+                          <span className="text-xs font-semibold text-foreground block">Symptom Triage</span>
+                          <span className="text-[10px] text-muted-foreground">Assess severity & guidance</span>
+                        </div>
+                      </div>
+                      <ArrowRight className="w-3.5 h-3.5 text-muted-foreground" />
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => router.push('/education')}
+                      className="w-full p-2.5 rounded-xl bg-secondary/50 hover:bg-secondary border border-border/60 text-left flex items-center justify-between transition-all"
+                    >
+                      <div className="flex items-center gap-2">
+                        <FileText className="w-4 h-4 text-emerald-400" />
+                        <div>
+                          <span className="text-xs font-semibold text-foreground block">Health Education</span>
+                          <span className="text-[10px] text-muted-foreground">Disease prevention guides</span>
+                        </div>
+                      </div>
+                      <ArrowRight className="w-3.5 h-3.5 text-muted-foreground" />
+                    </button>
+                  </div>
+                </div>
+                <div className="pt-3 border-t border-border/30 text-[10px] text-muted-foreground text-center">
+                  Verified public health information compliant with NDHM standards
+                </div>
+              </div>
+            ) : (
+              <div className="bg-card border border-border rounded-2xl p-5 flex flex-col shadow-lg flex-1 min-h-[300px]">
+                <div className="flex items-center justify-between mb-4 border-b border-border/40 pb-3">
+                  <div className="flex items-center gap-2 text-xs font-bold text-foreground">
+                    <TerminalIcon className="w-4 h-4 text-primary" /> AI Analysis Console
+                  </div>
+                  
+                  {/* Speech Micro Sensor Simulation Trigger */}
+                  <button
+                    onClick={triggerAudioScanner}
+                    disabled={isRecording}
+                    className={`w-7 h-7 rounded-lg flex items-center justify-center border transition-all ${
+                      isRecording 
+                        ? "bg-red-500 border-red-500 text-white animate-pulse" 
+                        : "bg-secondary hover:bg-secondary/80 border-border text-muted-foreground hover:text-foreground"
+                    }`}
+                    title="Simulate Voice Report Ingestion"
+                  >
+                    <Mic className="w-3.5 h-3.5" />
+                  </button>
                 </div>
                 
-                <form onSubmit={handleTerminalSubmit} className="mt-3 pt-3 border-t border-border/40 flex items-center gap-2">
-                  <span className="text-primary font-bold">{`>`}</span>
-                  <input
-                    value={terminalInput}
-                    onChange={(e) => setTerminalInput(e.target.value)}
-                    placeholder="type directive..."
-                    className="flex-1 bg-transparent text-[10px] text-foreground focus:outline-none focus:ring-0 placeholder:text-muted-foreground/60 border-none p-0"
-                  />
-                  <button type="submit" className="text-primary hover:text-primary-foreground p-1 transition-all">
-                    <Send className="w-3.5 h-3.5" />
-                  </button>
-                </form>
+                <div className="flex-1 bg-secondary/40 rounded-xl border border-border p-4 font-mono text-[10px] text-muted-foreground flex flex-col justify-between h-[160px]">
+                  <div className="overflow-y-auto space-y-1.5 max-h-[140px] pr-1 scrollbar-thin">
+                    {terminalLogs.map((log, i) => (
+                      <div key={i} className="whitespace-pre-wrap leading-relaxed">
+                        {log}
+                      </div>
+                    ))}
+                    <div ref={terminalEndRef} />
+                  </div>
+                  
+                  <form onSubmit={handleTerminalSubmit} className="mt-3 pt-3 border-t border-border/40 flex items-center gap-2">
+                    <span className="text-primary font-bold">{`>`}</span>
+                    <input
+                      value={terminalInput}
+                      onChange={(e) => setTerminalInput(e.target.value)}
+                      placeholder="type directive..."
+                      className="flex-1 bg-transparent text-[10px] text-foreground focus:outline-none focus:ring-0 placeholder:text-muted-foreground/60 border-none p-0"
+                    />
+                    <button type="submit" className="text-primary hover:text-primary-foreground p-1 transition-all">
+                      <Send className="w-3.5 h-3.5" />
+                    </button>
+                  </form>
+                </div>
               </div>
-            </div>
+            )}
           </div>
         </div>
 
@@ -1281,12 +1365,14 @@ export default function DashboardPage() {
             <div>
               <div className="flex items-center gap-2.5 mb-3 border-b border-border/40 pb-3 justify-between">
                 <div className="flex gap-3 text-xs">
-                  <button 
-                    onClick={() => setConfigTab("hud")}
-                    className={`font-bold pb-1 border-b-2 transition-all ${configTab === 'hud' ? 'border-primary text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground'}`}
-                  >
-                    Sensory Config
-                  </button>
+                  {(user?.role === ROLES.ADMIN || user?.role === ROLES.HEALTH_WORKER) && (
+                    <button 
+                      onClick={() => setConfigTab("hud")}
+                      className={`font-bold pb-1 border-b-2 transition-all ${configTab === 'hud' ? 'border-primary text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground'}`}
+                    >
+                      Sensory Config
+                    </button>
+                  )}
                   <button 
                     onClick={() => setConfigTab("who")}
                     className={`font-bold pb-1 border-b-2 transition-all ${configTab === 'who' ? 'border-primary text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground'}`}
@@ -1294,7 +1380,7 @@ export default function DashboardPage() {
                     WHO Feed (IND)
                   </button>
                 </div>
-                <span className="text-[9px] font-mono text-muted-foreground uppercase">{configTab === 'hud' ? 'HUD CONTROL' : 'REAL DATA'}</span>
+                <span className="text-[9px] font-mono text-muted-foreground uppercase">{configTab === 'hud' ? 'HUD CONTROL' : 'PUBLIC HEALTH DATA'}</span>
               </div>
               
               {configTab === 'hud' ? (
@@ -1380,7 +1466,7 @@ export default function DashboardPage() {
 
         {/* Simulate Outbreak Form Modal Dialog */}
         <AnimatePresence>
-          {isSimulateOpen && (
+          {isSimulateOpen && user?.role === ROLES.ADMIN && (
             <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
               <motion.div 
                 initial={{ opacity: 0, scale: 0.95 }}

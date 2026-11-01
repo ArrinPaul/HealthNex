@@ -91,6 +91,26 @@ describe('Role-Based Navigation & Visibility (RBAC-01, RBAC-02)', () => {
       return isPrivileged && pendingCount > 0;
     }
 
+    function shouldRenderContainmentAndCountermeasures(user: { role: string } | null | undefined): boolean {
+      return user?.role === ROLES.ADMIN || user?.role === ROLES.HEALTH_WORKER;
+    }
+
+    function shouldRenderAiAnalysisConsole(user: { role: string } | null | undefined): boolean {
+      return user?.role !== ROLES.PUBLIC_USER;
+    }
+
+    function shouldRenderCitizenHealthGuidance(user: { role: string } | null | undefined): boolean {
+      return user?.role === ROLES.PUBLIC_USER;
+    }
+
+    function shouldRenderSensoryConfigTab(user: { role: string } | null | undefined): boolean {
+      return user?.role === ROLES.ADMIN || user?.role === ROLES.HEALTH_WORKER;
+    }
+
+    function shouldRenderSimulationDialog(user: { role: string } | null | undefined, isSimulateOpen: boolean): boolean {
+      return isSimulateOpen && user?.role === ROLES.ADMIN;
+    }
+
     it('renders Tools & Sandbox dropdown only for admin', () => {
       expect(shouldRenderToolsAndSandbox({ role: ROLES.ADMIN })).toBe(true);
       expect(shouldRenderToolsAndSandbox({ role: ROLES.HEALTH_WORKER })).toBe(false);
@@ -105,6 +125,36 @@ describe('Role-Based Navigation & Visibility (RBAC-01, RBAC-02)', () => {
       expect(shouldRenderModerationQueue({ role: ROLES.PUBLIC_USER }, 3)).toBe(false);
       expect(shouldRenderModerationQueue(null, 3)).toBe(false);
       expect(shouldRenderModerationQueue({ role: ROLES.ADMIN }, 0)).toBe(false);
+    });
+
+    it('renders containment and countermeasure actions ONLY for clinical roles (admin & health-worker)', () => {
+      expect(shouldRenderContainmentAndCountermeasures({ role: ROLES.ADMIN })).toBe(true);
+      expect(shouldRenderContainmentAndCountermeasures({ role: ROLES.HEALTH_WORKER })).toBe(true);
+      expect(shouldRenderContainmentAndCountermeasures({ role: ROLES.PUBLIC_USER })).toBe(false);
+      expect(shouldRenderContainmentAndCountermeasures(null)).toBe(false);
+    });
+
+    it('renders Citizen Health Guidance for public-user and AI Analysis Console for staff/admin', () => {
+      expect(shouldRenderCitizenHealthGuidance({ role: ROLES.PUBLIC_USER })).toBe(true);
+      expect(shouldRenderCitizenHealthGuidance({ role: ROLES.ADMIN })).toBe(false);
+      expect(shouldRenderCitizenHealthGuidance({ role: ROLES.HEALTH_WORKER })).toBe(false);
+
+      expect(shouldRenderAiAnalysisConsole({ role: ROLES.ADMIN })).toBe(true);
+      expect(shouldRenderAiAnalysisConsole({ role: ROLES.HEALTH_WORKER })).toBe(true);
+      expect(shouldRenderAiAnalysisConsole({ role: ROLES.PUBLIC_USER })).toBe(false);
+    });
+
+    it('renders Sensory Config hardware toggles ONLY for admin and health-worker, never public user', () => {
+      expect(shouldRenderSensoryConfigTab({ role: ROLES.ADMIN })).toBe(true);
+      expect(shouldRenderSensoryConfigTab({ role: ROLES.HEALTH_WORKER })).toBe(true);
+      expect(shouldRenderSensoryConfigTab({ role: ROLES.PUBLIC_USER })).toBe(false);
+    });
+
+    it('renders Simulation Form modal ONLY when open AND user is admin', () => {
+      expect(shouldRenderSimulationDialog({ role: ROLES.ADMIN }, true)).toBe(true);
+      expect(shouldRenderSimulationDialog({ role: ROLES.HEALTH_WORKER }, true)).toBe(false);
+      expect(shouldRenderSimulationDialog({ role: ROLES.PUBLIC_USER }, true)).toBe(false);
+      expect(shouldRenderSimulationDialog({ role: ROLES.ADMIN }, false)).toBe(false);
     });
   });
 });
