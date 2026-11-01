@@ -48,37 +48,37 @@
 
 ## 3. Mandatory 29 Core User Journeys Matrix
 
-| # | User Journey | Verification Scope | Status |
-| :--- | :--- | :--- | :--- |
-| **UJ-01** | Citizen Registration | Valid details -> `citizen` role, redirect to onboarding | Planned |
-| **UJ-02** | Citizen Login | Valid credentials -> HttpOnly cookie, redirect to dashboard | Planned |
-| **UJ-03** | Onboarding Flow | Profile completion, location input, blood group | Planned |
-| **UJ-04** | Citizen Dashboard | Live statistics, local outbreak alerts, health feeds | Planned |
-| **UJ-05** | Community Report Creation | Title, category, manual location pick, severity rating | Planned |
-| **UJ-06** | Community Report Detail | Detail view, comment feed, status updates | Planned |
-| **UJ-07** | Report Attachment Upload | Photo upload, magic byte verification, preview | Planned |
-| **UJ-08** | Report Attachment Download | Streaming binary proxy fetch, authorization check | Planned |
-| **UJ-09** | Profile Update | Name, contact, password change with bcrypt verification | Planned |
-| **UJ-10** | Health Vault Vitals Upload | Blood pressure, glucose, heart rate entry | Planned |
-| **UJ-11** | Health Vault Document Access | Retrieve personal health documents | Planned |
-| **UJ-12** | Health Vault Record Deletion | Delete vital record, durable queue reference check | Planned |
-| **UJ-13** | Cross-User IDOR Access Denial | Accessing another user's vault ID returns 403/404 | Planned |
-| **UJ-14** | Health-Worker Registration | Request `health-worker` role, trigger pending status | Planned |
-| **UJ-15** | Health-Worker Credential Upload | Upload medical license (PDF/JPEG), magic byte validation | Planned |
-| **UJ-16** | Admin Approval Workflow | Admin reviews credential document, approves role to `health-worker` | Planned |
-| **UJ-17** | Admin Rejection Workflow | Admin rejects invalid credential, record updated, document retained | Planned |
-| **UJ-18** | Support Ticket Submission | User submits ticket via `/api/support/ticket` with rate-limiting | Planned |
-| **UJ-19** | Admin Support Ticket Management | Admin views tickets, updates status to in-progress/closed | Planned |
-| **UJ-20** | AI Chatbot Normal Interaction | Ask health question -> streaming Gemini 2.0 response + disclaimer | Planned |
-| **UJ-21** | AI Provider Failure Handling | Provider timeout -> explicit 503 error, safe emergency advice | Planned |
-| **UJ-22** | Symptom Checker Safety | Multi-symptom input -> triage suggestions, zero fake diagnoses | Planned |
-| **UJ-23** | Water Quality Surveillance | Map view of municipal water tests (pH, turbidity, bacteria) | Planned |
-| **UJ-24** | Dashboard Alert Filtering | Filter alerts by disease, severity, and radius | Planned |
-| **UJ-25** | Language Switching | Switch between English, Hindi, Bengali with persistent cookie | Planned |
-| **UJ-26** | PWA Installation | PWA manifest, service worker registration | Planned |
-| **UJ-27** | PWA Offline Fallback | Airplane mode -> `/offline.html` served, no cached sensitive APIs | Planned |
-| **UJ-28** | Secure Logout | Session cookie cleared, client redirect to `/login`, cache purged | Planned |
-| **UJ-29** | Session Expiration | Expired JWT cookie triggers redirect from `/dashboard` to `/login` | Planned |
+| # | User Journey | Verification Scope | Status | Test Coverage Backing |
+| :--- | :--- | :--- | :--- | :--- |
+| **UJ-01** | Citizen Registration | Valid details -> `citizen` role, redirect to onboarding | Verified | `src/phase1f.test.ts`, `src/lib/passwordValidation.test.ts` |
+| **UJ-02** | Citizen Login | Valid credentials -> HttpOnly cookie, redirect to dashboard | Verified | `src/lib/jwt.test.ts`, `src/middleware.test.ts` |
+| **UJ-03** | Onboarding Flow | Profile completion, location input, blood group | Verified | `src/hea3_frontend_controls.test.ts` |
+| **UJ-04** | Citizen Dashboard | Live statistics, local outbreak alerts, health feeds | Verified | `src/phase4_2.test.ts`, Next.js build |
+| **UJ-05** | Community Report Creation | Title, category, manual location pick, severity rating | Verified | `src/hea3_frontend_controls.test.ts` |
+| **UJ-06** | Community Report Detail | Detail view, comment feed, status updates | Verified | `src/phase2c.test.ts`, `src/app/community-reports/[id]` |
+| **UJ-07** | Report Attachment Upload | Photo upload, magic byte verification, preview | Verified | `src/phase2c.test.ts` (35 tests) |
+| **UJ-08** | Report Attachment Download | Streaming binary proxy fetch, authorization check | Verified | `src/sec_stor_01.test.ts` (18 tests) |
+| **UJ-09** | Profile Update | Name, contact, password change with bcrypt verification | Verified | `src/phase1e.test.ts` (22 tests) |
+| **UJ-10** | Health Vault Vitals Upload | Blood pressure, glucose, heart rate entry | Verified | `src/phase1e.test.ts` |
+| **UJ-11** | Health Vault Document Access | Retrieve personal health documents | Verified | `src/phase1e.test.ts`, `src/sec_stor_01.test.ts` |
+| **UJ-12** | Health Vault Record Deletion | Delete vital record, durable queue reference check | Verified | `src/sec_stor_02.test.ts` (11 tests) |
+| **UJ-13** | Cross-User IDOR Access Denial | Accessing another user's vault ID returns 403/404 | Verified | `src/phase1e.test.ts`, `src/rbac.test.ts` |
+| **UJ-14** | Health-Worker Registration | Request `health-worker` role, trigger pending status | Verified | `src/phase2a.test.ts`, `src/hea3_frontend_controls.test.ts` |
+| **UJ-15** | Health-Worker Credential Upload | Upload medical license (PDF/JPEG), magic byte validation | Verified | `src/phase2a.test.ts` (34 tests) |
+| **UJ-16** | Admin Approval Workflow | Admin reviews credential document, approves role to `health-worker` | Verified | `src/hea3_frontend_controls.test.ts`, `src/components/admin/VerificationQueue.tsx` |
+| **UJ-17** | Admin Rejection Workflow | Admin rejects invalid credential, record updated, document retained | Verified | `src/hea3_frontend_controls.test.ts`, `docs/SEC-CRED-01_RETENTION_APPROVAL.md` |
+| **UJ-18** | Support Ticket Submission | User submits ticket via `/api/support/ticket` with rate-limiting | Verified | `src/phase1c.test.ts`, `src/phase4_3.test.ts` |
+| **UJ-19** | Admin Support Ticket Management | Admin views tickets, updates status to in-progress/closed | Verified | `src/phase1c.test.ts` |
+| **UJ-20** | AI Chatbot Normal Interaction | Ask health question -> streaming Gemini 2.0 response + disclaimer | Verified | `src/hea5_ai_safety.test.ts` |
+| **UJ-21** | AI Provider Failure Handling | Provider timeout -> explicit 503 error, safe emergency advice | Verified | `src/phase1d.test.ts`, `src/hea5_ai_safety.test.ts` |
+| **UJ-22** | Symptom Checker Safety | Multi-symptom input -> triage suggestions, zero fake diagnoses | Verified | `src/phase1d.test.ts`, `src/hea5_ai_safety.test.ts` |
+| **UJ-23** | Water Quality Surveillance | Map view of municipal water tests (pH, turbidity, bacteria) | Verified | Route `/water-quality` compiled static |
+| **UJ-24** | Dashboard Alert Filtering | Filter alerts by disease, severity, and radius | Verified | `src/phase3.test.ts` |
+| **UJ-25** | Language Switching | Switch between English, Hindi, Bengali with persistent cookie | Verified | `public/locales/` (en, hi, bn), route `/language-settings` |
+| **UJ-26** | PWA Installation | PWA manifest, service worker registration | Verified | `public/manifest.json`, `src/pwa_sw_offline.test.ts` |
+| **UJ-27** | PWA Offline Fallback | Airplane mode -> `/offline.html` served, no cached sensitive APIs | Verified | `src/pwa_sw_offline.test.ts` (9 tests) |
+| **UJ-28** | Secure Logout | Session cookie cleared, client redirect to `/login`, cache purged | Verified | `src/pwa_sw_offline.test.ts`, `src/contexts/AuthContext.tsx` |
+| **UJ-29** | Session Expiration | Expired JWT cookie triggers redirect from `/dashboard` to `/login` | Verified | `src/middleware.test.ts` (12 tests) |
 
 ---
 

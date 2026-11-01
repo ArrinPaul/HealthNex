@@ -79,9 +79,10 @@
 | Issue ID | Domain | Severity | Title / Summary | Status | Owner |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **UI-01** | UI/UX | High | Remove fake interactive mockups on landing page (e.g. mock resolve buttons) | RESOLVED | Frontend |
-| **UI-02** | UI/UX | Medium | Harmonize navigation styling; eliminate excessive rainbow gradients | Open | Designer |
+| **UI-02** | UI/UX | Medium | Harmonize navigation styling; eliminate excessive rainbow gradients | RESOLVED | Designer |
 | **UI-03** | UI/UX | High | Community report GPS coordinate handling; prevent silent `0,0` defaults | RESOLVED | Frontend |
 | **FE-01** | Frontend | Medium | Verify all dashboard toolbar actions trigger real APIs or clear tooltips | RESOLVED | Frontend |
 | **AI-01** | AI Safety | High | Verify persistent medical disclaimer across all chatbot & symptom views | RESOLVED | PM / Analyst |
 | **PWA-01** | PWA | Medium | Verify cache purge on logout and offline page visual fidelity | RESOLVED | Frontend |
+| **QA-01** | QA | High | Comprehensive 22-file, 313-test regression matrix and build verification | RESOLVED | QA |
 | **STG-01** | DevOps | High | Provision isolated staging database and host before release rehearsal | Blocked | DevOps |

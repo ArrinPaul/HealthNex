@@ -26,16 +26,16 @@ HealthNex is an AI-powered public health intelligence and surveillance platform 
 
 | Role / Title | Agent Name | Paperclip UUID | Reporting Line | Core Responsibilities |
 | :--- | :--- | :--- | :--- | :--- |
-| **CEO / Project Director** | CEO | `6c1240a6-66f2-4b42-8614-66ec10dc3a74` | Project Owner | Overall delivery, strategic priorities, milestone adherence, owner reporting. |
-| **CTO / Chief Engineering Officer** | CTO | `6cf16a31-6e59-4e5d-819e-d18d08dd34ef` | CEO | Technical roadmap, architectural integrity, task assignment, review governance. |
-| **Product & Research Analyst** | PM | `c2ff25a2-a70d-4630-968a-d281f8e1d992` | CEO | Epidemiological credibility, data source provenance, user journey validation. |
-| **Security Engineer** | Security | `5a899ed3-852d-485c-8227-6e1791aa2b66` | CTO | Authentication, JWT, RBAC, storage bearer mitigation, rate limiting, audit logging. |
-| **Backend Engineer** | Backend | `52214e0b-2bfd-44a3-82db-cb92009c26e2` | CTO | Convex schema, queries, mutations, actions, durable storage retry queue. |
-| **Frontend Engineer** | Frontend | `ec1df24f-ecf8-4fb2-a623-3425c1db2888` | CTO | Next.js 15 App Router, React 19 components, forms, client state, Serwist PWA. |
-| **UI/UX Designer** | Designer | `0de0894c-9673-4702-84ff-e626b7b98b17` | CTO | 32-route design audit, typography, color tokens, contrast, visual hierarchy. |
-| **QA Engineer** | QA | `652f6379-9418-49e4-bb43-b61504515af5` | CTO | Vitest automated suite (272 tests), browser verification, regression testing. |
-| **DevOps Engineer** | DevOps | `bab49769-4e43-43f8-8476-e4e01f424273` | CTO | Git hygiene, CI/CD, isolated staging prerequisites, rollback documentation. |
-| **Documentation Engineer** | Docs | `2495c04e-f7b8-4922-8ed2-57320fb6b2b5` | CTO | Authoritative architectural records, API specifications, privacy policies. |
+| **CEO / Project Director** | CEO | `2646229f-1da1-4edb-b48f-baa5b8af0884` | Project Owner | Overall delivery, strategic priorities, milestone adherence, owner reporting. |
+| **CTO / Chief Engineering Officer** | CTO | `806b495f-544b-4627-9baa-2e7c1876c97a` | CEO | Technical roadmap, architectural integrity, task assignment, review governance. |
+| **Product & Research Analyst** | PM | `848c19bb-abcd-4e7a-b2d2-c3dfbfcd0f5b` | CEO | Epidemiological credibility, data source provenance, user journey validation. |
+| **Security Engineer** | Security | `84b78462-443a-470f-ba4d-09bd077b71b4` | CTO | Authentication, JWT, RBAC, storage bearer mitigation, rate limiting, audit logging. |
+| **Backend Engineer** | Backend | `4fc1eacb-0fbe-45c9-a187-96e6874352e2` | CTO | Convex schema, queries, mutations, actions, durable storage retry queue. |
+| **Frontend Engineer** | Frontend | `e8b856bf-a76b-433f-a8e8-c3bdd294e316` | CTO | Next.js 15 App Router, React 19 components, forms, client state, Serwist PWA. |
+| **UI/UX Designer** | Designer | `0f216b7e-9bdf-4f93-b256-9c63dfcf3be6` | CTO | 32-route design audit, typography, color tokens, contrast, visual hierarchy. |
+| **QA Engineer** | QA | `49e4f630-23d2-405e-8bd0-666b0d698338` | CTO | Vitest automated suite (313 tests), browser verification, regression testing. |
+| **DevOps Engineer** | DevOps | `118242e1-294a-43aa-ab7b-590a4ea1f6fe` | CTO | Git hygiene, CI/CD, isolated staging prerequisites, rollback documentation. |
+| **Documentation Engineer** | Docs | `910ecdff-4da1-4fc3-96bb-84ca477cdd2f` | CTO | Authoritative architectural records, API specifications, privacy policies. |
 
 ---
 
@@ -62,7 +62,7 @@ flowchart TD
 
 ## 4. Workstream Summary
 
-1. **HNX-BASELINE (Phase 0):** Establish live Paperclip connection, verify execution runtime, record baseline metrics (Vitest: 272 passing; Typecheck: 0 errors; Lint: clean; Build: 54 routes compiled).
+1. **HNX-BASELINE (Phase 0):** Establish live Paperclip connection, verify execution runtime, record baseline metrics (Vitest: 22 test files, 313 passing; Typecheck: 0 errors; Lint: clean; Build: 54 routes compiled). Waves 1–4 fully completed and verified in regression suite.
 2. **HNX-SECURITY (Phase 5):** Verify JWT HS256 auth, RBAC middleware, internal mutation boundaries, support abuse rate-limiting, SEC-STOR-02 durable storage queue, and document SEC-STOR-01 bearer URL residual risk. Maintain SEC-CRED-01 blocked status until institutional authorization.
 3. **HNX-UIUX (Phase 1):** Systematic audit across all 32 App Router pages. Elimination of cyberpunk/neon aesthetics, misleading mockups, and nonfunctional prototype buttons.
 4. **HNX-FRONTEND (Phase 2):** Audit every interactive control, modal, form submission, and loading state across citizen, health worker, and admin interfaces.

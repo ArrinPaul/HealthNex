@@ -92,7 +92,9 @@ HealthNex/
 │   ├── PRIVACY_POLICY.md         # Public privacy policy
 │   ├── PROJECT_MASTER_PLAN.md    # Organizational & phase master plan
 │   ├── PROJECT_STATUS.md         # Recurring engineering status report
+│   ├── ROLLBACK_RUNBOOK.md       # Deployment rollback & disaster recovery runbook
 │   ├── SEC-CRED-01_RETENTION_APPROVAL.md # Credential retention gate
+│   ├── STAGING_DEPLOYMENT_SPECIFICATION.md # Staging environment & isolation spec
 │   ├── STAGING_REHEARSAL_CHECKLIST.md   # 38-check staging rehearsal matrix
 │   └── TESTING_STRATEGY.md       # Testing & verification methodology
 ├── public/                       # Static public assets & locales
@@ -149,5 +151,6 @@ HealthNex/
 
 1. **Authentication:** HttpOnly, Secure, SameSite cookies carrying HS256 JWTs signed with `JWT_SECRET`. Password hashing via `bcryptjs` with cost factor 12. Password hashes stripped in all Convex return payloads.
 2. **Authorization & RBAC:** Edge middleware (`src/middleware.ts`) inspects route prefixes (`/admin/*`, `/dashboard/*`, `/vault/*`) and redirects unauthorized users. Convex mutations use `withAuth` to extract and verify the caller's identity directly from the token, preventing client identity injection.
-3. **Storage Security:** Raw Convex storage IDs and bearer URLs are excluded from public DTOs. Binary streaming is proxied through authenticated Next.js route handlers (`/api/.../attachment`).
-4. **Service Worker Rule 0:** Serwist is configured with `NetworkOnly` strategy on all `/api/*` endpoints, strictly prohibiting browser cache storage of sensitive health, authentication, and credential responses.
+3. **Storage Security & Streaming Proxies:** Raw Convex storage IDs and bearer URLs are excluded from public DTOs. Binary streaming is proxied through authenticated Next.js route handlers (`/api/community-reports/[id]/attachment` and `/api/admin/users/[id]/credential?stream=true`). Browser clients receive streaming responses and construct local object blob URLs, ensuring zero direct leak of backend storage bearer URLs to the client DOM.
+4. **Service Worker Rule 0:** Serwist is configured with `NetworkOnly` strategy on all `/api/*` endpoints, strictly prohibiting browser cache storage of sensitive health, authentication, and credential responses. Cache invalidation on `/api/auth/logout` wipes offline health data.
+5. **Organizational Telemetry & Dashboard:** A dedicated mission control dashboard (`dashboard/` directory) provides live visualization of Paperclip organizational hierarchy, agent execution status, issue registers, and test execution metrics.
