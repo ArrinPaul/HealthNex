@@ -6,6 +6,11 @@ export async function GET(request: NextRequest) {
     const latitude = searchParams.get('lat');
     const longitude = searchParams.get('lon');
 
+    // Only real coordinates may reach the upstream URL (blocks query-string injection).
+    if (!(Math.abs(Number(latitude)) <= 90) || !(Math.abs(Number(longitude)) <= 180)) {
+      return NextResponse.json({ error: 'Invalid latitude or longitude' }, { status: 400 });
+    }
+
     if (!latitude || !longitude) {
       return NextResponse.json(
         { error: 'Latitude and longitude are required' },
@@ -78,7 +83,7 @@ async function getOpenMeteoData(latitude: string, longitude: string) {
 }
 
 async function getOpenWeatherMapData(latitude: string, longitude: string) {
-  const apiKey = process.env.NEXT_PUBLIC_OPENWEATHER_API_KEY;
+  const apiKey = process.env.OPENWEATHER_API_KEY;
   
   if (!apiKey) {
     throw new Error('OpenWeatherMap API key not configured');
