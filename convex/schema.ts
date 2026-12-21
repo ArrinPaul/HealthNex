@@ -9,6 +9,7 @@ export default defineSchema({
     email: v.string(),
     name: v.string(),
     passwordHash: v.string(),
+    passwordChangedAt: v.optional(v.number()), // sessions issued before this are revoked
     role: v.optional(v.string()),
     requestedRole: v.optional(v.string()),
     verificationDocUrl: v.optional(v.string()), // URL for license/ID

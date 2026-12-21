@@ -83,3 +83,8 @@ export async function verifyJWT(token: string) {
     return null;
   }
 }
+
+// A password change revokes every session issued before it (1s of slack for the clock-second rounding of `iat`).
+export function isSessionRevoked(passwordChangedAt: number | undefined, iat: number | undefined) {
+  return passwordChangedAt !== undefined && ((iat ?? 0) * 1000 + 1000 < passwordChangedAt);
+}

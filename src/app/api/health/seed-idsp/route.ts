@@ -51,8 +51,3 @@ export async function POST(request: NextRequest) {
     );
   }
 }
-
-// Support GET request for easy browser testing / diagnostic calls
-export async function GET(request: NextRequest) {
-  return POST(request);
-}

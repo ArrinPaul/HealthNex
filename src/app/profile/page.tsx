@@ -24,6 +24,7 @@ export default function ProfilePage() {
     email: user?.email || '',
     location: user?.location || '',
     phone: '',
+    currentPassword: '',
     newPassword: '',
     confirmPassword: ''
   });
@@ -66,6 +67,7 @@ export default function ProfilePage() {
           name: formData.name,
           location: formData.location,
           newPassword: formData.newPassword || undefined,
+          currentPassword: formData.newPassword ? formData.currentPassword : undefined,
         })
       });
 
@@ -74,9 +76,14 @@ export default function ProfilePage() {
         throw new Error(data.error || 'Failed to update profile.');
       }
 
+      if (data.reauth) {
+        toast.success('Password changed. Please sign in again.');
+        window.location.href = '/login';
+        return;
+      }
       await refreshUser();
       setEditing(false);
-      setFormData(prev => ({ ...prev, newPassword: '', confirmPassword: '' }));
+      setFormData(prev => ({ ...prev, currentPassword: '', newPassword: '', confirmPassword: '' }));
       toast.success('Profile updated successfully!');
     } catch (err: any) {
       toast.error('Update Failed', { description: err.message || 'Could not save profile changes.' });
@@ -125,7 +132,7 @@ export default function ProfilePage() {
             ) : (
               <>
                 <Button 
-                  onClick={() => { setEditing(false); setFormData(prev => ({ ...prev, newPassword: '', confirmPassword: '' })); }}
+                  onClick={() => { setEditing(false); setFormData(prev => ({ ...prev, currentPassword: '', newPassword: '', confirmPassword: '' })); }}
                   variant="outline"
                   className="h-9 px-3 rounded-xl text-[11px] font-semibold border-border/60 hover:bg-secondary/80 flex items-center gap-1.5"
                 >
@@ -285,6 +292,18 @@ export default function ProfilePage() {
                 </div>
               </CardHeader>
               <CardContent className="p-6 space-y-5">
+                <div className="space-y-2 max-w-sm">
+                  <Label htmlFor="currentPassword" className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Current Password</Label>
+                  <Input
+                    id="currentPassword"
+                    type="password"
+                    autoComplete="current-password"
+                    value={formData.currentPassword}
+                    onChange={(e) => setFormData({ ...formData, currentPassword: e.target.value })}
+                    className="h-10 bg-secondary/50 border-border/60 text-sm font-medium focus:ring-primary/30"
+                    placeholder="••••••••"
+                  />
+                </div>
                 <div className="grid md:grid-cols-2 gap-5">
                   <div className="space-y-2">
                     <Label htmlFor="newPassword" className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">New Password</Label>

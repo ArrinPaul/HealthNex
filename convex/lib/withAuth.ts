@@ -1,7 +1,7 @@
 import { mutation, query } from "../_generated/server";
 import { GenericValidator, v } from "convex/values";
 import { Id } from "../_generated/dataModel";
-import { verifyJWT } from "./jwt";
+import { verifyJWT, isSessionRevoked } from "./jwt";
 
 // Generic over the caller's args shape so the merged { ...args, token }
 // object keeps its specific keys in the generated api types, instead of
@@ -25,6 +25,9 @@ export const queryWithAuth = <ArgsValidator extends Record<string, GenericValida
       const account = await ctx.db.get(user.userId as Id<"users">);
       if (!account || account.isActive === false) {
         throw new Error("Unauthorized: account is disabled");
+      }
+      if (isSessionRevoked(account.passwordChangedAt, user.iat)) {
+        throw new Error("Unauthorized: session ended by a password change");
       }
 
       return handler(ctx, { ...restArgs, userId: user.userId });
@@ -50,6 +53,9 @@ export const mutationWithAuth = <ArgsValidator extends Record<string, GenericVal
       const account = await ctx.db.get(user.userId as Id<"users">);
       if (!account || account.isActive === false) {
         throw new Error("Unauthorized: account is disabled");
+      }
+      if (isSessionRevoked(account.passwordChangedAt, user.iat)) {
+        throw new Error("Unauthorized: session ended by a password change");
       }
 
       return handler(ctx, { ...restArgs, userId: user.userId });

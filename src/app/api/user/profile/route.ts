@@ -1,10 +1,10 @@
 import { NextRequest } from 'next/server';
-import bcrypt from 'bcryptjs';
 import { JWTService } from '@/lib/jwt';
 import { ConvexHttpClient } from 'convex/browser';
 import { api } from '../../../../../convex/_generated/api';
 import { validatePassword } from '@/lib/passwordValidation';
 import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
+import { checkSharedRateLimit } from '@/lib/rateLimitShared';
 import { privateJsonResponse } from '@/lib/apiResponse';
 
 const convexUrl = process.env.NEXT_PUBLIC_CONVEX_URL;
@@ -34,7 +34,7 @@ export async function PATCH(request: NextRequest) {
       return privateJsonResponse({ error: 'Invalid request payload.' }, { status: 400 });
     }
 
-    const { name, location, newPassword } = body;
+    const { name, location, newPassword, currentPassword } = body;
 
     // Validate name if provided
     if (name !== undefined) {
@@ -56,37 +56,55 @@ export async function PATCH(request: NextRequest) {
       }
     }
 
-    let newPasswordHash: string | undefined = undefined;
+    let sessionToken = token;
+    let passwordChanged = false;
     if (newPassword !== undefined) {
-      if (typeof newPassword !== 'string' || !newPassword) {
-        return privateJsonResponse({ error: 'Invalid password format.' }, { status: 400 });
+      if (typeof newPassword !== 'string' || !newPassword || typeof currentPassword !== 'string' || !currentPassword) {
+        return privateJsonResponse({ error: 'Your current and new password are both required.' }, { status: 400 });
       }
       const { isValid, requirements } = validatePassword(newPassword);
       if (!isValid) {
         const unmet = requirements.filter(r => !r.met).map(r => r.label);
         return privateJsonResponse({ error: unmet[0] || 'Password does not meet complexity requirements.' }, { status: 400 });
       }
-      const salt = await bcrypt.genSalt(12);
-      newPasswordHash = await bcrypt.hash(newPassword, salt);
+      // Stops guessing the current password with a stolen session.
+      const shared = await checkSharedRateLimit(`pwchange:${payload.userId}`, 5, 15 * 60000);
+      if (!shared.allowed) {
+        return privateJsonResponse({ error: 'Too many password attempts. Try again later.' }, { status: 429 });
+      }
+      try {
+        await convex.action(api.users.changePassword, {
+          serverSecret: process.env.SERVER_API_SECRET ?? '',
+          token, currentPassword, newPassword,
+        });
+      } catch (e: any) {
+        const wrong = String(e?.message).includes('Current password is incorrect');
+        return privateJsonResponse({ error: wrong ? 'Current password is incorrect.' : 'Could not change password.' }, { status: wrong ? 403 : 500 });
+      }
+      // The change ended the old session: use a fresh token for the rest of this request.
+      sessionToken = JWTService.generateToken({ userId: payload.userId, email: payload.email, role: payload.role });
+      passwordChanged = true;
     }
 
-    // Call Convex mutation with verified auth token
     await convex.mutation(api.users.updateProfile, {
-      token,
+      token: sessionToken,
       name: name !== undefined ? name.trim() : undefined,
       locationAddress: location !== undefined ? location.trim() : undefined,
-      newPasswordHash,
     });
 
-    return privateJsonResponse({
+    const response = privateJsonResponse({
       success: true,
-      message: 'Profile updated successfully.'
+      message: 'Profile updated successfully.',
+      reauth: passwordChanged,
     });
+    // After a password change the browser's old session is dead; send the user to sign in again.
+    if (passwordChanged) response.cookies.delete('auth-token');
+    return response;
 
   } catch (error: any) {
     console.error('Profile update failed:', error);
     return privateJsonResponse(
-      { error: error.message || 'Failed to update profile.' },
+      { error: 'Failed to update profile.' },
       { status: 500 }
     );
   }
