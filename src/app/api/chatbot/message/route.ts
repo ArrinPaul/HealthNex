@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 import { ChatbotMessageSchema } from '@/lib/validations';
 import { privateJsonResponse, NO_STORE_CACHE_CONTROL } from '@/lib/apiResponse';
+import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
 
 export const runtime = 'edge';
 
@@ -88,6 +89,10 @@ async function trackChatbotUsage(_request: NextRequest): Promise<void> {
 
 export async function POST(request: NextRequest) {
   try {
+    // Edge runtime: only the in-memory limiter can load here (it had no limit at all before).
+    if (!checkRateLimit(`chatbot:${getClientIp(request)}`, 20, 60000).allowed) {
+      return privateJsonResponse({ error: 'Too many requests. Please try again later.' }, { status: 429 });
+    }
     const json = await request.json();
     const parsed = ChatbotMessageSchema.safeParse(json);
 
