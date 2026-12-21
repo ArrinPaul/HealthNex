@@ -10,7 +10,7 @@ vi.mock('convex/browser', () => ({
   },
 }));
 vi.mock('../../../../../convex/_generated/api', () => ({
-  api: { users: { verifyCredentials: 'verify', updateLastLogin: 'last' } },
+  api: { users: { verifyCredentials: 'verify', updateLastLogin: 'last' }, rateLimit: { consume: 'rate' } },
 }));
 
 import { POST } from './route';

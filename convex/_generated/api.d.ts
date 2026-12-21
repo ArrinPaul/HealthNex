@@ -18,6 +18,7 @@ import type * as lib_jwt from "../lib/jwt.js";
 import type * as lib_serverAuth from "../lib/serverAuth.js";
 import type * as lib_withAuth from "../lib/withAuth.js";
 import type * as migrations from "../migrations.js";
+import type * as rateLimit from "../rateLimit.js";
 import type * as roles from "../roles.js";
 import type * as stats from "../stats.js";
 import type * as storageCleanup from "../storageCleanup.js";
@@ -42,6 +43,7 @@ declare const fullApi: ApiFromModules<{
   "lib/serverAuth": typeof lib_serverAuth;
   "lib/withAuth": typeof lib_withAuth;
   migrations: typeof migrations;
+  rateLimit: typeof rateLimit;
   roles: typeof roles;
   stats: typeof stats;
   storageCleanup: typeof storageCleanup;

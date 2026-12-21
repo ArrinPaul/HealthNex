@@ -5,6 +5,7 @@ import { JWTService } from '@/lib/jwt';
 import { ConvexHttpClient } from "convex/browser";
 import { api } from "../../../../../convex/_generated/api";
 import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
+import { checkSharedRateLimit } from '@/lib/rateLimitShared';
 import { validatePassword } from '@/lib/passwordValidation';
 import { ROLES } from '../../../../../convex/roles';
 
@@ -17,7 +18,8 @@ const convex = new ConvexHttpClient(isValidUrl ? convexUrl : 'https://placeholde
 export async function POST(request: NextRequest) {
   try {
     const clientIp = getClientIp(request);
-    const rateLimitResult = checkRateLimit(`register:${clientIp}`, 3, 60000);
+    let rateLimitResult = checkRateLimit(`register:${clientIp}`, 3, 60000);
+    if (rateLimitResult.allowed) rateLimitResult = { remaining: 0, ...(await checkSharedRateLimit(`register:${clientIp}`, 3, 60000)) };
 
     if (!rateLimitResult.allowed) {
       return privateJsonResponse(
