@@ -214,4 +214,11 @@ export default defineSchema({
   })
     .index("by_status", ["status"])
     .index("by_storageId", ["storageId"]),
+
+  // Shared rate-limit counters (see convex/rateLimit.ts).
+  rateLimits: defineTable({
+    key: v.string(),
+    count: v.number(),
+    resetAt: v.number(),
+  }).index("by_key", ["key"]),
 });

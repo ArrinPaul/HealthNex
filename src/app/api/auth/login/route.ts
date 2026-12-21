@@ -4,6 +4,7 @@ import { JWTService } from '@/lib/jwt';
 import { ConvexHttpClient } from "convex/browser";
 import { api } from "../../../../../convex/_generated/api";
 import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
+import { checkSharedRateLimit } from '@/lib/rateLimitShared';
 
 const convexUrl = process.env.NEXT_PUBLIC_CONVEX_URL;
 const isValidUrl = convexUrl && (convexUrl.startsWith('http://') || convexUrl.startsWith('https://'));
@@ -12,7 +13,8 @@ const convex = new ConvexHttpClient(isValidUrl ? convexUrl : 'https://placeholde
 export async function POST(request: NextRequest) {
   try {
     const clientIp = getClientIp(request);
-    const rateLimitResult = checkRateLimit(`login:${clientIp}`, 5, 60000);
+    let rateLimitResult = checkRateLimit(`login:${clientIp}`, 5, 60000);
+    if (rateLimitResult.allowed) rateLimitResult = { remaining: 0, ...(await checkSharedRateLimit(`login:${clientIp}`, 5, 60000)) };
 
     if (!rateLimitResult.allowed) {
       return privateJsonResponse(
@@ -34,6 +36,15 @@ export async function POST(request: NextRequest) {
       return privateJsonResponse(
         { error: 'Email and password are required' },
         { status: 400 }
+      );
+    }
+
+    // Per-account limit: stops guessing one account from many IPs.
+    const perAccount = await checkSharedRateLimit(`login-email:${String(email).trim().toLowerCase()}`, 10, 15 * 60000);
+    if (!perAccount.allowed) {
+      return privateJsonResponse(
+        { error: 'Too many login attempts. Please try again later.' },
+        { status: 429, headers: { 'Retry-After': String(Math.ceil(perAccount.retryAfterMs / 1000)) } }
       );
     }
 
