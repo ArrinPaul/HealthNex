@@ -16,6 +16,7 @@ permissions:
 env:
   # Dummy values sufficient to satisfy required-env checks during lint/typecheck/build.
   # No real secrets are used or required for this job.
+  SERVER_API_SECRET: ci-placeholder-server-secret-000000
   JWT_SECRET: ci-placeholder-secret-not-used-in-production-00000000
   GOOGLE_AI_API_KEY: ci-placeholder-key
   GROQ_API_KEY: ci-placeholder-key

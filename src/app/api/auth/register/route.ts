@@ -5,6 +5,7 @@ import { JWTService } from '@/lib/jwt';
 import { ConvexHttpClient } from "convex/browser";
 import { api } from "../../../../../convex/_generated/api";
 import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
+import { validatePassword } from '@/lib/passwordValidation';
 import { ROLES } from '../../../../../convex/roles';
 
 const REQUESTABLE_ROLES = [ROLES.PUBLIC_USER, ROLES.HEALTH_WORKER];
@@ -41,9 +42,14 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (password.length < 8) {
+    if (typeof email !== 'string' || typeof password !== 'string' || typeof name !== 'string'
+        || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 || name.length > 100) {
+      return privateJsonResponse({ error: 'Invalid email or name' }, { status: 400 });
+    }
+
+    if (!validatePassword(password).isValid) {
       return privateJsonResponse(
-        { error: 'Password must be at least 8 characters' },
+        { error: 'Password does not meet the strength requirements' },
         { status: 400 }
       );
     }
@@ -56,6 +62,7 @@ export async function POST(request: NextRequest) {
     let userId;
     try {
       userId = await convex.mutation(api.users.createUser, {
+        serverSecret: process.env.SERVER_API_SECRET ?? '',
         email,
         name,
         passwordHash: hashedPassword,
@@ -101,7 +108,7 @@ export async function POST(request: NextRequest) {
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'lax',
       path: '/',
-      maxAge: 60 * 60 * 24 * 7
+      maxAge: 60 * 60 * 24 // matches the 1-day JWT
     });
 
     return response;

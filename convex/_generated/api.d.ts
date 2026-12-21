@@ -15,6 +15,7 @@ import type * as externalData from "../externalData.js";
 import type * as healthAssessments from "../healthAssessments.js";
 import type * as healthData from "../healthData.js";
 import type * as lib_jwt from "../lib/jwt.js";
+import type * as lib_serverAuth from "../lib/serverAuth.js";
 import type * as lib_withAuth from "../lib/withAuth.js";
 import type * as migrations from "../migrations.js";
 import type * as roles from "../roles.js";
@@ -38,6 +39,7 @@ declare const fullApi: ApiFromModules<{
   healthAssessments: typeof healthAssessments;
   healthData: typeof healthData;
   "lib/jwt": typeof lib_jwt;
+  "lib/serverAuth": typeof lib_serverAuth;
   "lib/withAuth": typeof lib_withAuth;
   migrations: typeof migrations;
   roles: typeof roles;

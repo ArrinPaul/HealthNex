@@ -5,19 +5,24 @@ import { ROLES, ROLE_HIERARCHY, VERIFICATION_STATUS, UserRole } from "./roles";
 import { internal } from "./_generated/api";
 import { recordFailedStorageDeletion } from "./storageCleanup";
 import bcrypt from "bcryptjs";
+import { requireServerSecret } from "./lib/serverAuth";
 
 const VALID_ROLES = Object.values(ROLES);
 
 // Create a new user
 export const createUser = mutation({
   args: {
+    serverSecret: v.string(),
     email: v.string(),
     name: v.string(),
     passwordHash: v.string(),
     role: v.optional(v.string()),
     verificationDocUrl: v.optional(v.string()),
   },
-  handler: async (ctx, args) => {
+  handler: async (ctx, rawArgs) => {
+    requireServerSecret(rawArgs.serverSecret);
+    // shortcut: rows created before this change keep their original email case; backfill with a migration if any exist.
+    const args = { ...rawArgs, email: rawArgs.email.trim().toLowerCase() };
     const existingUser = await ctx.db
       .query("users")
       .withIndex("by_email", (q) => q.eq("email", args.email))
@@ -416,7 +421,7 @@ export const getUserByEmail = internalQuery({
 // password hash never leaves the deployment — returns the safe user object
 // on success, or null on any failure (unknown email or wrong password).
 export const verifyCredentials = action({
-  args: { email: v.string(), password: v.string() },
+  args: { serverSecret: v.string(), email: v.string(), password: v.string() },
   handler: async (ctx, args): Promise<{
     _id: string;
     email: string;
@@ -427,8 +432,9 @@ export const verifyCredentials = action({
     verificationStatus?: string;
     onboardingCompleted?: boolean;
   } | null> => {
-    const user = await ctx.runQuery(internal.users.getUserByEmail, { email: args.email });
-    if (!user) return null;
+    requireServerSecret(args.serverSecret);
+    const user = await ctx.runQuery(internal.users.getUserByEmail, { email: args.email.trim().toLowerCase() });
+    if (!user || user.isActive === false) return null;
 
     const isValid = await bcrypt.compare(args.password, user.passwordHash);
     if (!isValid) return null;
