@@ -1,13 +1,11 @@
 import { v } from "convex/values";
 
+// Fail closed: a missing secret must never fall back to a key that is public in the repo.
 if (!process.env.JWT_SECRET) {
-  if (process.env.NODE_ENV === 'production') {
-    throw new Error('JWT_SECRET must be defined in production environment');
-  }
-  console.warn('⚠️ JWT_SECRET is not defined. Using fallback secret for development only.');
+  throw new Error('JWT_SECRET must be set in the Convex deployment environment');
 }
 
-const JWT_SECRET = process.env.JWT_SECRET || 'fallback-dev-secret-key-change-in-production-minimum-32-chars';
+const JWT_SECRET = process.env.JWT_SECRET;
 
 function base64UrlDecode(str: string) {
   // Add padding if needed
