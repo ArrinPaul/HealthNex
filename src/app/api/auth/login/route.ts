@@ -37,24 +37,8 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Dummy bypass for test user
-    let user;
-    let isDummy = false;
-    if (email.toLowerCase() === 'admin@test.com' && password === 'password') {
-      user = {
-        _id: 'dummy_admin_id_123',
-        email: 'admin@test.com',
-        name: 'Test Admin',
-        role: 'admin',
-        requestedRole: 'admin',
-        verificationStatus: 'verified',
-        onboardingCompleted: true,
-      };
-      isDummy = true;
-    } else {
-      // Password verification happens inside Convex
-      user = await convex.action(api.users.verifyCredentials, { email, password });
-    }
+    // Password verification happens inside Convex
+    const user = await convex.action(api.users.verifyCredentials, { email, password });
 
     if (!user) {
       return privateJsonResponse(
@@ -69,9 +53,7 @@ export async function POST(request: NextRequest) {
       role: user.role
     });
 
-    if (!isDummy) {
-      await convex.mutation(api.users.updateLastLogin, { token });
-    }
+    await convex.mutation(api.users.updateLastLogin, { token });
 
     const response = privateJsonResponse({
       success: true,
