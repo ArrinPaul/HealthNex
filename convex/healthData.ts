@@ -156,8 +156,6 @@ export const deleteHealthData = mutationWithAuth({
     });
 
     return { success: true, storageCleanupSuccess, pendingRetryId };
-
-    return { success: true };
   },
 });
 

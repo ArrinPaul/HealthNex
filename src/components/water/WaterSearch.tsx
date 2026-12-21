@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { MapPin, Search, Loader2 } from 'lucide-react';
+import { toast } from 'sonner';
 
 interface WaterSearchProps {
   onResults: (results: any) => void;
@@ -86,7 +87,7 @@ export default function WaterSearch({ onResults, loading, setLoading }: WaterSea
       
     } catch (error) {
       console.error(error);
-      alert('Failed to fetch water quality data. Please ensure the location is valid and try again.');
+      toast.error('Water Quality Search Failed', { description: 'Please ensure the location is valid and try again.' });
     } finally {
       setLoading(false);
     }

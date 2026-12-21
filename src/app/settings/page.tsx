@@ -34,18 +34,13 @@ export default function SettingsPage() {
   return (
     <ProtectedRoute>
       <div className="flex flex-col gap-6 animate-in fade-in duration-500 relative">
-        {/* Ambient background */}
-        <div className="absolute top-0 right-0 w-96 h-96 bg-primary/5 rounded-full blur-[120px] pointer-events-none -z-10" />
-        <div className="absolute bottom-0 left-0 w-64 h-64 bg-violet-500/5 rounded-full blur-[100px] pointer-events-none -z-10" />
+                <div className="absolute bottom-0 left-0 w-64 h-64 bg-violet-500/5 rounded-full blur-[100px] pointer-events-none -z-10" />
         
         {/* Page Header */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-border/40">
           <div>
             <div className="flex items-center gap-2 mb-1.5">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-violet-400/60 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-violet-400"></span>
-              </span>
+              <span className="w-2 h-2 rounded-full bg-violet-400" />
               <span className="text-[10px] text-violet-400 font-bold uppercase tracking-wider">Configuration</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">Settings</h1>

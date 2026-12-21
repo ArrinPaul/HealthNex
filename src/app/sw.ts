@@ -34,6 +34,24 @@ const serwist = new Serwist({
   clientsClaim: true,
   navigationPreload: true,
   runtimeCaching,
+  fallbacks: {
+    entries: [
+      {
+        url: "/offline.html",
+        matcher({ request }) {
+          return request.destination === "document";
+        },
+      },
+    ],
+  },
+});
+
+// Global catch handler ensuring offline.html is served for navigation requests
+serwist.setCatchHandler(async ({ request }) => {
+  if (request.destination === "document") {
+    return (await serwist.matchPrecache("/offline.html")) || Response.error();
+  }
+  return Response.error();
 });
 
 // Purge obsolete and deprecated API runtime caches upon service worker activation
@@ -53,6 +71,32 @@ self.addEventListener("activate", (event) => {
       );
     })
   );
+});
+
+// Purge sensitive cached responses on logout or explicit purge message
+self.addEventListener("message", (event) => {
+  if (event.data && (event.data.type === "PURGE_SENSITIVE_DATA" || event.data.type === "LOGOUT")) {
+    event.waitUntil(
+      caches.keys().then((cacheNames) =>
+        Promise.all(
+          cacheNames
+            .filter(
+              (name) =>
+                name === "apis" ||
+                name.startsWith("serwist-apis") ||
+                name.includes("rsc") ||
+                name.includes("pages") ||
+                name.includes("next-data") ||
+                name.includes("others")
+            )
+            .map((name) => {
+              console.log(`[ServiceWorker] Purged sensitive cache on logout: ${name}`);
+              return caches.delete(name).catch(() => false);
+            })
+        )
+      )
+    );
+  }
 });
 
 serwist.addEventListeners();

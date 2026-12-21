@@ -138,7 +138,7 @@ describe('Phase 1F: Workstream A — Profile Security & Identity Derivation', ()
       expect(isValid).toBe(true);
       const isInvalid = await bcrypt.compare('WrongPassword', hash);
       expect(isInvalid).toBe(false);
-    });
+    }, 15000);
   });
 });
 

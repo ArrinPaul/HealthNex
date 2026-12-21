@@ -168,6 +168,33 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } catch (error) {
       console.error('Logout error:', error);
     } finally {
+      // Purge sensitive cached responses on logout
+      if (typeof window !== 'undefined') {
+        if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+          navigator.serviceWorker.controller.postMessage({ type: 'LOGOUT' });
+        }
+        if ('caches' in window) {
+          try {
+            const cacheNames = await window.caches.keys();
+            await Promise.all(
+              cacheNames
+                .filter(
+                  (name) =>
+                    name === 'apis' ||
+                    name.startsWith('serwist-apis') ||
+                    name.includes('rsc') ||
+                    name.includes('pages') ||
+                    name.includes('next-data') ||
+                    name.includes('others')
+                )
+                .map((name) => window.caches.delete(name).catch(() => false))
+            );
+          } catch (cacheErr) {
+            console.error('Failed to purge caches on logout:', cacheErr);
+          }
+        }
+      }
+
       setUser(null);
       setToken(null);
       setIsAuthenticated(false);

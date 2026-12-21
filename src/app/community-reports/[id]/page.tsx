@@ -75,7 +75,7 @@ export default function CommunityReportDetailPage() {
   }, [report?.hasAttachment, params.id, token]);
 
   if (report === undefined) {
-    return <div className="p-12 text-center text-muted-foreground">Loading intelligence payload...</div>;
+    return <div className="p-12 text-center text-muted-foreground">Loading report details...</div>;
   }
 
   if (report === null) {
@@ -210,7 +210,7 @@ export default function CommunityReportDetailPage() {
              </div>
 
              <div className="pt-10 border-t border-[var(--border-soft)] text-center">
-                <p className="text-xs text-muted-foreground uppercase font-bold tracking-[0.2em]">Verified Intelligence Payload - For Institutional Use Only</p>
+                <p className="text-xs text-muted-foreground uppercase font-bold tracking-[0.2em]">Verified Community Health Report — For District Health Authority Use</p>
              </div>
           </CardContent>
         </Card>

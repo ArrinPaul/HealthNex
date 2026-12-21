@@ -8,6 +8,11 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: ['./src/test/setup.ts'],
+    // Hermetic test env: results must not depend on the developer's shell or CI variables.
+    env: {
+      JWT_SECRET: 'fallback-dev-secret-key-change-in-production-minimum-32-chars',
+      GROQ_API_KEY: '',
+    },
   },
   resolve: {
     alias: {

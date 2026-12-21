@@ -58,10 +58,9 @@ const InteractiveDashboardMockup = ({ stats }: { stats?: any }) => {
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  const handleResolve = (id: string, e: React.MouseEvent) => {
+  const handleSelectHotspot = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    setMockOutbreaks(prev => prev.filter(o => o.id !== id));
-    if (selectedId === id) setSelectedId(null);
+    setSelectedId(selectedId === id ? null : id);
   };
 
   // Calculate dynamic stats for mockup
@@ -241,7 +240,7 @@ const InteractiveDashboardMockup = ({ stats }: { stats?: any }) => {
               
               <div className="space-y-2 overflow-y-auto flex-1 pr-1 text-[11px] scrollbar-thin">
                 {mockOutbreaks.length === 0 ? (
-                  <div className="text-center text-muted-foreground/60 italic py-6">All outbreaks resolved!</div>
+                  <div className="text-center text-muted-foreground/60 italic py-6">No active outbreaks reported</div>
                 ) : (
                   mockOutbreaks.map((hotspot) => {
                     const isSelected = selectedId === hotspot.id;
@@ -269,10 +268,11 @@ const InteractiveDashboardMockup = ({ stats }: { stats?: any }) => {
                         <div className="flex justify-between items-center text-[10px] text-muted-foreground">
                           <span>{hotspot.disease} ({hotspot.cases} cases)</span>
                           <button
-                            onClick={(e) => handleResolve(hotspot.id, e)}
-                            className="px-1.5 py-0.5 rounded bg-emerald-500/15 hover:bg-emerald-500 text-emerald-500 hover:text-white font-extrabold transition-all border border-emerald-500/20 text-[8px]"
+                            onClick={(e) => handleSelectHotspot(hotspot.id, e)}
+                            className="px-2 py-0.5 rounded bg-primary/15 hover:bg-primary text-primary hover:text-primary-foreground font-bold transition-all border border-primary/20 text-[9px]"
+                            title="Inspect incident in live surveillance"
                           >
-                            Resolve
+                            {isSelected ? 'Selected' : 'Inspect'}
                           </button>
                         </div>
                       </div>
@@ -485,26 +485,27 @@ export default function Home() {
 
   return (
     <LandingLayout>
-      <section className="pt-24 pb-20 md:pb-32 bg-secondary/50 border-b border-border relative overflow-hidden text-center">
-        <div className="absolute top-0 left-0 w-full h-full opacity-5 pointer-events-none">
-           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[100vw] h-[100vw] bg-[radial-gradient(circle,var(--primary)_0%,transparent_70%)]" />
-        </div>
+      <section className="pt-20 pb-20 md:pb-28 bg-gradient-to-b from-secondary/40 to-background border-b border-border/80 relative text-center">
         <div className="container mx-auto px-6 relative z-10">
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
-            <h1 className="text-4xl md:text-6xl font-bold tracking-tight mb-8 text-foreground leading-tight">
-               Better health data,<br />
-               <span className="text-primary">better outcomes.</span>
+          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold mb-6">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+              <span>National Public Health Surveillance Network</span>
+            </div>
+            <h1 className="text-4xl md:text-6xl font-bold tracking-tight mb-6 text-foreground leading-[1.15]">
+               Epidemiological Intelligence &<br />
+               <span className="text-primary">Community Health Defense</span>
             </h1>
-            <p className="text-base md:text-lg text-muted-foreground mb-12 max-w-2xl mx-auto leading-relaxed">
-              A collaborative platform for communities and health organizations to track, report, and respond to health issues in real time.
+            <p className="text-base md:text-lg text-muted-foreground mb-10 max-w-2xl mx-auto leading-relaxed">
+               A unified public health platform connecting communities, field clinicians, and public health authorities for early outbreak detection, water safety surveillance, and rapid crisis intervention.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Button onClick={() => router.push('/register')} className="h-12 px-10 text-base font-semibold rounded-xl bg-primary text-primary-foreground shadow-lg shadow-primary/20 hover:scale-105 active:scale-95 transition-all">
-                Get Started
+              <Button onClick={() => router.push('/register')} className="h-11 px-8 text-sm font-semibold rounded-lg bg-primary text-primary-foreground shadow-sm hover:bg-primary/90 transition-all">
+                Enter Surveillance Network
               </Button>
-              <Button asChild variant="ghost" className="h-12 px-8 text-base font-medium group">
+              <Button asChild variant="outline" className="h-11 px-6 text-sm font-medium rounded-lg border-border hover:bg-secondary transition-all">
                 <Link href="/documentation" className="flex items-center gap-2">
-                  Learn More <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                  Technical Documentation <ChevronRight className="w-4 h-4" />
                 </Link>
               </Button>
             </div>

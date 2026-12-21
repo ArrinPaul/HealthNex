@@ -34,6 +34,51 @@ export async function GET(
       targetUserId: targetUserId as any,
     });
 
+    const isStreamRequested = request.nextUrl.searchParams.get('stream') === 'true';
+
+    if (isStreamRequested) {
+      if (!result?.url) {
+        return privateJsonResponse(
+          {
+            error: result?.isLegacy
+              ? 'Legacy registration: Document was not stored in cloud storage'
+              : 'No verification document found for this user',
+            isLegacy: Boolean(result?.isLegacy),
+            fileName: result?.fileName || null,
+          },
+          { status: 404 }
+        );
+      }
+
+      // Stream the binary asset server-to-server to avoid exposing signed Convex storage bearer URL (SEC-STOR-01)
+      const fileRes = await fetch(result.url);
+      if (!fileRes.ok) {
+        return privateJsonResponse(
+          { error: 'Failed to retrieve credential document from storage service.' },
+          { status: 502 }
+        );
+      }
+
+      const safeName = (result.fileName || 'credential_document.pdf').replace(/[^a-zA-Z0-9._-]/g, '_');
+      const contentType = fileRes.headers.get('content-type') || 'application/pdf';
+
+      const headers = new Headers();
+      headers.set('Content-Type', contentType);
+      headers.set('Content-Disposition', `inline; filename="${safeName}"`);
+      headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+      headers.set('Pragma', 'no-cache');
+      headers.set('X-Content-Type-Options', 'nosniff');
+      const contentLength = fileRes.headers.get('content-length');
+      if (contentLength) {
+        headers.set('Content-Length', contentLength);
+      }
+
+      return new Response(fileRes.body, {
+        status: 200,
+        headers,
+      });
+    }
+
     return privateJsonResponse({
       success: true,
       url: result?.url || null,

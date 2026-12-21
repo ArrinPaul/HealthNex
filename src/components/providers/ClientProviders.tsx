@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from 'react';
 import { AuthProvider } from '@/contexts/AuthContext';
 
 import { SettingsProvider } from '@/contexts/SettingsContext';
@@ -10,6 +11,21 @@ import { Toaster } from "@/components/ui/sonner";
 import '@/lib/i18n';
 
 export default function ClientProviders({ children }: { children: any }) {
+  useEffect(() => {
+    if (typeof window !== 'undefined' && 'serviceWorker' in navigator && process.env.NODE_ENV === 'production') {
+      navigator.serviceWorker
+        .register('/sw.js')
+        .then((reg) => {
+          if (process.env.NODE_ENV !== 'production') {
+            console.log('[PWA] Service Worker registered:', reg.scope);
+          }
+        })
+        .catch((err) => {
+          console.error('[PWA] Service Worker registration failed:', err);
+        });
+    }
+  }, []);
+
   return (
     <ConvexClientProvider>
       <SettingsProvider>

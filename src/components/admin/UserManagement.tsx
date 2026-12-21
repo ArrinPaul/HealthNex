@@ -100,25 +100,39 @@ export default function UserManagement() {
     if (!token) return;
     setViewingDocId(targetUserId);
     try {
-      const res = await fetch(`/api/admin/users/${targetUserId}/credential`, {
+      const res = await fetch(`/api/admin/users/${targetUserId}/credential?stream=true`, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      const data = await res.json();
       if (!res.ok) {
+        const errorJson = await res.json().catch(() => ({}));
+        if (errorJson.isLegacy) {
+          toast.info(`Legacy Registration: ${userName}`, {
+            description: `Only filename recorded (${errorJson.fileName || 'none'}). Document was not uploaded to cloud storage.`
+          });
+          return;
+        }
+        throw new Error(errorJson.error || 'Failed to retrieve credential document');
+      }
+
+      const contentType = res.headers.get('content-type') || '';
+      if (contentType.includes('application/json')) {
+        const data = await res.json();
+        if (data.isLegacy) {
+          toast.info(`Legacy Registration: ${userName}`, {
+            description: `Only filename recorded (${data.fileName || 'none'}). Document was not uploaded to cloud storage.`
+          });
+          return;
+        }
+        if (data.url) {
+          window.open(data.url, '_blank', 'noopener,noreferrer');
+          return;
+        }
         throw new Error(data.error || 'Failed to retrieve credential document');
       }
 
-      if (data.url) {
-        window.open(data.url, '_blank', 'noopener,noreferrer');
-      } else if (data.isLegacy) {
-        toast.info(`Legacy Registration: ${userName}`, {
-          description: `Only filename recorded (${data.fileName || 'none'}). Document was not uploaded to cloud storage.`
-        });
-      } else {
-        toast.error('No Document Found', {
-          description: `No credential document associated with ${userName}.`
-        });
-      }
+      const blob = await res.blob();
+      const blobUrl = URL.createObjectURL(blob);
+      window.open(blobUrl, '_blank', 'noopener,noreferrer');
     } catch (err: any) {
       toast.error('Document Retrieval Failed', { description: err.message });
     } finally {

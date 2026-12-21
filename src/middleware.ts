@@ -21,7 +21,7 @@ const PROTECTED_ROUTES = [
 
 // API routes that require authentication
 const PROTECTED_API_PREFIX = '/api/';
-const PUBLIC_API_ROUTES = ['/api/auth/login', '/api/auth/register', '/api/health', '/api/cron/scrape-diseases', '/api/ai/symptom-checker'];
+const PUBLIC_API_ROUTES = ['/api/auth/login', '/api/auth/register', '/api/health', '/api/ready', '/api/cron/scrape-diseases', '/api/ai/symptom-checker'];
 
 const JWT_SECRET = process.env.JWT_SECRET;
 if (!JWT_SECRET) {
@@ -43,16 +43,16 @@ function base64UrlDecodeToBytes(value: string): ArrayBuffer {
   return bytes.buffer;
 }
 
-async function verifyToken(token: string): Promise<boolean> {
+async function verifyToken(token: string): Promise<{ valid: boolean; payload?: any }> {
   try {
     const parts = token.split('.');
-    if (parts.length !== 3) return false;
+    if (parts.length !== 3) return { valid: false };
 
     const [headerPart, payloadPart, signaturePart] = parts;
     
     // Quick check on header algorithm
     const header = JSON.parse(base64UrlDecodeToString(headerPart));
-    if (header.alg !== 'HS256') return false;
+    if (header.alg !== 'HS256') return { valid: false };
 
     // Verify signature
     const encoder = new TextEncoder();
@@ -74,17 +74,17 @@ async function verifyToken(token: string): Promise<boolean> {
       data
     );
     
-    if (!isValidSignature) return false;
+    if (!isValidSignature) return { valid: false };
 
     // Check expiration
     const payload = JSON.parse(base64UrlDecodeToString(payloadPart));
     const now = Math.floor(Date.now() / 1000);
-    if (payload.exp && payload.exp < now) return false;
+    if (payload.exp && payload.exp < now) return { valid: false };
 
-    return true;
+    return { valid: true, payload };
   } catch (error) {
     console.error('Middleware token verification error:', error);
-    return false;
+    return { valid: false };
   }
 }
 
@@ -122,19 +122,37 @@ export async function middleware(request: NextRequest) {
 
   // 1. Handle Protected Frontend Routes
   if (PROTECTED_ROUTES.some(route => pathname.startsWith(route))) {
-    const isValidToken = token ? await verifyToken(token) : false;
-    if (!isValidToken) {
+    const tokenResult = token ? await verifyToken(token) : { valid: false };
+    if (!tokenResult.valid) {
       const url = new URL('/login', request.url);
       url.searchParams.set('callbackUrl', pathname);
       return NextResponse.redirect(url);
+    }
+
+    const userRole = tokenResult.payload?.role;
+
+    // RBAC-01: Admin-only frontend routes
+    const ADMIN_ONLY_ROUTES = ['/admin', '/user-management'];
+    if (ADMIN_ONLY_ROUTES.some(route => pathname.startsWith(route))) {
+      if (userRole !== 'admin') {
+        return NextResponse.redirect(new URL('/dashboard', request.url));
+      }
+    }
+
+    // RBAC-02: Health Worker + Admin frontend routes (Clinical/Telemetry)
+    const STAFF_ONLY_ROUTES = ['/health-data', '/water-quality', '/ai-features', '/alerts'];
+    if (STAFF_ONLY_ROUTES.some(route => pathname.startsWith(route))) {
+      if (userRole !== 'admin' && userRole !== 'health-worker') {
+        return NextResponse.redirect(new URL('/dashboard', request.url));
+      }
     }
   }
 
   // 2. Handle Protected API Routes
   if (pathname.startsWith(PROTECTED_API_PREFIX)) {
     if (!PUBLIC_API_ROUTES.some(route => pathname === route)) {
-      const isValidToken = token ? await verifyToken(token) : false;
-      if (!isValidToken) {
+      const tokenResult = token ? await verifyToken(token) : { valid: false };
+      if (!tokenResult.valid) {
         return NextResponse.json(
           { error: 'Authentication required' },
           {
@@ -145,6 +163,22 @@ export async function middleware(request: NextRequest) {
             }
           }
         );
+      }
+
+      // Admin-only API endpoints
+      if (pathname.startsWith('/api/admin/')) {
+        if (tokenResult.payload?.role !== 'admin') {
+          return NextResponse.json(
+            { error: 'Forbidden: Admin privilege required' },
+            {
+              status: 403,
+              headers: {
+                'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+                'Pragma': 'no-cache',
+              }
+            }
+          );
+        }
       }
     }
   }

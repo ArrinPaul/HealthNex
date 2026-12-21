@@ -102,4 +102,65 @@ describe('Middleware Route Protection & Access Control (ROUTE-01, ROUTE-02)', ()
       });
     });
   });
+  describe('Role-Based Edge Middleware Protection (RBAC-EDGE)', () => {
+    it('redirects non-admin visitors away from /admin to /dashboard', async () => {
+      const publicUserToken = JWTService.generateToken({
+        userId: 'user-pub',
+        email: 'public@example.com',
+        role: 'public-user',
+      });
+      const req = createRequest('/admin', publicUserToken);
+      const res = await middleware(req);
+      expect(res.status).toBe(307);
+      expect(res.headers.get('location')).toBe('http://localhost:3000/dashboard');
+    });
+
+    it('redirects health-worker visitors away from /user-management to /dashboard', async () => {
+      const hwToken = JWTService.generateToken({
+        userId: 'user-hw',
+        email: 'hw@example.com',
+        role: 'health-worker',
+      });
+      const req = createRequest('/user-management', hwToken);
+      const res = await middleware(req);
+      expect(res.status).toBe(307);
+      expect(res.headers.get('location')).toBe('http://localhost:3000/dashboard');
+    });
+
+    it('redirects public users away from clinical telemetry (/health-data) to /dashboard', async () => {
+      const pubToken = JWTService.generateToken({
+        userId: 'user-pub',
+        email: 'public@example.com',
+        role: 'public-user',
+      });
+      const req = createRequest('/health-data', pubToken);
+      const res = await middleware(req);
+      expect(res.status).toBe(307);
+      expect(res.headers.get('location')).toBe('http://localhost:3000/dashboard');
+    });
+
+    it('allows health-worker to access clinical telemetry (/health-data and /water-quality)', async () => {
+      const hwToken = JWTService.generateToken({
+        userId: 'user-hw',
+        email: 'hw@example.com',
+        role: 'health-worker',
+      });
+      const req = createRequest('/health-data', hwToken);
+      const res = await middleware(req);
+      expect(res.status).toBe(200);
+    });
+
+    it('blocks non-admin users from calling /api/admin/* endpoints with 403 Forbidden', async () => {
+      const pubToken = JWTService.generateToken({
+        userId: 'user-pub',
+        email: 'public@example.com',
+        role: 'public-user',
+      });
+      const req = createRequest('/api/admin/users', pubToken);
+      const res = await middleware(req);
+      expect(res.status).toBe(403);
+      const json = await res.json();
+      expect(json.error).toContain('Forbidden');
+    });
+  });
 });
