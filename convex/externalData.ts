@@ -1,4 +1,4 @@
-import { mutation, query, action, internalMutation } from "./_generated/server";
+import { query, internalAction, internalMutation } from "./_generated/server";
 import { internal } from "./_generated/api";
 import { v } from "convex/values";
 import { api } from "./_generated/api";
@@ -33,7 +33,8 @@ export const updateGlobalStatsInternal = internalMutation({
 });
 
 // Action to fetch external institutional data
-export const syncInstitutionalData = action({
+// Internal: it had no caller and, being public, let anyone trigger outbound fetches and DB writes.
+export const syncInstitutionalData = internalAction({
   args: {},
   handler: async (ctx) => {
     try {

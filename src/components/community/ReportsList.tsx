@@ -12,11 +12,11 @@ import Link from 'next/link';
 
 export default function ReportsList({ personalOnly = false }: { personalOnly?: boolean }) {
   const { t } = useTranslation();
-  const { user } = useAuth();
-  const allReports = useQuery(api.communityReports.getReports, {});
+  const { user, token } = useAuth();
+  const allReports = useQuery(api.communityReports.getReports, token ? { token } : {});
   
   const reports = personalOnly && user 
-    ? allReports?.filter((r: any) => r.userId === user.id)
+    ? allReports?.filter((r: any) => r.isMine)
     : allReports;
 
   return (

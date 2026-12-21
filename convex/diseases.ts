@@ -388,13 +388,19 @@ export const insertAutomatedDailyData = mutation({
 
 
 
-export const getPendingOutbreaks = query({
-  handler: async (ctx) => {
+// Unverified submissions: staff only (was readable by anyone).
+export const getPendingOutbreaks = queryWithAuth({
+  args: {},
+  handler: async (ctx: any, args: any) => {
+    const user = await ctx.db.get(args.userId);
+    if (!user || (user.role !== ROLES.ADMIN && user.role !== ROLES.HEALTH_WORKER)) {
+      throw new Error("Unauthorized");
+    }
     return await ctx.db
       .query("diseaseOutbreaks")
-      .withIndex("by_status", (q) => q.eq("status", "pending"))
+      .withIndex("by_status", (q: any) => q.eq("status", "pending"))
       .order("desc")
-      .collect();
+      .take(200);
   }
 });
 

@@ -6,14 +6,17 @@ import { v } from "convex/values";
 import { mutationWithAuth, queryWithAuth } from "./lib/withAuth";
 import { ROLES } from "./roles";
 import { recordFailedStorageDeletion } from "./storageCleanup";
+import { verifyJWT } from "./lib/jwt";
 
 // Helper to strip raw storage identifiers from public-facing report outputs
-function sanitizeReport(report: any) {
+// Public view: no storage ids and no reporter id (only `isMine`, computed for a signed-in caller).
+function sanitizeReport(report: any, callerId?: string) {
   if (!report) return null;
-  const { attachmentStorageId, ...safeReport } = report;
+  const { attachmentStorageId, userId, ...safeReport } = report;
   return {
     ...safeReport,
     hasAttachment: Boolean(attachmentStorageId),
+    isMine: Boolean(callerId) && userId === callerId,
   };
 }
 
@@ -136,8 +139,10 @@ export const getReports = query({
   args: {
     category: v.optional(v.union(v.literal("water"), v.literal("health"), v.literal("outbreak"), v.literal("environmental"), v.literal("safety"))),
     status: v.optional(v.union(v.literal("open"), v.literal("investigating"), v.literal("resolved"))),
+    token: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
+    const caller = args.token ? await verifyJWT(args.token) : null;
     let q;
     if (args.category) {
       q = ctx.db.query("communityReports").withIndex("by_category", (q) => q.eq("category", args.category!));
@@ -149,17 +154,19 @@ export const getReports = query({
       q = q.filter((query) => query.eq(query.field("status"), args.status));
     }
 
-    const reports = await q.order("desc").collect();
-    return reports.map(sanitizeReport);
+    // shortcut: newest 200 only; add cursor pagination when the list needs to go further back.
+    const reports = await q.order("desc").take(200);
+    return reports.map((r) => sanitizeReport(r, caller?.userId));
   },
 });
 
 // Get single report by ID (strips raw storage IDs for public privacy)
 export const getReportById = query({
-  args: { reportId: v.id("communityReports") },
+  args: { reportId: v.id("communityReports"), token: v.optional(v.string()) },
   handler: async (ctx, args) => {
+    const caller = args.token ? await verifyJWT(args.token) : null;
     const report = await ctx.db.get(args.reportId);
-    return sanitizeReport(report);
+    return sanitizeReport(report, caller?.userId);
   },
 });
 
