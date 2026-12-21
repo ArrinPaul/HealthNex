@@ -38,7 +38,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Password verification happens inside Convex
-    const user = await convex.action(api.users.verifyCredentials, { email, password });
+    const user = await convex.action(api.users.verifyCredentials, { serverSecret: process.env.SERVER_API_SECRET ?? '', email, password });
 
     if (!user) {
       return privateJsonResponse(
@@ -76,7 +76,7 @@ export async function POST(request: NextRequest) {
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'lax',
       path: '/',
-      maxAge: 60 * 60 * 24 * 7
+      maxAge: 60 * 60 * 24 // matches the 1-day JWT
     });
 
     return response;
