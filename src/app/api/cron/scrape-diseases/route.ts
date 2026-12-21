@@ -1,6 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { fetchMutation } from "convex/nextjs";
 import { api } from "../../../../../convex/_generated/api";
+import { timingSafeEqual } from "crypto";
+function safeEqual(a: string | null, b: string) {
+  if (!a || a.length !== b.length) return false;
+  return timingSafeEqual(Buffer.from(a), Buffer.from(b));
+}
+
 export function parseHeadlineCases(casesMatch: RegExpMatchArray | null): number | null {
   if (!casesMatch) return null;
   const casesStr = casesMatch[1].replace(/,/g, "");
@@ -18,7 +24,7 @@ export async function GET(request: NextRequest) {
     }
 
     const authHeader = request.headers.get("authorization");
-    let isAuthorized = Boolean(authHeader && authHeader === `Bearer ${cronSecret}`);
+    let isAuthorized = Boolean(authHeader && safeEqual(authHeader, `Bearer ${cronSecret}`));
     if (!isAuthorized && authHeader?.startsWith("Bearer ") && process.env.JWT_SECRET) {
       try {
         const { JWTService } = await import("@/lib/jwt");
@@ -44,20 +50,19 @@ export async function GET(request: NextRequest) {
       "tuberculosis+respiratory+covid+flu+India"
     ];
     
-    let allTitles: string[] = [];
-    
-    for (const q of queries) {
+    // Parallel with a timeout so one slow feed cannot eat the whole function time limit.
+    const feeds = await Promise.all(queries.map(async (q) => {
       try {
-        const res = await fetch(`https://news.google.com/rss/search?q=${q}&hl=en-IN&gl=IN&ceid=IN:en`);
-        if (res.ok) {
-          const text = await res.text();
-          const titles = [...text.matchAll(/<title>(.*?)<\/title>/g)].map(m => m[1]).slice(1, 15); // Top 15 from each
-          allTitles = [...allTitles, ...titles];
-        }
+        const res = await fetch(`https://news.google.com/rss/search?q=${q}&hl=en-IN&gl=IN&ceid=IN:en`, { signal: AbortSignal.timeout(8000) });
+        if (!res.ok) return [];
+        const text = await res.text();
+        return [...text.matchAll(/<title>(.*?)<\/title>/g)].map(m => m[1]).slice(1, 15); // Top 15 from each
       } catch (e) {
         console.error("RSS fetch failed for", q, e);
+        return [];
       }
-    }
+    }));
+    const allTitles: string[] = feeds.flat();
     
     // Deduplicate titles
     const titles = [...new Set(allTitles)];
@@ -157,6 +162,7 @@ export async function GET(request: NextRequest) {
       
       const groqResponse = await fetch("https://api.groq.com/openai/v1/chat/completions", {
         method: "POST",
+        signal: AbortSignal.timeout(20000),
         headers: {
           "Authorization": `Bearer ${process.env.GROQ_API_KEY}`,
           "Content-Type": "application/json"

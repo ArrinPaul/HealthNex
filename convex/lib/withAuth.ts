@@ -1,5 +1,6 @@
 import { mutation, query } from "../_generated/server";
 import { GenericValidator, v } from "convex/values";
+import { Id } from "../_generated/dataModel";
 import { verifyJWT } from "./jwt";
 
 // Generic over the caller's args shape so the merged { ...args, token }
@@ -20,6 +21,12 @@ export const queryWithAuth = <ArgsValidator extends Record<string, GenericValida
         throw new Error("Unauthorized: Invalid or expired token");
       }
 
+      // Re-check the account on every call so a ban or delete takes effect now, not when the token expires.
+      const account = await ctx.db.get(user.userId as Id<"users">);
+      if (!account || account.isActive === false) {
+        throw new Error("Unauthorized: account is disabled");
+      }
+
       return handler(ctx, { ...restArgs, userId: user.userId });
     },
   });
@@ -37,6 +44,12 @@ export const mutationWithAuth = <ArgsValidator extends Record<string, GenericVal
 
       if (!user) {
         throw new Error("Unauthorized: Invalid or expired token");
+      }
+
+      // Re-check the account on every call so a ban or delete takes effect now, not when the token expires.
+      const account = await ctx.db.get(user.userId as Id<"users">);
+      if (!account || account.isActive === false) {
+        throw new Error("Unauthorized: account is disabled");
       }
 
       return handler(ctx, { ...restArgs, userId: user.userId });
