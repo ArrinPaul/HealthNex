@@ -101,6 +101,11 @@ export async function GET(request: NextRequest) {
     const radius = parseFloat(searchParams.get('radius') || '10');
     const type = searchParams.get('type') || 'all';
 
+    // Bad numbers or a huge radius would make the Overpass query cover the whole map.
+    if (!(Math.abs(lat) <= 90) || !(Math.abs(lng) <= 180) || !(radius > 0) || radius > 50) {
+      return NextResponse.json({ error: 'Invalid lat, lng or radius (radius must be 1-50 km)' }, { status: 400 });
+    }
+
     const latDelta = radius / 111;
     const lngDelta = radius / (111 * Math.cos((lat * Math.PI) / 180));
     const bbox = `${lat - latDelta},${lng - lngDelta},${lat + latDelta},${lng + lngDelta}`;

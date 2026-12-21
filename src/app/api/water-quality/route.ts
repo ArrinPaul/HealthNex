@@ -23,7 +23,7 @@ export async function GET(request: NextRequest) {
     const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,precipitation`;
     let res: Response;
     try {
-      res = await fetch(weatherUrl);
+      res = await fetch(weatherUrl, { signal: AbortSignal.timeout(8000) });
     } catch (fetchErr: any) {
       return NextResponse.json({
         error: 'Environmental telemetry provider unreachable',
