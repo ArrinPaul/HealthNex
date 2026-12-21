@@ -106,16 +106,11 @@ export async function middleware(request: NextRequest) {
         return NextResponse.json({ error: 'CSRF validation failed: missing Origin and Referer headers' }, { status: 403 });
       }
 
-      if (origin) {
-        const originHost = new URL(origin).host;
-        if (originHost !== host) {
-          return NextResponse.json({ error: 'CSRF validation failed' }, { status: 403 });
-        }
-      } else if (referer) {
-        const refererHost = new URL(referer).host;
-        if (refererHost !== host) {
-          return NextResponse.json({ error: 'CSRF validation failed' }, { status: 403 });
-        }
+      // A malformed value (e.g. Origin: null from a sandboxed page) is a failed check, not a crash.
+      const hostOf = (u: string) => { try { return new URL(u).host; } catch { return null; } };
+      const sourceHost = origin ? hostOf(origin) : hostOf(referer!);
+      if (sourceHost !== host) {
+        return NextResponse.json({ error: 'CSRF validation failed' }, { status: 403 });
       }
     }
   }
