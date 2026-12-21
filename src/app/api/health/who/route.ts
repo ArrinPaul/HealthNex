@@ -39,7 +39,7 @@ export async function GET(request: NextRequest) {
   } catch (error: any) {
     console.error('WHO Health API error:', error);
     return NextResponse.json(
-      { success: false, error: error.message || 'Failed to fetch WHO data' },
+      { success: false, error: 'Failed to fetch WHO data' },
       { status: 500 }
     );
   }

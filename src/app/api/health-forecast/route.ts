@@ -42,7 +42,7 @@ export async function POST(request: NextRequest) {
   } catch (error: any) {
     console.error('Health Forecast failed:', error);
     return NextResponse.json(
-      { error: error.message || 'Forecast failed' },
+      { error: 'Forecast failed' },
       { status: 500 }
     );
   }
