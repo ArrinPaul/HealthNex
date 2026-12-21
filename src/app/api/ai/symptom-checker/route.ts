@@ -1,6 +1,5 @@
 import { NextRequest } from "next/server";
-import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
-import { checkSharedRateLimit } from "@/lib/rateLimitShared";
+import { checkAiLimit } from "@/lib/aiLimit";
 import { privateJsonResponse } from "@/lib/apiResponse";
 
 function sanitizeMessageText(input: string): string {
@@ -12,9 +11,7 @@ function sanitizeMessageText(input: string): string {
 
 export async function POST(req: NextRequest) {
   try {
-    const clientIp = getClientIp(req);
-    let rateLimit = checkRateLimit(`ai-symptom-checker:${clientIp}`, 15, 60000);
-    if (rateLimit.allowed) rateLimit = { remaining: 0, ...(await checkSharedRateLimit(`ai-symptom-checker:${clientIp}`, 15, 60000)) };
+    const rateLimit = await checkAiLimit(req, 'ai-symptom-checker', 15);
     if (!rateLimit.allowed) {
       return privateJsonResponse({ error: 'Too many requests. Please try again later.' }, { status: 429 });
     }

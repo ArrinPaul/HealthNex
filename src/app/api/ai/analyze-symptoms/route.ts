@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server';
 import { getGeminiModel, generateJSONResponse } from '@/lib/ai';
-import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
+import { checkAiLimit } from '@/lib/aiLimit';
 import { privateJsonResponse } from '@/lib/apiResponse';
 
 function sanitizeInput(input: string, maxLength: number = 200): string {
@@ -13,8 +13,7 @@ function sanitizeInput(input: string, maxLength: number = 200): string {
 
 export async function POST(request: NextRequest) {
   try {
-    const clientIp = getClientIp(request);
-    const rateLimit = checkRateLimit(`ai-symptoms:${clientIp}`, 10, 60000);
+    const rateLimit = await checkAiLimit(request, 'ai-symptoms', 10);
     if (!rateLimit.allowed) {
       return privateJsonResponse({ error: 'Too many requests. Please try again later.' }, { status: 429 });
     }

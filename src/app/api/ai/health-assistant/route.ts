@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server';
 import { privateJsonResponse } from '@/lib/apiResponse';
 import { GoogleGenerativeAI } from '@google/generative-ai';
-import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
+import { checkAiLimit } from '@/lib/aiLimit';
 
 function sanitizeInput(input: string): string {
   return input.replace(/[<>{}]/g, '').slice(0, 1000);
@@ -9,8 +9,7 @@ function sanitizeInput(input: string): string {
 
 // Parse the request body to extract 'message'
 export async function POST(req: Request) {
-  const clientIp = getClientIp(req);
-  const rateLimit = checkRateLimit(`ai-chat:${clientIp}`, 20, 60000);
+  const rateLimit = await checkAiLimit(req, 'ai-chat', 20);
   if (!rateLimit.allowed) {
     return privateJsonResponse({ error: 'Too many requests. Please try again later.' }, { status: 429 });
   }
