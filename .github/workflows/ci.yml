@@ -29,6 +29,7 @@ jobs:
   validate:
     name: Lint, typecheck, test, build
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -60,6 +61,7 @@ jobs:
   security:
     name: Dependency audit
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -73,5 +75,6 @@ jobs:
       - name: Install dependencies (locked)
         run: npm ci
 
-      - name: npm audit (high+ only, non-blocking)
-        run: npm audit --audit-level=high || true
+      # Blocking at critical. Tighten to high once the Serwist/zod upgrade lands (tracked in AUDIT.md).
+      - name: npm audit (production deps, critical fails the build)
+        run: npm audit --omit=dev --audit-level=critical
