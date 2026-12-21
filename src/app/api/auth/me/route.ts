@@ -22,23 +22,7 @@ export async function GET(request: NextRequest) {
       return privateJsonResponse({ error: 'Invalid token' }, { status: 401 });
     }
 
-    // Fetch full user profile from database
-    let user;
-    if (payload.email === 'admin@test.com') {
-      user = {
-        _id: 'dummy_admin_id_123',
-        email: 'admin@test.com',
-        name: 'Test Admin',
-        role: 'admin',
-        requestedRole: 'admin',
-        verificationStatus: 'verified',
-        onboardingCompleted: true,
-        isActive: true,
-        location: { address: 'Dummy HQ' }
-      };
-    } else {
-      user = await convex.query(api.users.getSelf, { token });
-    }
+    const user = await convex.query(api.users.getSelf, { token });
 
     if (!user || !user.isActive) {
       return privateJsonResponse({ error: 'User no longer exists or is inactive' }, { status: 401 });
