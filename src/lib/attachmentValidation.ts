@@ -99,3 +99,10 @@ export function validateReportAttachment(file: {
     sanitizedFileName: sanitizeFileName(file.name),
   };
 }
+
+// Reject an oversized upload from its Content-Length BEFORE formData() buffers it in memory.
+// shortcut: a chunked upload with no Content-Length is not caught here; also cap request size at the proxy/host.
+export function bodyTooLarge(request: Request, maxFileBytes: number): boolean {
+  const len = Number(request.headers.get('content-length'));
+  return Number.isFinite(len) && len > maxFileBytes + 1024 * 1024; // 1MB of form overhead
+}

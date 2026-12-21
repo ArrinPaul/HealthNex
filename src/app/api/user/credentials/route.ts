@@ -4,6 +4,7 @@ import { ConvexHttpClient } from 'convex/browser';
 import { api } from '../../../../../convex/_generated/api';
 import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
 import { privateJsonResponse } from '@/lib/apiResponse';
+import { bodyTooLarge } from '@/lib/attachmentValidation';
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
 const ALLOWED_MIME_TYPES = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
@@ -67,6 +68,10 @@ export async function POST(request: NextRequest) {
       return privateJsonResponse({ error: 'Invalid or expired session token.' }, { status: 401 });
     }
 
+    if (bodyTooLarge(request, MAX_FILE_SIZE)) {
+      return privateJsonResponse({ error: 'File too large. Maximum size is 10MB.' }, { status: 413 });
+    }
+
     const formData = await request.formData().catch(() => null);
     if (!formData) {
       return privateJsonResponse({ error: 'Invalid multipart form data.' }, { status: 400 });
@@ -109,7 +114,8 @@ export async function POST(request: NextRequest) {
     const buffer = Buffer.from(arrayBuffer);
     const signature = verifyFileSignature(buffer);
 
-    if (!signature.valid) {
+    // The stored type comes from the real bytes; a declared type that disagrees is a spoof.
+    if (!signature.valid || signature.detectedType !== file.type.toLowerCase()) {
       return privateJsonResponse(
         { error: 'Invalid file content. File does not match its declared format.' },
         { status: 400 }
@@ -122,7 +128,7 @@ export async function POST(request: NextRequest) {
       uploadUrl = await convex.mutation(api.users.generateCredentialUploadUrl, { token });
     } catch (err: any) {
       return privateJsonResponse(
-        { error: err.message || 'Failed to authorize document upload.' },
+        { error: 'Failed to authorize document upload.' },
         { status: 403 }
       );
     }
@@ -131,9 +137,10 @@ export async function POST(request: NextRequest) {
     const uploadRes = await fetch(uploadUrl, {
       method: 'POST',
       headers: {
-        'Content-Type': file.type,
+        'Content-Type': signature.detectedType!,
       },
       body: buffer,
+      signal: AbortSignal.timeout(30000),
     });
 
     if (!uploadRes.ok) {
@@ -165,7 +172,7 @@ export async function POST(request: NextRequest) {
   } catch (error: any) {
     console.error('Credential upload failed:', error);
     return privateJsonResponse(
-      { error: error.message || 'Internal server error processing document.' },
+      { error: 'Internal server error processing document.' },
       { status: 500 }
     );
   }

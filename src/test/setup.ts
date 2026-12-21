@@ -1,8 +1,8 @@
 import '@testing-library/jest-dom'
 import { vi } from 'vitest'
 
-// Mock implementation for matchMedia
-Object.defineProperty(window, 'matchMedia', {
+// Mock implementation for matchMedia (jsdom only; Node-environment tests have no window)
+if (typeof window !== 'undefined') Object.defineProperty(window, 'matchMedia', {
   writable: true,
   value: vi.fn().mockImplementation(query => ({
     matches: false,

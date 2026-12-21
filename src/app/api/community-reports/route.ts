@@ -4,7 +4,7 @@ import { ConvexHttpClient } from 'convex/browser';
 import { api } from '../../../../convex/_generated/api';
 import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
 import { privateJsonResponse } from '@/lib/apiResponse';
-import { validateReportAttachment } from '@/lib/attachmentValidation';
+import { validateReportAttachment, bodyTooLarge, MAX_ATTACHMENT_SIZE } from '@/lib/attachmentValidation';
 
 const convexUrl = process.env.NEXT_PUBLIC_CONVEX_URL;
 const isValidUrl = convexUrl && (convexUrl.startsWith('http://') || convexUrl.startsWith('https://'));
@@ -40,6 +40,10 @@ export async function POST(request: NextRequest) {
         { error: 'Unauthorized: Invalid or expired session token.' },
         { status: 401 }
       );
+    }
+
+    if (bodyTooLarge(request, MAX_ATTACHMENT_SIZE)) {
+      return privateJsonResponse({ error: 'Attachment too large. Maximum size is 5MB.' }, { status: 413 });
     }
 
     const formData = await request.formData().catch(() => null);
@@ -122,7 +126,7 @@ export async function POST(request: NextRequest) {
         });
       } catch (uploadErr: any) {
         return privateJsonResponse(
-          { error: uploadErr.message || 'Failed to authorize attachment upload.' },
+          { error: 'Failed to authorize attachment upload.' },
           { status: 403 }
         );
       }
@@ -205,7 +209,7 @@ export async function POST(request: NextRequest) {
   } catch (err: any) {
     console.error('Community report submission error:', err);
     return privateJsonResponse(
-      { error: err.message || 'Internal server error processing report submission.' },
+      { error: 'Internal server error processing report submission.' },
       { status: 500 }
     );
   }
