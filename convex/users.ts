@@ -6,6 +6,8 @@ import { internal } from "./_generated/api";
 import { recordFailedStorageDeletion } from "./storageCleanup";
 import bcrypt from "bcryptjs";
 import { requireServerSecret } from "./lib/serverAuth";
+import { verifyJWT, isSessionRevoked } from "./lib/jwt";
+import { Id } from "./_generated/dataModel";
 
 const VALID_ROLES = Object.values(ROLES);
 
@@ -444,6 +446,41 @@ export const verifyCredentials = action({
   },
 });
 
+export const getAuthRecord = internalQuery({
+  args: { userId: v.id("users") },
+  handler: async (ctx, { userId }) => {
+    const u = await ctx.db.get(userId);
+    return u ? { passwordHash: u.passwordHash, isActive: u.isActive, passwordChangedAt: u.passwordChangedAt } : null;
+  },
+});
+
+export const setPassword = internalMutation({
+  args: { userId: v.id("users"), passwordHash: v.string() },
+  handler: async (ctx, { userId, passwordHash }) => {
+    await ctx.db.patch(userId, { passwordHash, passwordChangedAt: Date.now() });
+  },
+});
+
+// Changing a password needs the CURRENT password (a stolen session alone is not enough) and
+// ends every older session. Server-only, like login, so our rate limits cannot be skipped.
+export const changePassword = action({
+  args: { serverSecret: v.string(), token: v.string(), currentPassword: v.string(), newPassword: v.string() },
+  handler: async (ctx, args): Promise<{ success: true }> => {
+    requireServerSecret(args.serverSecret);
+    const session = await verifyJWT(args.token);
+    if (!session) throw new Error("Unauthorized: Invalid or expired token");
+    const userId = session.userId as Id<"users">;
+    const rec = await ctx.runQuery(internal.users.getAuthRecord, { userId });
+    if (!rec || rec.isActive === false) throw new Error("Unauthorized: account is disabled");
+    if (isSessionRevoked(rec.passwordChangedAt, session.iat)) throw new Error("Unauthorized: session ended by a password change");
+    if (!(await bcrypt.compare(args.currentPassword, rec.passwordHash))) throw new Error("Current password is incorrect");
+    if (args.newPassword.length < 8 || args.newPassword.length > 128) throw new Error("New password must be 8-128 characters");
+    const passwordHash = await bcrypt.hash(args.newPassword, 12);
+    await ctx.runMutation(internal.users.setPassword, { userId, passwordHash });
+    return { success: true };
+  },
+});
+
 // Get user by email (admin only - returns full profile)
 export const getUserByEmailFull = queryWithAuth({
   args: { email: v.string() },
@@ -547,12 +584,11 @@ export const updateProfile = mutationWithAuth({
   args: {
     name: v.optional(v.string()),
     locationAddress: v.optional(v.string()),
-    newPasswordHash: v.optional(v.string()),
     bloodGroup: v.optional(v.string()),
     occupation: v.optional(v.string()),
   },
   handler: async (ctx: any, args: any) => {
-    const { userId, name, locationAddress, newPasswordHash, bloodGroup, occupation } = args;
+    const { userId, name, locationAddress, bloodGroup, occupation } = args;
     const user = await ctx.db.get(userId);
     if (!user) throw new Error("User not found");
 
@@ -582,10 +618,6 @@ export const updateProfile = mutationWithAuth({
 
     if (typeof occupation === "string") {
       patch.occupation = occupation.trim().slice(0, 100);
-    }
-
-    if (typeof newPasswordHash === "string" && newPasswordHash.length > 0) {
-      patch.passwordHash = newPasswordHash;
     }
 
     // Critical Security Invariant: NEVER permit role, requestedRole, verificationStatus,
