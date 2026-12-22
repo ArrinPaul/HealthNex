@@ -20,7 +20,7 @@ env:
   GOOGLE_AI_API_KEY: ci-placeholder-key
   GROQ_API_KEY: ci-placeholder-key
   CONVEX_DEPLOYMENT: ci-placeholder
-  NEXT_PUBLIC_CONVEX_URL: https://ci-placeholder.convex.cloud
+  NEXT_PUBLIC_CONVEX_URL: https://happy-otter-123.convex.cloud
   NEXT_PUBLIC_APP_URL: http://localhost:3000
   NEXT_PUBLIC_API_BASE_URL: http://localhost:3000/api
   NODE_ENV: test
