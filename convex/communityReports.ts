@@ -5,7 +5,7 @@ import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
 import { mutationWithAuth, queryWithAuth } from "./lib/withAuth";
 import { ROLES } from "./roles";
-import { recordFailedStorageDeletion } from "./storageCleanup";
+import { recordFailedStorageDeletion, isStorageIdReferenced } from "./storageCleanup";
 import { verifyJWT } from "./lib/jwt";
 
 // Helper to strip raw storage identifiers from public-facing report outputs
@@ -33,13 +33,10 @@ export const cleanupOrphanedStorage = mutationWithAuth({
   args: { storageId: v.id("_storage") },
   handler: async (ctx: any, args: any) => {
     const { storageId } = args;
-    // Safety check: ensure the storage ID is not attached to an active report
-    const attached = await ctx.db
-      .query("communityReports")
-      .filter((q: any) => q.eq(q.field("attachmentStorageId"), storageId))
-      .first();
-    if (attached) {
-      throw new Error("Cannot delete storage object that is attached to an existing report");
+    // Safety check: never delete a file that a report, a credential document or a health record uses
+    // (the old check looked at reports only, so any user could delete someone's credential file).
+    if (await isStorageIdReferenced(ctx, storageId)) {
+      throw new Error("Cannot delete storage object that is in use");
     }
     if (ctx.storage) {
       await ctx.storage.delete(storageId);
@@ -78,6 +75,12 @@ export const createReport = mutationWithAuth({
       attachmentMimeType,
       attachmentSize,
     } = args;
+
+    // Direct callers skip the API route's checks, so the limits are enforced here too.
+    if (title.length > 200 || description.length > 5000 || location.address.length > 300
+        || Math.abs(location.latitude) > 90 || Math.abs(location.longitude) > 180) {
+      throw new Error("Invalid report: title max 200, description max 5000, address max 300, valid coordinates");
+    }
 
     // If an attachment is specified, verify that the storage object is not already linked to another entity
     if (attachmentStorageId) {
