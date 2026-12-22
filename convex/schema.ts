@@ -216,6 +216,16 @@ export default defineSchema({
     .index("by_status", ["status"])
     .index("by_storageId", ["storageId"]),
 
+  // One row of exact totals for the public landing page, refreshed hourly (see convex/stats.ts).
+  siteStats: defineTable({
+    users: v.number(),
+    communityReports: v.number(),
+    healthData: v.number(),
+    alerts: v.number(),
+    diseaseOutbreaks: v.number(),
+    updatedAt: v.number(),
+  }),
+
   // Shared rate-limit counters (see convex/rateLimit.ts).
   rateLimits: defineTable({
     key: v.string(),

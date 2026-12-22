@@ -93,6 +93,8 @@ export async function POST(request: NextRequest) {
     return response;
 
   } catch (error) {
+    // Log the cause (never the request body, which holds the password) so an outage can be diagnosed.
+    console.error('Login failed:', error instanceof Error ? error.message : error);
     return privateJsonResponse(
       { error: 'Internal server error' },
       { status: 500 }
