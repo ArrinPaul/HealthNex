@@ -99,3 +99,7 @@ tmp/
 .agents/
 skills-lock.json
 .impeccable/
+
+# Playwright
+/test-results/
+/playwright-report/
