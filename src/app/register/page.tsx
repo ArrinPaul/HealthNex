@@ -144,6 +144,10 @@ export default function RegisterPage() {
                     <Button type="button" onClick={handleNext} className="h-11 w-full text-sm">
                       Continue
                     </Button>
+                    <p className="mt-3 text-sm text-muted-foreground">
+                      By creating an account you agree to how we use your data, explained in our{' '}
+                      <Link href="?legal=privacy" scroll={false} className="underline underline-offset-2">privacy policy</Link>.
+                    </p>
                   </div>
                 </motion.div>
               )}

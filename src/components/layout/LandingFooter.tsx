@@ -24,8 +24,9 @@ export default function LandingFooter() {
             <Link href="/organization" className="hover:opacity-80 transition-all">Organization</Link>
           </h4>
           <ul className="space-y-4 text-sm text-muted-foreground">
-            <li><Link href="/privacy" className="hover:text-primary transition-all">Privacy policy</Link></li>
-            <li><Link href="/privacy-code" className="hover:text-primary transition-all">How we protect data</Link></li>
+            <li><Link href="?legal=privacy" scroll={false} className="hover:text-primary transition-all">Privacy policy</Link></li>
+            <li><Link href="?legal=security" scroll={false} className="hover:text-primary transition-all">How we protect data</Link></li>
+            <li><Link href="?legal=cookies" scroll={false} className="hover:text-primary transition-all">Cookies</Link></li>
             <li><Link href="/mission-state" className="hover:text-primary transition-all">Mission</Link></li>
             <li><Link href="/help" className="hover:text-primary transition-all">Help centre</Link></li>
           </ul>

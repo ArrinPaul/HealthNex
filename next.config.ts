@@ -41,6 +41,15 @@ const nextConfig: NextConfig = {
   // API routes optimization
   serverExternalPackages: ['@google/generative-ai'],
   
+  // The policies are pop-ups now (?legal=<slug>); keep the old page addresses working.
+  async redirects() {
+    return [
+      { source: '/privacy', destination: '/?legal=privacy', permanent: true },
+      { source: '/privacy-code', destination: '/?legal=security', permanent: true },
+      { source: '/cookies', destination: '/?legal=cookies', permanent: true },
+    ];
+  },
+
   // Headers for security and performance
   async headers() {
     const allowedOrigin = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';

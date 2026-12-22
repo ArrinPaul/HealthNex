@@ -41,7 +41,7 @@ export default function DocumentationPage() {
       </InfoSection>
 
       <InfoSection title="Privacy and security">
-        <p>Read how data is handled in the <Link href="/privacy" className="text-primary font-medium hover:underline">privacy policy</Link> and <Link href="/privacy-code" className="text-primary font-medium hover:underline">how we protect data</Link>.</p>
+        <p>Read how data is handled in the <Link href="?legal=privacy" scroll={false} className="text-primary font-medium hover:underline">privacy policy</Link> and <Link href="/privacy-code" className="text-primary font-medium hover:underline">how we protect data</Link>.</p>
       </InfoSection>
 
       <InfoSection title="Getting help">

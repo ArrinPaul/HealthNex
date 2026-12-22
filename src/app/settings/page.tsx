@@ -87,7 +87,7 @@ export default function SettingsPage() {
           <div className="divide-y">
           <div className="flex items-center justify-between gap-4 py-4">
             <div className="min-w-0"><p className="text-base font-medium">Privacy policy</p><p className="text-sm text-muted-foreground">What we collect and how long we keep it</p></div>
-            <Button asChild variant="outline" size="sm"><Link href="/privacy">Read policy</Link></Button>
+            <Button asChild variant="outline" size="sm"><Link href="?legal=privacy" scroll={false}>Read policy</Link></Button>
           </div>
           </div>
         </section>
