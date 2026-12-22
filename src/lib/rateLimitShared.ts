@@ -8,7 +8,7 @@ export async function checkSharedRateLimit(key: string, max: number, windowMs: n
   try {
     const r = await Promise.race([
       convex.mutation(api.rateLimit.consume, { serverSecret: process.env.SERVER_API_SECRET ?? '', key, max, windowMs }),
-      new Promise<never>((_, reject) => setTimeout(() => reject(new Error('timeout')), 2000)),
+      new Promise<never>((_, reject) => setTimeout(() => reject(new Error('timeout')), Number(process.env.RATE_LIMIT_SHARED_TIMEOUT_MS) || 2000)),
     ]);
     return r && r.allowed === false ? { allowed: false, retryAfterMs: r.retryAfterMs } : { allowed: true, retryAfterMs: 0 };
   } catch (e) {
