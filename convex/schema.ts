@@ -221,5 +221,5 @@ export default defineSchema({
     key: v.string(),
     count: v.number(),
     resetAt: v.number(),
-  }).index("by_key", ["key"]),
+  }).index("by_key", ["key"]).index("by_resetAt", ["resetAt"]),
 });
