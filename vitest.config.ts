@@ -12,6 +12,8 @@ export default defineConfig({
     env: {
       JWT_SECRET: 'fallback-dev-secret-key-change-in-production-minimum-32-chars',
       GROQ_API_KEY: '',
+      // Unit tests must not wait on the network: give up on the shared limiter almost at once.
+      RATE_LIMIT_SHARED_TIMEOUT_MS: '30',
       SERVER_API_SECRET: 'test-server-secret-0123456789abcdef',
     },
   },
