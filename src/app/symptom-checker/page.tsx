@@ -28,11 +28,11 @@ export default function SymptomCheckerPage() {
             <h1 className="text-2xl font-semibold tracking-tight">Symptom checker</h1>
             <p className="text-sm text-muted-foreground mt-1 max-w-2xl">Answer a few questions to see which conditions your symptoms may match, and when to see a doctor.</p>
           </div>
-          <Button onClick={() => setIsModalOpen(true)}><Stethoscope className="w-4 h-4" /> Start a check</Button>
         </header>
+        <Button size="lg" onClick={() => setIsModalOpen(true)}><Stethoscope className="w-5 h-5" /> Start a check</Button>
 
-        <p className="text-sm border-l-2 border-border pl-3 text-muted-foreground max-w-2xl">
-          This is general guidance, not a diagnosis. If you feel very unwell, call 108 or go to the nearest hospital.
+        <p className="text-base border-l-4 border-destructive pl-4 py-1 max-w-2xl">
+          <strong className="font-semibold">Feeling very unwell? Call 108 now.</strong> <span className="text-muted-foreground">This check is general guidance, not a diagnosis.</span>
         </p>
 
         <section>

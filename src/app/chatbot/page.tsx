@@ -223,9 +223,6 @@ export default function DedicatedChatbotPage() {
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-xl font-semibold tracking-tight text-foreground">Health assistant</h1>
-                <Badge className="bg-emerald-500/10 text-emerald-400 border-emerald-500/20 text-xs font-semibold ">
-                  AI assistant
-                </Badge>
               </div>
               <p className="text-xs text-muted-foreground mt-0.5">
                 Automated community health advisory · Non-diagnostic · Emergency: Dial 108
@@ -358,15 +355,7 @@ export default function DedicatedChatbotPage() {
               </Button>
             </form>
             
-            <div className="flex items-center gap-3.5 mt-3 justify-center text-xs text-muted-foreground/80 font-mono">
-              <span className="flex items-center gap-1 text-emerald-500/90 font-semibold ">
-                <ShieldCheck className="w-3 h-3" /> Private to your account
-              </span>
-              <span>•</span>
-              <span className="flex items-center gap-1 font-semibold ">
-                <Heart className="w-3 h-3 text-rose-400" /> For informational purposes
-              </span>
-            </div>
+            <p className="mt-3 text-center text-sm text-muted-foreground">General information only, not medical advice. In an emergency call 108.</p>
           </div>
         </div>
       </div>

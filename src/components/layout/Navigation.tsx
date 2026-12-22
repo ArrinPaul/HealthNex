@@ -29,7 +29,6 @@ import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import ThemeToggle from './ThemeToggle';
-import LanguageSelector from './LanguageSelector';
 
 const allNavItems = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, roles: ['admin', 'health-worker', 'public-user'] },
@@ -180,7 +179,6 @@ function NavContent({
               <div className="relative z-10 space-y-2">
                 <div className="flex items-center gap-2">
                   <ThemeToggle className="flex-1 h-8 bg-background/50 hover:bg-secondary transition-all text-xs" />
-                  <LanguageSelector />
                 </div>
                 <Button
                   onClick={() => {
@@ -205,7 +203,6 @@ function NavContent({
               className="mt-2 flex flex-col items-center gap-1.5"
             >
               <ThemeToggle className="w-9 h-9 bg-secondary/40 hover:bg-secondary rounded-lg" />
-              <LanguageSelector compact />
               <Button
                 onClick={() => logout()}
                 variant="ghost"
