@@ -1,12 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { PredictionRequestSchema } from '@/lib/validations';
 import { getGeminiModel, generateJSONResponse } from '@/lib/ai';
+import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
 
 export const runtime = 'edge';
 
 export async function POST(request: NextRequest) {
   try {
-    const json = await request.json();
+    // Edge runtime: in-memory limiter only. This route calls a paid AI model and had no limit.
+    if (!checkRateLimit(`predict:${getClientIp(request)}`, 10, 60000).allowed) {
+      return NextResponse.json({ error: 'Too many requests. Please try again later.' }, { status: 429 });
+    }
+    const json = await request.json().catch(() => null);
+    if (!json || typeof json !== 'object') {
+      return NextResponse.json({ error: 'Invalid prediction request' }, { status: 400 });
+    }
     
     // Normalize payload to conform with Zod schema if it comes in flat format from client
     let normalizedPayload = json;
@@ -80,7 +88,7 @@ No extra text or markdown code blocks. Return ONLY valid JSON.
   } catch (error: any) {
     console.error('Prediction failed:', error);
     return NextResponse.json(
-      { error: error.message || 'Prediction failed' },
+      { error: 'Prediction failed' },
       { status: 500 }
     );
   }

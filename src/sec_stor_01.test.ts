@@ -149,7 +149,7 @@ describe('SEC-STOR-01 & HNX-SECURITY-01: Full Security, Privacy & Bearer URL Aud
       expect(res.headers.get('X-Content-Type-Options')).toBe('nosniff');
 
       // Verify server fetched the downloadUrl directly
-      expect(mockFetch).toHaveBeenCalledWith('https://placeholder.convex.site/api/storage/secret-signed-url-abc');
+      expect(mockFetch).toHaveBeenCalledWith('https://placeholder.convex.site/api/storage/secret-signed-url-abc', expect.objectContaining({ signal: expect.anything() }));
 
       const body = await res.arrayBuffer();
       expect(body.byteLength).toBe(6);
@@ -209,7 +209,7 @@ describe('SEC-STOR-01 & HNX-SECURITY-01: Full Security, Privacy & Bearer URL Aud
       expect(res.headers.get('Cache-Control')).toContain('no-store');
       expect(res.headers.get('X-Content-Type-Options')).toBe('nosniff');
 
-      expect(mockFetch).toHaveBeenCalledWith('https://storage.convex.cloud/credentials/signed-doc-storage-789');
+      expect(mockFetch).toHaveBeenCalledWith('https://storage.convex.cloud/credentials/signed-doc-storage-789', expect.objectContaining({ signal: expect.anything() }));
     });
 
     it('returns 404 with isLegacy: true for legacy applicants without cloud binaries when streaming', async () => {

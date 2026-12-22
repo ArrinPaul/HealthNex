@@ -88,7 +88,7 @@ export async function GET(
     }
 
     // Stream the binary asset server-to-server to avoid exposing Convex storage bearer URL
-    const fileRes = await fetch(attachmentInfo.downloadUrl);
+    const fileRes = await fetch(attachmentInfo.downloadUrl, { signal: AbortSignal.timeout(30000) });
     if (!fileRes.ok) {
       return privateJsonResponse(
         { error: 'Failed to retrieve attachment file from storage service.' },
@@ -114,7 +114,7 @@ export async function GET(
   } catch (error: any) {
     console.error('Failed to retrieve report attachment:', error);
     return privateJsonResponse(
-      { error: error.message || 'Internal server error retrieving attachment.' },
+      { error: 'Internal server error retrieving attachment.' },
       { status: 500 }
     );
   }
