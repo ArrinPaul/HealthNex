@@ -11,9 +11,9 @@ function WorkQueue({ token }: { token: string | null }) {
   const alerts = useQuery(api.alerts.getActiveAlerts as any);
   const openTickets = tickets?.filter((t: any) => t.status !== 'closed').length;
   const items: [string, number | undefined, string][] = [
-    ['Accounts waiting for approval', pending?.length, 'Open the Verification tab'],
+    ['Accounts waiting for approval', pending?.length, 'Check the Verification tab'],
     ['Open support requests', openTickets, 'Open the Tickets tab'],
-    ['Active alerts', alerts?.length, 'Shown to all users now'],
+    ['Active alerts', alerts?.length, 'Visible to all users'],
     ['Registered users', users?.length, 'All roles'],
   ];
   return (
@@ -45,27 +45,27 @@ export default function UsageStats() {
   return (
     <div className="space-y-8">
       <WorkQueue token={token} />
-      <dl className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x border-y">
+      <dl className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x border-y sm:[&>div]:px-6 sm:[&>div:first-child]:pl-0">
         {[
           ['AI requests (30 days)', String(stats.totalCalls)],
           ['Succeeded', rate],
           ['Failed', String(stats.errorCount)],
         ].map(([label, value]) => (
-          <div key={label} className="py-4 sm:px-6 first:sm:pl-0">
+          <div key={label} className="py-4">
             <dt className="text-sm text-muted-foreground">{label}</dt>
             <dd className="mt-1 text-3xl font-semibold tabular-nums">{value}</dd>
           </div>
         ))}
       </dl>
       <section>
-        <h2 className="text-base font-semibold mb-3">AI use</h2>
+        <h2 className="text-base font-semibold mb-3">AI tools used</h2>
         {features.length === 0 ? (
           <p className="text-sm text-muted-foreground">No AI features have been used in the last 30 days.</p>
         ) : (
           <ul className="max-w-xl divide-y border-y text-sm">
             {features.map(([feature, count]) => (
               <li key={feature} className="flex justify-between py-2.5">
-                <span className="capitalize">{feature.replace(/_/g, ' ')}</span>
+                <span className="capitalize">{feature === 'dashboard_view' ? 'Dashboard question box' : feature.replace(/_/g, ' ')}</span>
                 <span className="tabular-nums text-muted-foreground">{count}</span>
               </li>
             ))}
