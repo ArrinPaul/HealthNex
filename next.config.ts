@@ -44,7 +44,35 @@ const nextConfig: NextConfig = {
   // Headers for security and performance
   async headers() {
     const allowedOrigin = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
+    const isProd = process.env.NODE_ENV === 'production';
+    // Pages: these headers used to exist for /api only, so HTML pages had no CSP or clickjacking protection.
+    // shortcut: 'unsafe-inline' scripts stay because Next's inline bootstrap needs a per-request nonce
+    // (middleware work); eval is dev-only. Replace with nonces when that is done.
+    const pageCsp = [
+      "default-src 'self'",
+      `script-src 'self' 'unsafe-inline'${isProd ? '' : " 'unsafe-eval'"}`,
+      "style-src 'self' 'unsafe-inline' https:",
+      "img-src 'self' https: data: blob:",
+      "font-src 'self' https: data:",
+      "connect-src 'self' https: wss:",
+      "worker-src 'self' blob:",
+      "object-src 'none'",
+      "base-uri 'self'",
+      "form-action 'self'",
+      "frame-ancestors 'none'",
+    ].join('; ');
     return [
+      {
+        source: '/:path*',
+        headers: [
+          { key: 'Content-Security-Policy', value: pageCsp },
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'X-Frame-Options', value: 'DENY' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          { key: 'Permissions-Policy', value: 'camera=(), microphone=(self), geolocation=(self), payment=()' },
+          ...(isProd ? [{ key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' }] : []),
+        ],
+      },
       {
         source: '/api/:path*',
         headers: [
