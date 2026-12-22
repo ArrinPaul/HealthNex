@@ -23,6 +23,10 @@ export const addHealthData = mutationWithAuth({
   },
   handler: async (ctx: any, args: any) => {
     const { userId, type, data, location, severity, notes } = args;
+    // `data` is free-form JSON: cap it so one account cannot fill the database.
+    if (JSON.stringify(data ?? null).length > 10_000 || (notes && notes.length > 2000)) {
+      throw new Error("Health record is too large (data max 10KB, notes max 2000 characters)");
+    }
     return await ctx.db.insert("healthData", {
       userId,
       type,
@@ -49,7 +53,8 @@ export const getUserHealthData = queryWithAuth({
       query = query.filter((q: any) => q.eq(q.field("type"), args.type));
     }
     
-    return await query.order("desc").collect();
+    // shortcut: newest 500 records; add cursor pagination if users keep more than that.
+    return await query.order("desc").take(500);
   },
 });
 
@@ -252,12 +257,15 @@ export const getAllHealthData = queryWithAuth({
       query = query.filter((q: any) => q.eq(q.field("type"), args.type));
     }
 
-    const records = await query.order("desc").collect();
+    // shortcut: newest 500 records; add cursor pagination for admins who need the full history.
+    const records = await query.order("desc").take(500);
     
-    // Resolve user details
+    // Resolve user details (each user once, not once per record)
+    const users = new Map<string, any>();
     const recordsWithUser = [];
     for (const record of records) {
-      const userDoc = await ctx.db.get(record.userId);
+      if (!users.has(record.userId)) users.set(record.userId, await ctx.db.get(record.userId));
+      const userDoc = users.get(record.userId);
       recordsWithUser.push({
         ...record,
         userName: userDoc ? userDoc.name : "Unknown User",

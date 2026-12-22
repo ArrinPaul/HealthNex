@@ -20,6 +20,10 @@ export const broadcastAlert = mutationWithAuth({
       throw new Error("Unauthorized to broadcast alerts");
     }
 
+    if (alertData.title.length > 200 || alertData.message.length > 2000 || (radius !== undefined && !(radius > 0 && radius <= 5000))) {
+      throw new Error("Invalid alert: title max 200, message max 2000, radius 1-5000");
+    }
+
     const alertId = await ctx.db.insert("alerts", {
       ...alertData,
       isActive: true,
