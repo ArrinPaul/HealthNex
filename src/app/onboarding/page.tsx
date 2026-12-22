@@ -175,7 +175,7 @@ export default function OnboardingPage() {
 
       <Button variant="outline" className="w-full gap-2" onClick={detectLocation} disabled={locating}>
         {locating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Navigation className="w-4 h-4" />}
-        {locating ? 'Detecting...' : 'Use My Current Location'}
+        {locating ? 'Detecting...' : 'Use my current location'}
       </Button>
 
       <div className="relative">

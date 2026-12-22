@@ -11,7 +11,7 @@ import { BarChart3, Users, ShieldCheck, MessageSquare } from 'lucide-react';
 export default function AdminPage() {
   return (
     <ProtectedRoute allowedRoles={['admin']}>
-      <div className="space-y-6">
+      <div className="space-y-6 min-w-0">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Administration</h1>
           <p className="text-muted-foreground text-sm mt-1">
@@ -19,7 +19,7 @@ export default function AdminPage() {
           </p>
         </div>
 
-        <Tabs defaultValue="users" className="space-y-6">
+        <Tabs defaultValue="overview" className="space-y-6 min-w-0">
           <TabsList className="w-full justify-start overflow-x-auto">
             <TabsTrigger value="overview" className="gap-2">
               <BarChart3 className="w-4 h-4" />

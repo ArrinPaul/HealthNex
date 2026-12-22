@@ -42,6 +42,12 @@ for (const [vpName, viewport] of Object.entries(VIEWPORTS)) {
     const anon = ['home', 'login', 'register'].includes(name);
     const page = await (anon ? publicCtx : ctx).newPage();
     const errors = [];
+    // The dev user has already onboarded and would be redirected away, so show the page as a brand-new user.
+    if (name === 'onboarding') await page.route('**/api/auth/me', async (route) => {
+      const res = await route.fetch(); const body = await res.json();
+      if (body.user) body.user.onboardingCompleted = false;
+      await route.fulfill({ response: res, json: body });
+    });
     page.on('pageerror', (e) => errors.push(e.message.slice(0, 120)));
     try {
       let ok = false;

@@ -104,7 +104,7 @@ export default function ProfilePage() {
 
   return (
     <ProtectedRoute>
-      <div className="space-y-8 max-w-3xl">
+      <div className="space-y-8 max-w-5xl">
         <header className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">{user?.name}</h1>
@@ -115,9 +115,10 @@ export default function ProfilePage() {
           </div>
         </header>
 
+        <div className="grid lg:grid-cols-2 gap-x-12 gap-y-8 items-start">
         <section className="space-y-4">
           <h2 className="text-base font-semibold">Your details</h2>
-          <div className="grid md:grid-cols-2 gap-4">
+          <div className="grid gap-4">
             <div className="space-y-1.5"><Label htmlFor="name" className="text-sm font-medium">Full name</Label><Input id="name"  value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} className="h-11"  /></div>
             <div className="space-y-1.5"><Label htmlFor="email" className="text-sm font-medium">Email (cannot be changed)</Label><Input id="email" type="email" value={formData.email} disabled className="h-11" /></div>
             <div className="space-y-1.5"><Label htmlFor="location" className="text-sm font-medium">Location</Label><Input id="location" placeholder="Town or district (optional)" value={formData.location} onChange={(e) => setFormData({ ...formData, location: e.target.value })} className="h-11"  /></div>
@@ -126,7 +127,7 @@ export default function ProfilePage() {
         </section>
 
         {editing && (
-          <section className="space-y-4 border-t pt-6">
+          <section className="space-y-4">
             <h2 className="text-base font-semibold">Change password</h2>
             <p className="text-sm text-muted-foreground">Leave these empty to keep your current password.</p>
             <div className="space-y-4 max-w-sm">
@@ -136,6 +137,10 @@ export default function ProfilePage() {
             </div>
           </section>
         )}
+        <div className="lg:col-span-2">
+          <Button onClick={handleSave} disabled={loading} size="lg">{loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />} {loading ? 'Saving…' : 'Save changes'}</Button>
+        </div>
+        </div>
       </div>
     </ProtectedRoute>
   );

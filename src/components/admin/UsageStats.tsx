@@ -4,6 +4,34 @@ import { useQuery } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import { useAuth } from "@/contexts/AuthContext";
 
+function WorkQueue({ token }: { token: string | null }) {
+  const users = useQuery(api.users.getAllUsers as any, token ? { token } : "skip");
+  const pending = useQuery(api.users.getPendingVerifications as any, token ? { token } : "skip");
+  const tickets = useQuery(api.support.getTickets as any, token ? { token } : "skip");
+  const alerts = useQuery(api.alerts.getActiveAlerts as any);
+  const openTickets = tickets?.filter((t: any) => t.status !== 'closed').length;
+  const items: [string, number | undefined, string][] = [
+    ['Accounts waiting for approval', pending?.length, 'Open the Verification tab'],
+    ['Open support requests', openTickets, 'Open the Tickets tab'],
+    ['Active alerts', alerts?.length, 'Shown to all users now'],
+    ['Registered users', users?.length, 'All roles'],
+  ];
+  return (
+    <section>
+      <h2 className="text-base font-semibold mb-2">Right now</h2>
+      <dl className="grid grid-cols-2 lg:grid-cols-4 border-y [&>div]:border-b [&>div:nth-child(odd)]:border-r lg:[&>div]:border-b-0 lg:[&>div]:border-r">
+        {items.map(([label, n, hint]) => (
+          <div key={label} className="py-4 px-4 min-w-0">
+            <dt className="text-sm text-muted-foreground">{label}</dt>
+            <dd className="mt-1 text-3xl font-semibold tabular-nums">{n ?? '—'}</dd>
+            <p className="text-sm text-muted-foreground">{hint}</p>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
 export default function UsageStats() {
   const { token } = useAuth();
   const stats = useQuery(api.usage.getUsageStats as any, token ? { token, days: 30 } : "skip");
@@ -16,11 +44,12 @@ export default function UsageStats() {
   const features = Object.entries(stats.byFeature as Record<string, number>);
   return (
     <div className="space-y-8">
+      <WorkQueue token={token} />
       <dl className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x border-y">
         {[
-          ['AI requests, last 30 days', String(stats.totalCalls)],
-          ['Completed without error', rate],
-          ['Failed requests', String(stats.errorCount)],
+          ['AI requests (30 days)', String(stats.totalCalls)],
+          ['Succeeded', rate],
+          ['Failed', String(stats.errorCount)],
         ].map(([label, value]) => (
           <div key={label} className="py-4 sm:px-6 first:sm:pl-0">
             <dt className="text-sm text-muted-foreground">{label}</dt>
@@ -29,7 +58,7 @@ export default function UsageStats() {
         ))}
       </dl>
       <section>
-        <h2 className="text-base font-semibold mb-3">Requests by feature</h2>
+        <h2 className="text-base font-semibold mb-3">AI use</h2>
         {features.length === 0 ? (
           <p className="text-sm text-muted-foreground">No AI features have been used in the last 30 days.</p>
         ) : (

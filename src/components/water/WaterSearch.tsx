@@ -95,13 +95,9 @@ export default function WaterSearch({ onResults, loading, setLoading }: WaterSea
 
   return (
     <div className="rounded-xl border p-5 space-y-3">
-      <div>
-        <h2 className="text-base font-semibold">Check a place</h2>
-        <p className="text-sm text-muted-foreground">Type the name of a city, town or village.</p>
-      </div>
       <div className="flex flex-col sm:flex-row gap-3 sm:items-end">
         <div className="flex-1 space-y-1.5">
-          <Label htmlFor="location" className="text-sm font-medium">Place</Label>
+          <Label htmlFor="location" className="text-sm font-medium">Place to check</Label>
           <Input id="location" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="City or village name" className="h-11" onKeyDown={(e) => e.key === 'Enter' && handleSearch()} />
         </div>
         <Button onClick={handleSearch} disabled={loading} className="h-11">
