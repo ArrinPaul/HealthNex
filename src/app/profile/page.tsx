@@ -112,12 +112,8 @@ export default function ProfilePage() {
         {/* Page Header */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-border/40">
           <div>
-            <div className="flex items-center gap-2 mb-1.5">
-              <span className="w-2 h-2 rounded-full bg-primary" />
-              <span className="text-xs text-primary font-semibold ">Account Settings</span>
-            </div>
             <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">Profile</h1>
-            <p className="text-xs text-muted-foreground mt-1">Manage your account information and preferences</p>
+            <p className="text-sm text-muted-foreground mt-1">Your details and how we contact you</p>
           </div>
           
           <div className="flex items-center gap-2">
@@ -251,7 +247,7 @@ export default function ProfilePage() {
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                     disabled={!editing}
                     className="h-10 bg-secondary/50 border-border/60 text-sm font-medium disabled:opacity-60 focus:ring-primary/30"
-                    placeholder="+91 XXXXX XXXXX"
+                    placeholder="98765 43210"
                   />
                 </div>
 

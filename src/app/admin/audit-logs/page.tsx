@@ -20,21 +20,15 @@ export default function AuditLogPage() {
     );
   }
 
-  const getActionColor = (action: string) => {
-    switch(action) {
-      case 'ROLE_CHANGE': return 'text-violet-500 bg-violet-500/10 border-violet-500/20';
-      case 'ALERT_BROADCAST': return 'text-rose-500 bg-rose-500/10 border-rose-500/20';
-      default: return 'text-primary bg-primary/10 border-primary/20';
-    }
-  };
+  const getActionColor = (_action: string) => 'text-foreground bg-secondary border-transparent';
 
   return (
     <ProtectedRoute allowedRoles={['admin']}>
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Audit Logs</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Activity log</h1>
           <p className="text-muted-foreground text-sm mt-1">
-            View system activity and administrative actions.
+            Who changed what, and when. Newest first.
           </p>
         </div>
 

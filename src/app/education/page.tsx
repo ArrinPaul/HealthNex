@@ -345,9 +345,9 @@ When a vector-borne or waterborne outbreak is confirmed in your district, execut
             </p>
           </div>
           
-          <div className="flex items-center gap-2 bg-secondary/50 border border-border/80 px-3.5 py-1.5 rounded-xl font-mono text-xs text-muted-foreground">
+          <div className="flex items-center gap-2 bg-secondary/50 border border-border/80 px-3.5 py-1.5 rounded-xl text-xs text-muted-foreground">
             <Award className="w-4 h-4 text-primary " />
-            <span>Badges Unlocked: <span className="font-semibold text-foreground">{completedModules.length} / {modules.length}</span></span>
+            <span>Lessons completed: <span className="font-semibold text-foreground">{completedModules.length} / {modules.length}</span></span>
           </div>
         </div>
 
@@ -398,7 +398,7 @@ When a vector-borne or waterborne outbreak is confirmed in your district, execut
                       </div>
                       <div>
                         <span className="text-xs font-semibold text-muted-foreground ">{m.type}</span>
-                        <span className="text-xs font-mono text-muted-foreground/60 ml-2 border-l border-border/60 pl-2">{m.duration}</span>
+                        <span className="text-xs text-muted-foreground/60 ml-2 border-l border-border/60 pl-2">{m.duration}</span>
                       </div>
                     </div>
 
@@ -415,7 +415,7 @@ When a vector-borne or waterborne outbreak is confirmed in your district, execut
  }`}
                     >
                       <PlayCircle className="w-3.5 h-3.5" />
-                      {isCompleted ? 'Review Lesson' : 'Launch Course'}
+                      {isCompleted ? 'Review lesson' : 'Start lesson'}
                     </Button>
                     <div 
                       onClick={() => handleStartModule(m)}
@@ -455,7 +455,7 @@ When a vector-borne or waterborne outbreak is confirmed in your district, execut
                   </div>
                   <div>
                     <h3 className="text-base font-semibold text-foreground leading-none">{selectedModule.title}</h3>
-                    <p className="text-xs text-muted-foreground font-mono mt-1 ">{selectedModule.type} • {selectedModule.duration} Duration</p>
+                    <p className="text-xs text-muted-foreground mt-1 ">{selectedModule.type} • {selectedModule.duration}</p>
                   </div>
                 </div>
 

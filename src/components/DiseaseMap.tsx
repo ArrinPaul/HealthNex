@@ -30,11 +30,11 @@ export default function DiseaseMap({ hotspots = [], selectedHotspot = null }: Di
     const map = L.map(mapRef.current).setView([20.5937, 78.9629], 5); // Center of India
 
     // Muted basemap with Latin-script labels so the case markers are what stands out.
-    // shortcut: CARTO's free tiles suit moderate traffic; get a tile plan or self-host before heavy production use.
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+    // shortcut: OSM's public tile server is for light use (see its tile usage policy); switch to a paid or self-hosted tile provider before heavy traffic.
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       subdomains: 'abcd',
       maxZoom: 19,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
     }).addTo(map);
 
     mapInstanceRef.current = map;

@@ -49,7 +49,7 @@ export default function UserManagement() {
     return (
       <div className="flex flex-col items-center justify-center p-24">
         <Loader2 className="w-10 h-10 animate-spin text-primary mb-4" />
-        <p className="text-sm text-muted-foreground font-mono">Synchronizing protocol database...</p>
+        <p className="text-sm text-muted-foreground">Loading users…</p>
       </div>
     );
   }
@@ -155,7 +155,7 @@ export default function UserManagement() {
 
   const getRoleIcon = (role: string) => {
     switch(role) {
-      case ROLES.ADMIN: return <Shield className="w-4 h-4 text-violet-500" />;
+      case ROLES.ADMIN: return <Shield className="w-4 h-4 text-foreground" />;
       case ROLES.HEALTH_WORKER: return <Activity className="w-4 h-4 text-emerald-500" />;
       case ROLES.PUBLIC_USER: return <UserIcon className="w-4 h-4 text-sky-400" />;
       default: return <Globe className="w-4 h-4 text-muted-foreground" />;
@@ -164,7 +164,7 @@ export default function UserManagement() {
 
   const getRoleBadgeStyle = (role: string) => {
     switch(role) {
-      case ROLES.ADMIN: return 'bg-violet-500/10 text-violet-500 border-violet-500/30';
+      case ROLES.ADMIN: return 'bg-secondary text-foreground border-border';
       case ROLES.HEALTH_WORKER: return 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30';
       case ROLES.PUBLIC_USER: return 'bg-sky-500/10 text-sky-400 border-sky-500/30';
       default: return 'bg-secondary text-muted-foreground border-border/80';
@@ -194,7 +194,7 @@ export default function UserManagement() {
     <div className="space-y-6 text-left relative">
       {/* Background glow decoration */}
       <div className="absolute top-0 right-1/4 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[150px] pointer-events-none -z-10 animate-pulse-subtle" />
-      <div className="absolute bottom-0 left-1/4 w-96 h-96 bg-violet-500/5 rounded-full blur-[120px] pointer-events-none -z-10" />
+      
 
       {/* Verification Alerts Row */}
       {pendingRequests > 0 && (
@@ -222,7 +222,7 @@ export default function UserManagement() {
             <span className="text-xs font-semibold ">Registered Users</span>
           </div>
           <h3 className="text-4xl font-light tracking-tight text-foreground transition-colors group-hover:text-primary">{totalUsers}</h3>
-          <p className="text-xs text-muted-foreground font-mono opacity-80">Community & health accounts</p>
+          <p className="text-xs text-muted-foreground ">Community & health accounts</p>
         </div>
 
         {/* Administrators */}
@@ -232,7 +232,7 @@ export default function UserManagement() {
             <span className="text-xs font-semibold ">System Administrators</span>
           </div>
           <h3 className="text-4xl font-light tracking-tight text-foreground transition-colors group-hover:text-primary">{adminCount}</h3>
-          <p className="text-xs text-muted-foreground font-mono opacity-80">Full administrative access</p>
+          <p className="text-xs text-muted-foreground ">Full administrative access</p>
         </div>
 
         {/* Medical Workers */}
@@ -242,7 +242,7 @@ export default function UserManagement() {
             <span className="text-xs font-semibold ">Medical Officers</span>
           </div>
           <h3 className="text-4xl font-light tracking-tight text-foreground transition-colors group-hover:text-emerald-500">{workerCount}</h3>
-          <p className="text-xs text-muted-foreground font-mono opacity-80">Verifying outbreak datasets</p>
+          <p className="text-xs text-muted-foreground ">Health workers waiting for checks</p>
         </div>
 
         {/* Node Verification Level */}
@@ -252,7 +252,7 @@ export default function UserManagement() {
             <span className="text-xs font-semibold ">Role Requests</span>
           </div>
           <h3 className="text-4xl font-light tracking-tight text-foreground transition-colors group-hover:text-amber-500">{pendingRequests}</h3>
-          <p className="text-xs text-muted-foreground font-mono opacity-80">Awaiting permission updates</p>
+          <p className="text-xs text-muted-foreground ">Accounts waiting for approval</p>
         </div>
       </div>
 
@@ -262,20 +262,20 @@ export default function UserManagement() {
           <h4 className="font-semibold text-xs text-muted-foreground flex items-center gap-1.5">
             <BarChart3 className="w-3.5 h-3.5 text-primary" /> Role Distribution Breakdown
           </h4>
-          <span className="font-mono text-muted-foreground/80">{totalUsers} Total Registered Nodes</span>
+          <span className="text-muted-foreground">{totalUsers} registered users</span>
         </div>
         
         {/* Segmented Progress Bar */}
         <div className="h-2 w-full rounded-full bg-secondary flex overflow-hidden">
-          <div style={{ width: `${adminPercent}%` }} className="bg-violet-500 transition-all duration-500" title={`Admins: ${adminCount}`} />
+          <div style={{ width: `${adminPercent}%` }} className="bg-foreground transition-all duration-500" title={`Admins: ${adminCount}`} />
           <div style={{ width: `${workerPercent}%` }} className="bg-emerald-500 transition-all duration-500" title={`Health Workers: ${workerCount}`} />
           <div style={{ width: `${communityPercent}%` }} className="bg-sky-400 transition-all duration-500" title={`Public Users: ${communityCount}`} />
         </div>
 
         {/* Color Indicators Legend */}
         <div className="flex items-center gap-6 flex-wrap pt-2 text-xs font-semibold ">
-          <div className="flex items-center gap-2 text-violet-500">
-            <div className="w-1.5 h-1.5 rounded-full bg-violet-500" /> Admin ({adminCount})
+          <div className="flex items-center gap-2 text-foreground">
+            <div className="w-1.5 h-1.5 rounded-full bg-foreground" /> Admin ({adminCount})
           </div>
           <div className="flex items-center gap-2 text-emerald-400">
             <div className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> Health-Worker ({workerCount})
@@ -461,7 +461,7 @@ export default function UserManagement() {
                       {canEdit ? (
                         <div className="flex items-center gap-2 bg-secondary/50 p-2 rounded-xl border border-border/80 hover:border-primary/30 transition-colors shadow-sm">
                           <span className="text-xs font-semibold text-muted-foreground/60 pl-1 flex items-center gap-1">
-                            <Key className="w-3.5 h-3.5" /> Reassign
+                            Role
                           </span>
                           <select
                             disabled={loadingId === u._id}
@@ -469,7 +469,7 @@ export default function UserManagement() {
                             onChange={(e) => handleRoleChange(u._id, e.target.value)}
                             className="h-8 rounded-lg bg-card border border-border px-2 text-xs font-semibold text-foreground focus:ring-1 focus:ring-primary outline-none cursor-pointer hover:border-primary/50 transition-all"
                           >
-                            <option value={u.role} disabled>Choose authority level...</option>
+                            <option value={u.role} disabled>Change role…</option>
                             {availableRoles.map(r => (
                               <option key={r} value={r}>
                                 {r.replace('-', ' ').toUpperCase()}

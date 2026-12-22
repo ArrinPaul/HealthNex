@@ -39,12 +39,8 @@ export default function SettingsPage() {
         {/* Page Header */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-border/40">
           <div>
-            <div className="flex items-center gap-2 mb-1.5">
-              <span className="w-2 h-2 rounded-full bg-violet-400" />
-              <span className="text-xs text-violet-400 font-semibold ">Configuration</span>
-            </div>
             <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">Settings</h1>
-            <p className="text-xs text-muted-foreground mt-1">Customize your experience and accessibility preferences</p>
+            <p className="text-sm text-muted-foreground mt-1">Appearance, text size and accessibility</p>
           </div>
         </div>
 

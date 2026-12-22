@@ -50,7 +50,7 @@ describe('HEA-3: Interactive Controls, Form Validation & State Verification', ()
       const vaultCode = readSource('src/app/vault/page.tsx');
       expect(vaultCode).not.toContain("toast.info('Feature coming soon')");
       expect(vaultCode).toContain('handleExportRecords');
-      expect(vaultCode).toContain('Export Health Records (JSON)');
+      expect(vaultCode).toContain('Download as JSON');
     });
   });
 

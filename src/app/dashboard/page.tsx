@@ -865,7 +865,7 @@ export default function DashboardPage() {
               <div className="p-4 border-b border-border/60 flex items-center justify-between shrink-0 bg-secondary/30">
                 <div className="flex items-center gap-2">
                   <MapIcon className="w-4 h-4 text-primary" />
-                  <h3 className="text-sm font-semibold text-foreground">Spatial Hazard Projection Map</h3>
+                  <h3 className="text-sm font-semibold text-foreground">Where cases are reported</h3>
                 </div>
                 
                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -1025,9 +1025,9 @@ export default function DashboardPage() {
                   <div className="flex items-center gap-2 mb-4 border-b border-border/40 pb-3 justify-between">
                     <div className="flex items-center gap-2">
                       <Activity className="w-4.5 h-4.5 text-primary" />
-                      <h3 className="text-sm font-semibold text-foreground">Incident Directory</h3>
+                      <h3 className="text-sm font-semibold text-foreground">Reported cases</h3>
                     </div>
-                    <span className="text-xs font-mono text-muted-foreground ">{activeHotspots.length} Nodes</span>
+                    <span className="text-sm text-muted-foreground ">{activeHotspots.length} areas</span>
                   </div>
                   
                   <div className="space-y-2.5 overflow-y-auto flex-1 pr-1 text-left scrollbar-thin">
@@ -1138,7 +1138,7 @@ export default function DashboardPage() {
             />
           </div>
 
-          {/* Citizen Quick Guidance for Public Users OR AI Analysis Console for Staff/Admin */}
+          {/* Citizen Quick Guidance for Public Users OR Ask about local health trends for Staff/Admin */}
           <div className="lg:col-span-4 flex flex-col">
             {user?.role === ROLES.PUBLIC_USER ? (
               <div className="bg-card border border-border rounded-2xl p-5 flex flex-col shadow-lg flex-1 min-h-[300px] justify-between">
@@ -1223,7 +1223,7 @@ export default function DashboardPage() {
               <div className="bg-card border border-border rounded-2xl p-5 flex flex-col shadow-lg flex-1 min-h-[300px]">
                 <div className="flex items-center justify-between mb-4 border-b border-border/40 pb-3">
                   <div className="flex items-center gap-2 text-xs font-semibold text-foreground">
-                    <TerminalIcon className="w-4 h-4 text-primary" /> AI Analysis Console
+                    <TerminalIcon className="w-4 h-4 text-primary" /> Ask about local health trends
                   </div>
                   
                   {/* Speech Micro Sensor Simulation Trigger */}
@@ -1291,7 +1291,7 @@ export default function DashboardPage() {
                       onClick={() => setConfigTab("hud")}
                       className={`font-semibold pb-1 border-b-2 transition-all ${configTab === 'hud' ? 'border-primary text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground'}`}
                     >
-                      Sensory Config
+                      Voice and display options
                     </button>
                   )}
                   <button 
@@ -1301,13 +1301,13 @@ export default function DashboardPage() {
                     WHO Feed (IND)
                   </button>
                 </div>
-                <span className="text-xs font-mono text-muted-foreground ">{configTab === 'hud' ? 'HUD CONTROL' : 'PUBLIC HEALTH DATA'}</span>
+                <span className="text-sm text-muted-foreground ">{configTab === 'hud' ? 'Alert display' : 'Public data'}</span>
               </div>
               
               {configTab === 'hud' ? (
                 <div className="space-y-4 pt-2 text-xs font-semibold text-foreground">
                   <div className="flex items-center justify-between">
-                    <span className="flex items-center gap-2"><Volume2 className="w-4 h-4 text-cyan-400" /> Acoustic Scanning Node</span>
+                    <span className="flex items-center gap-2"><Volume2 className="w-4 h-4 text-cyan-400" /> Read alerts aloud</span>
                     <input
                       type="checkbox"
                       checked={acousticScanner}

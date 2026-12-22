@@ -124,7 +124,7 @@ export default function RegisterPage() {
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       required
-                      placeholder="Jane Doe"
+                      placeholder="Your full name"
                       className="h-11 text-base md:text-sm"
                     />
                   </div>
@@ -136,12 +136,12 @@ export default function RegisterPage() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       required
-                      placeholder="jane@organization.org"
+                      placeholder="name@example.org"
                       className="h-11 text-base md:text-sm"
                     />
                   </div>
-                  <div className="text-right pt-2">
-                    <Button type="button" onClick={handleNext} className="h-11 px-6 text-sm">
+                  <div className="pt-2">
+                    <Button type="button" onClick={handleNext} className="h-11 w-full text-sm">
                       Continue
                     </Button>
                   </div>
