@@ -10,6 +10,7 @@
 
 import type * as alerts from "../alerts.js";
 import type * as communityReports from "../communityReports.js";
+import type * as crons from "../crons.js";
 import type * as diseases from "../diseases.js";
 import type * as externalData from "../externalData.js";
 import type * as healthAssessments from "../healthAssessments.js";
@@ -35,6 +36,7 @@ import type {
 declare const fullApi: ApiFromModules<{
   alerts: typeof alerts;
   communityReports: typeof communityReports;
+  crons: typeof crons;
   diseases: typeof diseases;
   externalData: typeof externalData;
   healthAssessments: typeof healthAssessments;
