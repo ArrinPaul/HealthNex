@@ -44,14 +44,22 @@ for (const [vpName, viewport] of Object.entries(VIEWPORTS)) {
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message.slice(0, 120)));
     try {
-      await page.goto(BASE + path, { waitUntil: 'load', timeout: 60000 });
-      await page.waitForTimeout(2500);
-      // trigger lazy content, then return to top
-      await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 700) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 120)); } window.scrollTo(0, 0); });
-      await page.waitForTimeout(600);
-      await page.screenshot({ path: `${outDir}/${name}-${vpName}.png` });
+      let ok = false;
+      for (let attempt = 1; attempt <= 3 && !ok; attempt++) {
+        await page.goto(BASE + path, { waitUntil: 'load', timeout: 60000 });
+        // wait for real content (the app shows a short loading state while the session resolves)
+        await page.waitForFunction(() => document.body.innerText.trim().length > 150, null, { timeout: 20000 }).catch(() => {});
+        await page.waitForTimeout(2500);
+        // trigger lazy content, then return to top
+        await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 700) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 120)); } window.scrollTo(0, 0); });
+        await page.waitForTimeout(600);
+        const shot = await page.screenshot({ path: `${outDir}/${name}-${vpName}.png` });
+        // a blank page compresses to a few KB; retry instead of handing a blank to a reviewer
+        ok = shot.length > 20000;
+        if (!ok) results.push(`${name}-${vpName}: blank on attempt ${attempt}`);
+      }
       await page.screenshot({ path: `${outDir}/${name}-${vpName}-full.png`, fullPage: true });
-      results.push(`${name}-${vpName}: ok final=${new URL(page.url()).pathname}${errors.length ? ' errors=' + errors.length : ''}`);
+      results.push(`${name}-${vpName}: ${ok ? 'ok' : 'STILL BLANK'} final=${new URL(page.url()).pathname}${errors.length ? ' errors=' + errors.length : ''}`);
     } catch (e) { results.push(`${name}-${vpName}: FAILED ${String(e.message).slice(0, 80)}`); }
     await page.close();
   }

@@ -54,16 +54,16 @@ export default function AlertBroadcastPage() {
   });
 
   const getRadiusDescription = (radiusVal: number) => {
-    if (radiusVal <= 15) return "Local community (immediate proximity)";
-    if (radiusVal <= 50) return "Sub-district (block/taluk area)";
-    if (radiusVal <= 150) return "District-wide (city & outer regions)";
-    return "State-level (wide-area alert)";
+    if (radiusVal <= 15) return "Your neighbourhood";
+    if (radiusVal <= 50) return "A block or taluk";
+    if (radiusVal <= 150) return "A whole district";
+    return "State-wide";
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!token) {
-      toast.error("Authentication required", { description: "Please log in to broadcast alerts." });
+      toast.error("Sign in to send alerts");
       return;
     }
     
@@ -79,7 +79,7 @@ export default function AlertBroadcastPage() {
           severity: formData.severity,
           radius: formData.radius
         });
-        toast.success("Alert Updated", { description: "The existing broadcast has been successfully updated." });
+        toast.success("Alert updated");
         setEditingAlertId(null);
       } else {
         await (broadcastAlert as any)({
@@ -90,11 +90,11 @@ export default function AlertBroadcastPage() {
           severity: formData.severity,
           radius: formData.radius
         });
-        toast.success("Alert Broadcasted", { description: "Notification has been sent to all users in range." });
+        toast.success("Alert sent", { description: "Everyone within the radius will see it." });
       }
       setFormData({ title: '', message: '', type: 'health_alert', severity: 'medium', radius: 10 });
     } catch (error: any) {
-      toast.error("Broadcast Failed", { description: error.message || "An unexpected error occurred." });
+      toast.error("Could not send the alert", { description: error.message || "Please try again." });
     } finally {
       setLoading(false);
     }
@@ -105,64 +105,54 @@ export default function AlertBroadcastPage() {
     setDeactivatingId(alertId);
     try {
       await (deactivateAlert as any)({ token, alertId });
-      toast.success("Alert Dismissed", { description: "The broadcast has been marked as resolved." });
+      toast.success("Alert marked as resolved");
     } catch (error: any) {
-      toast.error("Action Failed", { description: error.message || "Could not resolve alert." });
+      toast.error("Could not resolve the alert", { description: error.message });
     } finally {
       setDeactivatingId(null);
     }
   };
 
   const alertTypes = [
-    { id: 'health_alert', label: 'Health Alert', icon: Heart, color: 'border-emerald-500/20 text-emerald-400 bg-emerald-500/5 hover:bg-emerald-500/10' },
-    { id: 'outbreak', label: 'Outbreak Warning', icon: ShieldAlert, color: 'border-rose-500/20 text-rose-400 bg-rose-500/5 hover:bg-rose-500/10' },
-    { id: 'water_quality', label: 'Water Advisory', icon: Droplet, color: 'border-cyan-500/20 text-cyan-400 bg-cyan-500/5 hover:bg-cyan-500/10' },
-    { id: 'weather_warning', label: 'Weather Warning', icon: CloudRain, color: 'border-amber-500/20 text-amber-400 bg-amber-500/5 hover:bg-amber-500/10' }
+    { id: 'health_alert', label: 'Health alert', icon: Heart },
+    { id: 'outbreak', label: 'Outbreak', icon: ShieldAlert },
+    { id: 'water_quality', label: 'Water safety', icon: Droplet },
+    { id: 'weather_warning', label: 'Weather', icon: CloudRain },
   ];
 
+  // Colour carries meaning only here: how serious the alert is.
   const severityLevels = [
-    { id: 'low', label: 'Low Impact', color: 'border-emerald-500/20 text-emerald-400 bg-emerald-500/5 hover:bg-emerald-500/10 active:bg-emerald-500/20' },
-    { id: 'medium', label: 'Medium Priority', color: 'border-amber-500/20 text-amber-400 bg-amber-500/5 hover:bg-amber-500/10 active:bg-amber-500/20' },
-    { id: 'high', label: 'High Alert', color: 'border-orange-500/20 text-orange-400 bg-orange-500/5 hover:bg-orange-500/10 active:bg-orange-500/20' },
-    { id: 'critical', label: 'Critical Emergency', color: 'border-rose-500/20 text-rose-400 bg-rose-500/5 hover:bg-rose-500/10 active:bg-rose-500/20 ' }
+    { id: 'low', label: 'Low', dot: 'bg-success' },
+    { id: 'medium', label: 'Medium', dot: 'bg-warning' },
+    { id: 'high', label: 'High', dot: 'bg-orange-700 dark:bg-orange-400' },
+    { id: 'critical', label: 'Critical', dot: 'bg-destructive' },
   ];
+  const dotFor = (sev: string) => severityLevels.find(l => l.id === sev)?.dot ?? 'bg-muted-foreground';
+  const typeLabel = (t: string) => alertTypes.find(x => x.id === t)?.label ?? t.replace('_', ' ');
 
   return (
     <ProtectedRoute allowedRoles={['admin', 'health-worker']}>
-      <div className="flex flex-col gap-6 animate-in fade-in duration-500 relative text-left">
-        {/* Header */}
-        <div>
-          <div className="flex items-center gap-2 mb-1.5">
-            <span className="relative flex h-2 w-2">
-              <span className=" absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-rose-500"></span>
-            </span>
-            <span className="text-xs text-rose-500 font-semibold ">Emergency Broadcast System</span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground flex items-center gap-3">
-            <Radio className="w-7 h-7 text-rose-500" /> Alert Broadcast Center
-          </h1>
-          <p className="text-xs text-muted-foreground mt-1">
-            Send health warnings and emergency advisories to users in affected areas.
+      <div className="flex flex-col gap-8 relative text-left">
+        <header className="space-y-2">
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">Send an alert</h1>
+          <p className="text-base text-muted-foreground max-w-2xl">
+            Warn people in an affected area. Everyone within the radius you choose will see it.
           </p>
-        </div>
+        </header>
 
-        {/* Grid Panels */}
-        <div className="grid lg:grid-cols-12 gap-6 items-start">
-          {/* Left Column (7 Cols): Composer Form */}
-          <div className="lg:col-span-7">
-            <Card className="bg-card border border-border shadow-sm rounded-xl overflow-hidden">
-              <CardHeader className="border-b border-border bg-rose-500/5 py-4 px-5">
-                <CardTitle className="text-sm font-semibold text-rose-500 flex items-center gap-2.5">
-                  <Zap className="w-4 h-4" /> Compose Alert
+        <div className="grid lg:grid-cols-12 gap-8 items-start">
+          <section className="lg:col-span-7" aria-labelledby="compose-heading">
+            <Card className="gap-0 py-0">
+              <CardHeader className="border-b border-border py-4 px-6">
+                <CardTitle id="compose-heading" className="text-base font-medium text-foreground">
+                  {editingAlertId ? 'Edit alert' : 'New alert'}
                 </CardTitle>
               </CardHeader>
-              <CardContent className="p-5">
-                <form onSubmit={handleSubmit} className="space-y-5">
-                  {/* Alert Type Choice Chips */}
-                  <div className="space-y-2">
-                    <Label className="text-xs font-semibold text-muted-foreground ml-1">Alert Type</Label>
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <CardContent className="p-6">
+                <form onSubmit={handleSubmit} className="space-y-6">
+                  <fieldset className="space-y-2">
+                    <legend className="text-sm font-medium text-foreground mb-2">Type</legend>
+                    <div role="radiogroup" aria-label="Alert type" className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                       {alertTypes.map(t => {
                         const isSelected = formData.type === t.id;
                         const Icon = t.icon;
@@ -170,261 +160,205 @@ export default function AlertBroadcastPage() {
                           <button
                             key={t.id}
                             type="button"
+                            role="radio"
+                            aria-checked={isSelected}
                             onClick={() => setFormData({ ...formData, type: t.id as any })}
-                            className={`p-3 rounded-xl border text-center flex flex-col items-center justify-center gap-2 transition-all ${
- isSelected 
- ? 'border-rose-500 bg-rose-500/10 text-rose-400 shadow-md shadow-rose-500/5 scale-[1.01]' 
- : t.color
- }`}
+                            className={`h-12 px-3 rounded-lg border text-sm flex items-center justify-center gap-2 transition-colors ${
+                              isSelected ? 'border-primary bg-primary/5 text-foreground font-medium' : 'border-border text-muted-foreground hover:bg-accent hover:text-foreground'
+                            }`}
                           >
-                            <Icon className="w-4.5 h-4.5 shrink-0" />
-                            <span className="text-xs font-semibold ">{t.label}</span>
+                            <Icon className={`w-4 h-4 shrink-0 ${isSelected ? 'text-primary' : ''}`} strokeWidth={1.5} />
+                            {t.label}
                           </button>
                         );
                       })}
                     </div>
-                  </div>
+                  </fieldset>
 
-                  {/* Severity Level Choice Chips */}
-                  <div className="space-y-2">
-                    <Label className="text-xs font-semibold text-muted-foreground ml-1">Severity Priority</Label>
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                      {severityLevels.map(s => {
-                        const isSelected = formData.severity === s.id;
+                  <fieldset className="space-y-2">
+                    <legend className="text-sm font-medium text-foreground mb-2">Severity</legend>
+                    <div role="radiogroup" aria-label="Severity" className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                      {severityLevels.map(l => {
+                        const isSelected = formData.severity === l.id;
                         return (
                           <button
-                            key={s.id}
+                            key={l.id}
                             type="button"
-                            onClick={() => setFormData({ ...formData, severity: s.id as any })}
-                            className={`p-2.5 rounded-xl border text-center font-semibold text-xs transition-all ${
- isSelected 
- ? 'border-rose-500 bg-rose-500/10 text-rose-400 shadow-md scale-[1.01]' 
- : s.color
- }`}
+                            role="radio"
+                            aria-checked={isSelected}
+                            onClick={() => setFormData({ ...formData, severity: l.id as any })}
+                            className={`h-11 px-3 rounded-lg border text-sm flex items-center justify-center gap-2 transition-colors ${
+                              isSelected ? 'border-foreground bg-accent text-foreground font-medium' : 'border-border text-muted-foreground hover:bg-accent hover:text-foreground'
+                            }`}
                           >
-                            {s.label}
+                            <span className={`w-2 h-2 rounded-full ${l.dot}`} aria-hidden />
+                            {l.label}
                           </button>
                         );
                       })}
                     </div>
-                  </div>
+                  </fieldset>
 
-                  {/* Alert Title */}
-                  <div className="space-y-1.5">
-                    <Label htmlFor="title" className="text-xs font-semibold text-muted-foreground ml-1">Alert Headline</Label>
+                  <div className="space-y-2">
+                    <Label htmlFor="title" className="text-sm font-medium text-foreground">Headline</Label>
                     <Input
                       id="title"
-                      placeholder="e.g., Waterborne Illness Spike in District"
+                      placeholder="e.g. Waterborne illness reported in Ward 4"
                       value={formData.title}
                       onChange={(e) => setFormData({...formData, title: e.target.value})}
                       required
-                      className="h-11 rounded-lg bg-secondary/30 border-border text-xs font-semibold text-foreground focus:ring-1 focus:ring-rose-500 placeholder:text-muted-foreground/60"
+                      maxLength={200}
+                      className="h-11 text-base md:text-sm"
                     />
                   </div>
 
-                  {/* Message */}
-                  <div className="space-y-1.5">
-                    <Label htmlFor="message" className="text-xs font-semibold text-muted-foreground ml-1">Instructions & Message</Label>
+                  <div className="space-y-2">
+                    <Label htmlFor="message" className="text-sm font-medium text-foreground">Message</Label>
                     <Textarea
                       id="message"
-                      placeholder="Detail instructions for local health workers, sanitation teams, and affected residents..."
+                      placeholder="What is happening, who is affected and what people should do."
                       value={formData.message}
                       onChange={(e) => setFormData({...formData, message: e.target.value})}
                       required
-                      className="min-h-[100px] rounded-xl bg-secondary/30 border-border text-xs text-foreground placeholder:text-muted-foreground/60 resize-none focus:ring-1 focus:ring-rose-500"
+                      maxLength={2000}
+                      className="min-h-[120px] text-base md:text-sm resize-y"
                     />
                   </div>
 
-                  {/* Broadcast Radius Range Input */}
-                  <div className="space-y-2">
-                    <div className="flex justify-between items-center text-xs font-semibold text-muted-foreground ml-1">
-                      <span>Broadcast Radius</span>
-                      <span className="font-mono text-rose-400">{formData.radius} km</span>
+                  <div className="space-y-3">
+                    <div className="flex items-baseline justify-between">
+                      <Label htmlFor="radius" className="text-sm font-medium text-foreground">Area</Label>
+                      <span className="text-sm tabular-nums text-foreground">{formData.radius} km</span>
                     </div>
-                    <input 
+                    <input
+                      id="radius"
                       type="range"
                       min="5"
                       max="300"
                       step="5"
                       value={formData.radius}
                       onChange={(e) => setFormData({...formData, radius: Number(e.target.value)})}
-                      className="w-full accent-rose-500 h-1 bg-secondary rounded-lg appearance-none cursor-pointer"
+                      className="w-full accent-primary h-2 cursor-pointer"
                     />
-                    <span className="text-xs font-mono text-muted-foreground block text-left ml-1 ">{getRadiusDescription(formData.radius)}</span>
+                    <p className="text-sm text-muted-foreground">{getRadiusDescription(formData.radius)}</p>
                   </div>
 
-                  {/* Submit Button */}
-                  <div className="flex gap-3">
+                  <div className="flex gap-3 pt-2">
                     {editingAlertId && (
-                      <Button 
-                        type="button" 
+                      <Button
+                        type="button"
                         variant="outline"
+                        size="lg"
                         onClick={() => {
                           setEditingAlertId(null);
                           setFormData({ title: '', message: '', type: 'health_alert', severity: 'medium', radius: 10 });
                           toast.info("Edit cancelled");
                         }}
-                        className="h-11 rounded-lg text-xs font-semibold border-border"
                       >
                         Cancel
                       </Button>
                     )}
-                    <Button type="submit" disabled={loading} className="flex-1 h-11 rounded-lg text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition-colors flex items-center justify-center gap-2">
-                      {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
-                      {editingAlertId ? "Update Alert Broadcast" : "Broadcast Alert Payload"}
+                    <Button
+                      type="submit"
+                      size="lg"
+                      disabled={loading}
+                      variant={formData.severity === 'critical' ? 'destructive' : 'default'}
+                      className="flex-1"
+                    >
+                      {loading ? <Loader2 className="animate-spin" /> : <Send />}
+                      {editingAlertId ? 'Save changes' : formData.severity === 'critical' ? 'Send critical alert' : 'Send alert'}
                     </Button>
                   </div>
                 </form>
               </CardContent>
             </Card>
-          </div>
+          </section>
 
-          {/* Right Column (5 Cols): Active Streams */}
-          <div className="lg:col-span-5 space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-2">
-              <div className="flex flex-col">
-                <h3 className="font-semibold text-xs text-muted-foreground">Broadcast History</h3>
-                <span className="text-[8px] font-semibold text-muted-foreground/60 ">
-                  {showAllAlerts ? "SHOWING ALL ALERTS" : "SHOWING ACTIVE ALERTS"}
-                </span>
-              </div>
-              <div className="flex bg-secondary/40 p-0.5 rounded-lg border border-border/60 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setShowAllAlerts(false)}
-                  className={`px-2 py-1 text-xs font-semibold rounded-md transition-all ${
- !showAllAlerts
- ? 'bg-rose-600 text-white shadow-sm'
- : 'text-muted-foreground hover:text-foreground'
- }`}
-                >
-                  Active Only
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowAllAlerts(true)}
-                  className={`px-2 py-1 text-xs font-semibold rounded-md transition-all ${
- showAllAlerts
- ? 'bg-rose-600 text-white shadow-sm'
- : 'text-muted-foreground hover:text-foreground'
- }`}
-                >
-                  All History
-                </button>
-              </div>
-            </div>
-
-            <div className="space-y-3.5 max-h-[600px] overflow-y-auto pr-1 scrollbar-thin">
-              <AnimatePresence mode="popLayout">
-                {alertsToDisplay?.map((alert) => (
-                  <motion.div 
-                    key={alert._id}
-                    layout
-                    initial={{ opacity: 0, x: 20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, scale: 0.95 }}
-                    className={`p-4 rounded-xl border text-left cursor-default transition-all relative overflow-hidden group ${
- !alert.isActive
- ? 'bg-secondary/15 border-border/40 opacity-70'
- : alert.severity === 'critical' ? 'bg-rose-500/5 border-rose-500/40 shadow-sm' :
- alert.severity === 'high' ? 'bg-orange-500/5 border-orange-500/40 shadow-sm' :
- alert.severity === 'medium' ? 'bg-amber-500/5 border-amber-500/30' : 'bg-secondary/20 border-border/75'
- }`}
+          <section className="lg:col-span-5 space-y-4" aria-labelledby="history-heading">
+            <div className="flex items-center justify-between gap-3">
+              <h2 id="history-heading" className="text-base font-medium text-foreground">Sent alerts</h2>
+              <div className="flex gap-1" role="group" aria-label="Show">
+                {[['Active', false], ['All', true]].map(([label, all]) => (
+                  <button
+                    key={String(label)}
+                    type="button"
+                    aria-pressed={showAllAlerts === all}
+                    onClick={() => setShowAllAlerts(all as boolean)}
+                    className={`h-8 px-3 rounded-md text-sm transition-colors ${
+                      showAllAlerts === all ? 'bg-foreground text-background' : 'text-muted-foreground hover:bg-accent hover:text-foreground'
+                    }`}
                   >
-                    {/* Left Accent Color bar */}
-                    <div className={`absolute left-0 top-0 bottom-0 w-1 ${
- !alert.isActive ? 'bg-muted-foreground/30' :
- alert.severity === 'critical' ? 'bg-rose-500' :
- alert.severity === 'high' ? 'bg-orange-500' :
- alert.severity === 'medium' ? 'bg-amber-500' : 'bg-emerald-500'
- }`} />
-
-                    <div className="flex items-start justify-between gap-4 mb-2 pl-1.5">
-                      <div className="flex items-center gap-2">
-                        <span className={`text-[8px] font-semibold px-1.5 py-0.25 rounded leading-normal ${
- !alert.isActive ? 'bg-secondary text-muted-foreground' :
- alert.severity === 'critical' ? 'bg-rose-500/15 text-rose-500' :
- alert.severity === 'high' ? 'bg-orange-500/15 text-orange-500' :
- alert.severity === 'medium' ? 'bg-amber-500/15 text-amber-500' :
- 'bg-emerald-500/15 text-emerald-500'
- }`}>
-                          {alert.severity}
-                        </span>
-                        {!alert.isActive && (
-                          <span className="text-[8px] font-semibold px-1.5 py-0.25 rounded bg-emerald-500/10 text-emerald-400">
-                            RESOLVED
-                          </span>
-                        )}
-                        <h4 className="font-semibold text-xs text-foreground tracking-tight">{alert.title}</h4>
-                      </div>
-                      
-                      {/* Action buttons (Edit / Resolve Alert) */}
-                      <div className="flex gap-1 shrink-0">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setEditingAlertId(alert._id);
-                            setFormData({
-                              title: alert.title,
-                              message: alert.message,
-                              type: alert.type as any,
-                              severity: alert.severity as any,
-                              radius: alert.location?.radius || 10
-                            });
-                            toast.info(`Editing alert: ${alert.title}`);
-                          }}
-                          className="text-muted-foreground hover:text-primary p-1 rounded-lg hover:bg-secondary border border-transparent hover:border-border/60 transition-all"
-                          title="Edit Broadcast"
-                        >
-                          <Pencil className="w-3.5 h-3.5" />
-                        </button>
-                        {alert.isActive && (
-                          <button
-                            type="button"
-                            onClick={() => handleDeactivate(alert._id)}
-                            disabled={deactivatingId === alert._id}
-                            className="text-muted-foreground hover:text-rose-500 p-1 rounded-lg hover:bg-secondary border border-transparent hover:border-border/60 transition-all"
-                            title="Dismiss / Resolve Alert"
-                          >
-                            {deactivatingId === alert._id ? (
-                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                            ) : (
-                              <Check className="w-3.5 h-3.5" />
-                            )}
-                          </button>
-                        )}
-                      </div>
-                    </div>
-
-                    <p className="text-xs text-muted-foreground leading-relaxed mb-3.5 pl-1.5 font-medium">{alert.message}</p>
-                    
-                    <div className="flex items-center justify-between pt-3 border-t border-border/30 pl-1.5">
-                      <div className="flex items-center gap-1.5 text-xs text-muted-foreground font-mono">
-                        <MapPin className="w-3 h-3 text-muted-foreground" />
-                        <span>{alert.location?.radius || 0} km Broadcast</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-[8px] font-mono text-muted-foreground/60">{format(alert.createdAt, 'HH:mm:ss')}</span>
-                        <Badge className="text-[8px] font-semibold bg-secondary/80 text-foreground border-0">{alert.type.replace('_', ' ')}</Badge>
-                      </div>
-                    </div>
-                  </motion.div>
+                    {label as string}
+                  </button>
                 ))}
-              </AnimatePresence>
-              
-              {alertsToDisplay?.length === 0 && (
-                <div className="text-center py-16 border-2 border-dashed border-border/60 rounded-xl bg-secondary/10 flex flex-col items-center justify-center">
-                  <Globe className="w-8 h-8 mx-auto mb-3 text-muted-foreground/50" />
-                  <p className="text-xs font-semibold text-muted-foreground">
-                    {showAllAlerts ? "No broadcasts found" : "No active alerts"}
-                  </p>
-                </div>
-              )}
+              </div>
             </div>
-          </div>
+
+            <ul className="divide-y divide-border border-y border-border">
+              {alertsToDisplay?.map((alert) => (
+                <li key={alert._id} className={`py-4 space-y-2 ${!alert.isActive ? 'opacity-70' : ''}`}>
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-start gap-3 min-w-0">
+                      <span className={`mt-2 w-2 h-2 rounded-full shrink-0 ${alert.isActive ? dotFor(alert.severity) : 'bg-muted-foreground/40'}`} aria-hidden />
+                      <div className="min-w-0">
+                        <h3 className="text-base font-medium text-foreground break-words">{alert.title}</h3>
+                        <p className="text-sm text-muted-foreground capitalize">
+                          {alert.severity}{!alert.isActive ? ' · resolved' : ''}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex gap-1 shrink-0">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="size-9"
+                        aria-label={`Edit alert: ${alert.title}`}
+                        onClick={() => {
+                          setEditingAlertId(alert._id);
+                          setFormData({
+                            title: alert.title,
+                            message: alert.message,
+                            type: alert.type as any,
+                            severity: alert.severity as any,
+                            radius: alert.location?.radius || 10
+                          });
+                          toast.info(`Editing: ${alert.title}`);
+                        }}
+                      >
+                        <Pencil />
+                      </Button>
+                      {alert.isActive && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          className="size-9"
+                          aria-label={`Mark resolved: ${alert.title}`}
+                          onClick={() => handleDeactivate(alert._id)}
+                          disabled={deactivatingId === alert._id}
+                        >
+                          {deactivatingId === alert._id ? <Loader2 className="animate-spin" /> : <Check />}
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                  <p className="text-sm text-muted-foreground leading-relaxed pl-5">{alert.message}</p>
+                  <p className="text-sm text-muted-foreground pl-5 tabular-nums">
+                    {typeLabel(alert.type)} · {alert.location?.radius || 0} km · {format(alert.createdAt, 'd MMM, HH:mm')}
+                  </p>
+                </li>
+              ))}
+            </ul>
+
+            {alertsToDisplay?.length === 0 && (
+              <p className="py-8 text-center text-base text-muted-foreground">
+                {showAllAlerts ? 'No alerts have been sent yet.' : 'No active alerts.'}
+              </p>
+            )}
+          </section>
         </div>
       </div>
     </ProtectedRoute>
-
   );
 }

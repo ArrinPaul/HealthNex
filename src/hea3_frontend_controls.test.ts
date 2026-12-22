@@ -8,12 +8,13 @@ describe('HEA-3: Interactive Controls, Form Validation & State Verification', ()
   };
 
   describe('1. Landing Page Interactive Controls (UI-01)', () => {
-    it('eliminates client-side destructive mock outbreak resolution buttons', () => {
+    it('shows no invented outbreak data or destructive mock buttons on the public landing page', () => {
       const pageCode = readSource('src/app/page.tsx');
-      expect(pageCode).not.toContain('setMockOutbreaks(prev => prev.filter');
+      expect(pageCode).not.toContain('setMockOutbreaks');
+      expect(pageCode).not.toContain('mockOutbreaks');
       expect(pageCode).not.toContain('All outbreaks resolved!');
-      expect(pageCode).toContain('handleSelectHotspot');
-      expect(pageCode).toContain('Inspect');
+      // the only numbers on the page come from the live stats query
+      expect(pageCode).toContain('api.stats.getLandingPageStats');
     });
   });
 
@@ -65,7 +66,7 @@ describe('HEA-3: Interactive Controls, Form Validation & State Verification', ()
     it('notifies user on login failure via accessible toast', () => {
       const loginCode = readSource('src/app/login/page.tsx');
       expect(loginCode).toContain('toast.error');
-      expect(loginCode).toContain('Authentication Failed');
+      expect(loginCode).toContain('Could not sign in');
     });
 
     it('notifies user on registration failure via accessible toast', () => {
@@ -85,7 +86,7 @@ describe('HEA-3: Interactive Controls, Form Validation & State Verification', ()
     it('links dashboard toolbar to community reports', () => {
       const dashCode = readSource('src/app/dashboard/page.tsx');
       expect(dashCode).toContain("router.push('/community-reports')");
-      expect(dashCode).toContain('Community Reports');
+      expect(dashCode).toContain('Community reports');
     });
 
     it('provides credential inspection stream in verification queue', () => {

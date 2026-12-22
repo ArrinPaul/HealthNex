@@ -2,587 +2,153 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { useQuery } from 'convex/react';
 import { useAuth, isAccountApproved } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
-import { 
-  Activity, Users, ArrowRight, CheckCircle2, 
-  Brain, Zap, ChevronDown, ChevronRight, ShieldCheck, 
-  Waves, BarChart3, Globe2, LayoutGrid, Lock, Droplet,
-  TrendingUp, AlertTriangle, Map as MapIcon
-} from 'lucide-react';
-import Link from 'next/link';
-import { motion, AnimatePresence } from 'framer-motion';
-import { useQuery } from 'convex/react';
-import { api } from '../../convex/_generated/api';
-import Logo from '@/components/layout/Logo';
 import LandingLayout from '@/components/layout/LandingLayout';
+import { api } from '../../convex/_generated/api';
 
-// --- Sub-components ---
+const ROLES = [
+  { title: 'Citizens', text: 'Report unsafe water, illness or an outbreak near you. Get alerts for your area and find nearby hospitals and pharmacies.' },
+  { title: 'Health workers', text: 'Check reports from your community, update outbreak status and send alerts. Access starts after an administrator verifies your credentials.' },
+  { title: 'Health officials', text: 'Follow reports and cases on a live map, manage who can do what, and keep a record of every change.' },
+];
 
-const FeatureCard = ({ title, desc, icon: Icon, color, delay }: any) => (
-  <motion.div
-    initial={{ opacity: 0, y: 20 }}
-    whileInView={{ opacity: 1, y: 0 }}
-    transition={{ delay, duration: 0.5 }}
-    viewport={{ once: true }}
-    className="group relative p-6 md:p-8 bg-transparent hover:bg-secondary/40 rounded-3xl transition-all duration-500 flex flex-col text-left h-full"
-  >
-    <div className={`w-14 h-14 shrink-0 rounded-2xl flex items-center justify-center mb-6 bg-secondary ${color} group-hover:bg-primary group-hover:text-primary-foreground transition-all duration-300`}>
-      <Icon className="w-7 h-7 transition-transform duration-300 " />
-    </div>
+const STEPS = [
+  { title: 'Report', text: 'Citizens and health workers send a report with a location and how serious it is, from a phone.' },
+  { title: 'Check', text: 'Verified health workers review each report. AI helps spot patterns and offers advice that is clearly marked as a suggestion.' },
+  { title: 'Respond', text: 'Officials send alerts to the people in the affected area, and every alert is recorded.' },
+];
 
-    <div className="space-y-3 mb-6 flex-1">
-      <h3 className="text-lg font-semibold tracking-tight group-hover:text-primary transition-colors duration-300">
-        {title}
-      </h3>
-      <p className="text-muted-foreground leading-relaxed text-sm">
-        {desc}
-      </p>
-    </div>
-    
-    <div className="pt-4 border-t border-border w-full flex items-center justify-between opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-2 group-hover:translate-y-0">
-       <span className="text-xs font-semibold text-primary">Learn more</span>
-       <ArrowRight className="w-4 h-4 text-primary" />
-    </div>
-  </motion.div>
-);
+const TOOLS = [
+  ['Community reports', 'Report water, health and safety problems and follow what happens next.'],
+  ['Outbreak map', 'See reported cases by place and how serious they are.'],
+  ['Water quality', 'Check conditions near you and report a problem with a water source.'],
+  ['Symptom checker', 'Answer a few questions and get educational guidance. It does not replace a doctor.'],
+  ['Health assistant', 'Ask health questions in English, Hindi or Bengali, by typing or by voice.'],
+  ['Nearby care', 'Find hospitals and pharmacies close to you.'],
+];
 
-const InteractiveDashboardMockup = ({ stats }: { stats?: any }) => {
-  const [mockOutbreaks, setMockOutbreaks] = useState([
-    { id: "mock-1", location: "Delhi", disease: "Cholera", cases: 45, severity: "critical", x: 100, y: 110 },
-    { id: "mock-2", location: "Mumbai", disease: "Dengue", cases: 23, severity: "medium", x: 260, y: 95 },
-    { id: "mock-3", location: "Kolkata", disease: "COVID", cases: 12, severity: "low", x: 350, y: 80 },
-    { id: "mock-4", location: "Bengaluru", disease: "Flu", cases: 34, severity: "high", x: 120, y: 180 },
-    { id: "mock-5", location: "Guwahati", disease: "Malaria", cases: 18, severity: "medium", x: 190, y: 100 }
-  ]);
-
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-
-  const handleSelectHotspot = (id: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    setSelectedId(selectedId === id ? null : id);
-  };
-
-  // Calculate dynamic stats for mockup
-  const totalCases = mockOutbreaks.reduce((sum, o) => sum + o.cases, 0);
-  const activeAlerts = mockOutbreaks.filter(o => o.severity === "critical" || o.severity === "high").length;
-  const anomalies = mockOutbreaks.filter(o => o.severity === "critical").length;
-
-  return (
-    <motion.div 
-      initial={{ opacity: 0, y: 40 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.6 }}
-      className="mt-16 md:mt-24 max-w-6xl mx-auto bg-card border border-border rounded-3xl shadow-2xl overflow-hidden relative text-left flex flex-col h-[520px]"
-    >
-      {/* Top Header Mockup */}
-      <div className="bg-secondary/90 h-12 border-b border-border flex items-center px-6 justify-between shrink-0">
-        <div className="flex gap-2">
-          <div className="w-3 h-3 rounded-full bg-[#FF5F56]" />
-          <div className="w-3 h-3 rounded-full bg-[#FFBD2E]" />
-          <div className="w-3 h-3 rounded-full bg-[#27C93F]" />
-        </div>
-        <div className="text-xs font-mono text-muted-foreground flex items-center gap-1.5">
-          <Lock className="w-3.5 h-3.5 text-muted-foreground/60" /> healthnex.io/dashboard
-        </div>
-        <div className="w-10" />
-      </div>
-
-      {/* Main Mockup Body (Sidebar + Content Pane) */}
-      <div className="flex-1 flex min-h-0">
-        {/* Mock Sidebar */}
-        <aside className="w-14 md:w-52 border-r border-border/80 bg-secondary/20 flex flex-col justify-between p-3 shrink-0">
-          <div className="space-y-6">
-            <div className="px-2 pt-2 flex items-center gap-2">
-              <div className="w-6 h-6 rounded-lg bg-primary flex items-center justify-center text-primary-foreground font-semibold text-xs shrink-0">H</div>
-              <span className="font-semibold text-xs tracking-tight hidden md:inline-block">HEALTHNEX</span>
-            </div>
-            
-            <nav className="space-y-1.5 text-xs font-semibold">
-              <div className="flex items-center gap-3 p-2 bg-primary/10 text-primary rounded-xl border border-primary/15 cursor-pointer">
-                <LayoutGrid className="w-4 h-4 shrink-0" />
-                <span className="hidden md:inline-block">Dashboard</span>
-              </div>
-              <div className="flex items-center gap-3 p-2 text-muted-foreground hover:bg-secondary/60 rounded-xl cursor-pointer">
-                <Activity className="w-4 h-4 shrink-0" />
-                <span className="hidden md:inline-block">Surveillance</span>
-              </div>
-              <div className="flex items-center gap-3 p-2 text-muted-foreground hover:bg-secondary/60 rounded-xl cursor-pointer">
-                <Brain className="w-4 h-4 shrink-0" />
-                <span className="hidden md:inline-block">AI Insights</span>
-              </div>
-              <div className="flex items-center gap-3 p-2 text-muted-foreground hover:bg-secondary/60 rounded-xl cursor-pointer">
-                <Globe2 className="w-4 h-4 shrink-0" />
-                <span className="hidden md:inline-block">Reports</span>
-              </div>
-            </nav>
-          </div>
-
-          <div className="p-1 border-t border-border/55 pt-3 flex items-center gap-2">
-            <div className="w-6 h-6 rounded-md bg-violet-500/25 text-violet-500 flex items-center justify-center text-xs font-semibold shrink-0">A</div>
-            <div className="hidden md:block truncate">
-              <p className="text-xs font-semibold leading-tight">Admin Demo</p>
-              <p className="text-[8px] text-muted-foreground leading-tight font-semibold">Public Scope</p>
-            </div>
-          </div>
-        </aside>
-
-        {/* Mock Content Area */}
-        <div className="flex-1 flex flex-col p-5 md:p-6 overflow-y-auto space-y-5">
-          {/* Dashboard Header Mock */}
-          <div className="flex justify-between items-end border-b border-border/45 pb-3 shrink-0">
-            <div>
-              <div className="flex items-center gap-1.5 mb-0.5">
-                <span className="relative flex h-1.5 w-1.5">
-                  <span className=" absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span>
-                </span>
-                <span className="text-xs text-emerald-500 font-semibold ">Live Feed</span>
-              </div>
-              <h4 className="text-lg font-semibold text-foreground">Health Surveillance Dashboard</h4>
-            </div>
-
-            <div className="text-xs font-mono text-muted-foreground px-2 py-0.5 border border-border/60 bg-secondary/40 rounded-lg">
-              Public preview
-            </div>
-          </div>
-
-          {/* Stats Cards (Grid 4) */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 shrink-0 text-xs">
-            {[
-              { label: "Active Cases", val: totalCases, icon: Activity, color: "text-cyan-400" },
-              { label: "Active Alerts", val: activeAlerts, icon: Droplet, color: "text-amber-400" },
-              { label: "Anomalies", val: anomalies, icon: TrendingUp, color: "text-violet-400" },
-              { label: "Facilities", val: mockOutbreaks.length + 12, icon: AlertTriangle, color: "text-emerald-400" }
-            ].map((card, i) => (
-              <div key={i} className="p-3 bg-secondary/35 border border-border/70 rounded-xl flex items-center justify-between shadow-sm">
-                <div>
-                  <div className="text-xs font-semibold text-muted-foreground ">{card.label}</div>
-                  <div className="text-base font-semibold text-foreground mt-0.5">{card.val}</div>
-                </div>
-                <div className="w-8 h-8 rounded-lg bg-secondary border border-border/40 flex items-center justify-center shrink-0">
-                  <card.icon className={`w-4 h-4 ${card.color}`} />
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Map & List Grid (Layout 8:4) */}
-          <div className="grid md:grid-cols-12 gap-4 flex-1 min-h-[220px]">
-            {/* Mock Map panel */}
-            <div className="md:col-span-8 bg-card border border-border rounded-2xl overflow-hidden flex flex-col shadow-sm relative h-full">
-              <div className="p-3 border-b border-border/60 flex items-center justify-between shrink-0 bg-secondary/30 text-xs font-semibold text-foreground">
-                <span className="flex items-center gap-1.5"><MapIcon className="w-3.5 h-3.5 text-primary" /> Outbreak Map</span>
-                <span className="text-[8px] text-muted-foreground font-semibold ">National Coverage</span>
-              </div>
-              <div className="flex-1 relative bg-secondary/10 overflow-hidden">
-                {/* SVG mock map */}
-                <svg className="w-full h-full min-h-[170px]" viewBox="0 0 400 220">
-                  {/* Brahmaputra river pathway */}
-                  <path d="M 0,90 Q 110,110 200,80 T 400,100" fill="none" stroke="#00d9ff" strokeWidth="4" opacity="0.25" />
-                  {/* Road network grids */}
-                  <path d="M 80,0 L 90,220 M 230,0 L 210,220 M 0,50 L 400,65 M 0,160 L 400,130" fill="none" stroke="currentColor" strokeWidth="0.8" opacity="0.06" />
-                  
-                  {/* Render pulsing nodes */}
-                  {mockOutbreaks.map((hotspot) => {
-                    const color = hotspot.severity === 'critical' ? '#ef4444' : hotspot.severity === 'high' ? '#f59e0b' : '#10b981';
-                    const isSelected = selectedId === hotspot.id;
-
-                    return (
-                      <g 
-                        key={hotspot.id} 
-                        className="cursor-pointer" 
-                        onClick={() => setSelectedId(hotspot.id)}
-                      >
-                        <circle 
-                          cx={hotspot.x} 
-                          cy={hotspot.y} 
-                          r={8 + hotspot.cases / 8} 
-                          fill={color} 
-                          opacity={isSelected ? "0.25" : "0.12"} 
-                          className="" 
-                          style={{ transformOrigin: `${hotspot.x}px ${hotspot.y}px`, animationDuration: isSelected ? '1.5s' : '3s' }} 
-                        />
-                        <circle 
-                          cx={hotspot.x} 
-                          cy={hotspot.y} 
-                          r={4 + hotspot.cases / 14} 
-                          fill={color} 
-                          stroke={isSelected ? "#ffffff" : "transparent"} 
-                          strokeWidth="2" 
-                          className="transition-all duration-300"
-                        />
-                        <text 
-                          x={hotspot.x} 
-                          y={hotspot.y - 12} 
-                          fontSize="8" 
-                          fontWeight="bold" 
-                          textAnchor="middle" 
-                          fill="currentColor" 
-                          opacity={isSelected ? 1 : 0.75}
-                        >
-                          {hotspot.location}
-                        </text>
-                      </g>
-                    );
-                  })}
-                </svg>
-              </div>
-            </div>
-
-            {/* Mock Incident Directory List */}
-            <div className="md:col-span-4 bg-card border border-border rounded-2xl p-4 flex flex-col shadow-sm h-full max-h-[240px]">
-              <div className="text-xs font-semibold text-foreground border-b border-border/40 pb-2 mb-2 flex justify-between items-center">
-                <span>Incident Directory</span>
-                <span className="text-[8px] font-mono text-muted-foreground">{mockOutbreaks.length} active</span>
-              </div>
-              
-              <div className="space-y-2 overflow-y-auto flex-1 pr-1 text-xs scrollbar-thin">
-                {mockOutbreaks.length === 0 ? (
-                  <div className="text-center text-muted-foreground/60 py-6">No active outbreaks reported</div>
-                ) : (
-                  mockOutbreaks.map((hotspot) => {
-                    const isSelected = selectedId === hotspot.id;
-
-                    return (
-                      <div 
-                        key={hotspot.id}
-                        onClick={() => setSelectedId(hotspot.id)}
-                        className={`p-2 rounded-lg border text-left cursor-pointer transition-all ${
- isSelected 
- ? "border-primary bg-primary/5" 
-                            : "border-border/50 bg-secondary/10 hover:bg-secondary/40"
-                        }`}
-                      >
-                        <div className="flex justify-between items-center mb-1">
-                          <span className="font-semibold text-foreground leading-none">{hotspot.location}</span>
-                          <span className={`text-[7.5px] font-semibold px-1.5 py-0.5 rounded leading-none ${
- hotspot.severity === 'critical' ? 'bg-red-500/15 text-red-500' :
- hotspot.severity === 'high' ? 'bg-amber-500/15 text-amber-500' :
- 'bg-emerald-500/15 text-emerald-500'
- }`}>
-                            {hotspot.severity}
-                          </span>
-                        </div>
-                        <div className="flex justify-between items-center text-xs text-muted-foreground">
-                          <span>{hotspot.disease} ({hotspot.cases} cases)</span>
-                          <button
-                            onClick={(e) => handleSelectHotspot(hotspot.id, e)}
-                            className="px-2 py-0.5 rounded bg-primary/15 hover:bg-primary text-primary hover:text-primary-foreground font-semibold transition-all border border-primary/20 text-xs"
-                            title="Inspect incident in live surveillance"
-                          >
-                            {isSelected ? 'Selected' : 'Inspect'}
-                          </button>
-                        </div>
-                      </div>
-                    );
-                  })
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </motion.div>
-  );
-};
-
-const ModuleShowcase = () => {
-  const [active, setActive] = useState(0);
-  
-  const modules = [
-    { 
-      id: 0, 
-      title: 'Health Surveillance', 
-      icon: Activity, 
-      color: 'text-sky-400', 
-      href: '/surveillance',
-      desc: 'Real-time regional health tracking and community report monitoring.',
-      features: ['Automated Anomaly Detection', 'Geospatial Heatmaps', 'Health Worker Dashboards']
-    },
-    { 
-      id: 1, 
-      title: 'AI-Powered Insights', 
-      icon: Brain, 
-      color: 'text-violet-400', 
-      href: '/neural-engine',
-      desc: 'Analyze symptom reports and identify emerging health trends with AI.',
-      features: ['Symptom Analysis', 'Risk Factor Correlation', 'Trend Predictions']
-    },
-    { 
-      id: 2, 
-      title: 'Community Response', 
-      icon: Users, 
-      color: 'text-emerald-400', 
-      href: '/organization',
-      desc: 'Connect community reporting with professional health organization response.',
-      features: ['Verified Field Reports', 'Regional Alert System', 'Water Quality Tracking']
-    }
-  ];
-
-  return (
-    <div className="grid lg:grid-cols-12 gap-12 py-16 items-center">
-      <div className="lg:col-span-5 space-y-4">
-        {modules.map((m, i) => (
-          <Link key={m.id} href={m.href}>
-            <motion.div 
-              onMouseEnter={() => setActive(i)}
-              whileHover={{ x: 8 }}
-              className={`cursor-pointer p-8 rounded-3xl border transition-all duration-300 mb-4 ${
- active === i 
- ? 'bg-card border-primary shadow-lg shadow-primary/5 scale-[1.02]' 
- : 'border-transparent opacity-50 hover:opacity-100'
- }`}
-            >
-              <div className="flex items-center gap-6">
-                <div className={`w-16 h-16 shrink-0 rounded-2xl bg-secondary flex items-center justify-center ${active === i ? m.color : 'text-muted-foreground'}`}>
-                  <m.icon className="w-8 h-8" />
-                </div>
-                <div className="space-y-1">
-                  <h3 className="font-semibold text-lg tracking-tight">{m.title}</h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed">{m.desc}</p>
-                </div>
-              </div>
-            </motion.div>
-          </Link>
-        ))}
-      </div>
-
-      <div className="lg:col-span-7 relative bg-card border border-border rounded-3xl overflow-hidden shadow-xl flex flex-col min-h-[500px]">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={active}
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -15 }}
-            transition={{ duration: 0.3 }}
-            className="w-full flex-1 p-10 lg:p-14 flex flex-col justify-start"
-          >
-             <div className="mb-10">
-                <h4 className="text-2xl font-semibold tracking-tight mb-3">{modules[active].title}</h4>
-                <p className="text-muted-foreground leading-relaxed text-sm">{modules[active].desc}</p>
-             </div>
-             
-             <div className="grid gap-4">
-               {modules[active].features.map((f, i) => (
-                 <motion.div 
-                   key={f}
-                   initial={{ opacity: 0, x: -20 }}
-                   animate={{ opacity: 1, x: 0 }}
-                   transition={{ delay: 0.1 + i * 0.08 }}
-                   className="flex items-center gap-4 p-5 rounded-2xl bg-secondary/60 border border-border"
-                 >
-                   <CheckCircle2 className="w-5 h-5 text-primary shrink-0" />
-                   <span className="font-medium">{f}</span>
-                 </motion.div>
-               ))}
-             </div>
-          </motion.div>
-        </AnimatePresence>
-      </div>
-    </div>
-  );
-};
-
-const ComparisonSection = () => (
-  <section className="py-20">
-    <div className="max-w-4xl mx-auto bg-card border border-border rounded-3xl overflow-hidden shadow-lg">
-      <table className="w-full border-collapse text-left">
-        <thead>
-          <tr className="bg-secondary/70 border-b border-border text-xs font-semibold text-muted-foreground">
-            <th className="p-6 w-1/3">Feature</th>
-            <th className="p-6 w-1/3">Traditional</th>
-            <th className="p-6 w-1/3 text-right text-primary">HealthNex</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-border">
-          {[
-            { label: 'Alert Speed', legacy: 'Hours/Days', next: 'Real-time' },
-            { label: 'Data Sync', legacy: 'Manual', next: 'Automatic' },
-            { label: 'Community Input', legacy: 'None', next: 'Built-in' },
-            { label: 'Uptime', legacy: 'Variable', next: '99.9%' },
-            { label: 'Reporting', legacy: 'After the fact', next: 'Proactive' },
-          ].map((row, i) => (
-            <motion.tr 
-              key={row.label}
-              initial={{ opacity: 0, y: 10 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.05 }}
-              viewport={{ once: true }}
-              className="hover:bg-secondary/40 transition-colors"
-            >
-              <td className="p-6">
-                <span className="text-sm font-medium text-muted-foreground">{row.label}</span>
-              </td>
-              <td className="p-6">
-                <span className="text-sm opacity-40 line-through">{row.legacy}</span>
-              </td>
-              <td className="p-6 text-right">
-                <span className="text-sm font-semibold text-primary">{row.next}</span>
-              </td>
-            </motion.tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  </section>
-);
-
-const FAQItem = ({ question, answer }: { question: string, answer: string }) => {
-  const [isOpen, setIsOpen] = useState(false);
-  return (
-    <div className="border-b border-border py-6 last:border-0">
-      <button onClick={() => setIsOpen(!isOpen)} className="flex items-center justify-between w-full text-left group">
-        <span className="text-base font-semibold pr-4 group-hover:text-primary transition-colors">{question}</span>
-        <div className={`w-8 h-8 rounded-full border border-border flex items-center justify-center shrink-0 transition-all ${isOpen ? 'bg-primary border-primary text-white rotate-180' : 'group-hover:border-primary group-hover:text-primary'}`}>
-           <ChevronDown className="w-4 h-4" />
-        </div>
-      </button>
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
-            <p className="pt-4 text-sm text-muted-foreground leading-relaxed max-w-4xl">
-              {answer}
-            </p>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
-  );
-};
-
-// --- Main Page ---
+const FAQ = [
+  ['How does HealthNex find health problems?', 'People report what they see. Health workers check those reports, and the system groups them by place and time so officials can notice a pattern early.'],
+  ['Who can see my data?', 'Access depends on your role. Citizens see their own records, health workers see what their work needs, and only administrators can open credential documents. Read the privacy page for details.'],
+  ['Does it work without internet?', 'Pages you have already opened stay available when your connection drops, and the app syncs again when you are back online.'],
+  ['How do I report a problem?', 'Create an account, open Community Reports and fill in the form. You can add a photo and your location.'],
+];
 
 export default function Home() {
   const router = useRouter();
   const { isAuthenticated, user } = useAuth();
   const [mounted, setMounted] = useState(false);
-  
-  const statsData = useQuery(api.stats.getLandingPageStats);
-  
+  const stats = useQuery(api.stats.getLandingPageStats);
+
   useEffect(() => {
     setMounted(true);
-    if (isAuthenticated) {
-      if (!isAccountApproved(user)) {
-        router.push('/education');
-      } else {
-        router.push('/dashboard');
-      }
-    }
+    if (isAuthenticated) router.push(isAccountApproved(user) ? '/dashboard' : '/education');
   }, [isAuthenticated, user, router]);
 
   if (!mounted) return <div className="min-h-screen bg-background" />;
 
-  const features = [
-    { title: "Real-time Monitoring", desc: "Track regional health data instantly with low-latency synchronization.", icon: Activity, color: "text-sky-400" },
-    { title: "AI-Powered Insights", desc: "Analyze symptom reports and identify health trends using advanced AI.", icon: Brain, color: "text-violet-400" },
-    { title: "Community Reports", desc: "Enable local communities to report and track health issues together.", icon: Users, color: "text-emerald-400" },
-    { title: "Water Quality Tracking", desc: "Monitor water source quality to help prevent waterborne diseases.", icon: Waves, color: "text-cyan-400" },
-    { title: "Secure & Private", desc: "Role-based access control with encrypted data synchronization.", icon: ShieldCheck, color: "text-muted-foreground" },
-    { title: "Rich Analytics", desc: "Visualize complex data with interactive charts and reports.", icon: BarChart3, color: "text-amber-400" }
-  ];
+  const snapshot = [
+    ['Community reports', stats?.communityReports],
+    ['Alerts sent', stats?.alertsSent],
+    ['Registered members', stats?.activeUsers],
+    ['Records in the network', stats?.dataNodes],
+  ] as const;
 
   return (
     <LandingLayout>
-      <section className="pt-20 pb-20 md:pb-28 bg-gradient-to-b from-secondary/40 to-background border-b border-border/80 relative text-center">
-        <div className="container mx-auto px-6 relative z-10">
-          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold mb-6">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-              <span>National Public Health Surveillance Network</span>
-            </div>
-            <h1 className="text-4xl md:text-6xl font-semibold tracking-tight mb-6 text-foreground leading-[1.15]">
-               Epidemiological Intelligence &<br />
-               <span className="text-primary">Community Health Defense</span>
+      <section className="border-b border-border">
+        <div className="container mx-auto max-w-6xl px-6 py-16 md:py-24 grid lg:grid-cols-[1.2fr_1fr] gap-12 lg:gap-16 items-center">
+          <div className="space-y-8">
+            <h1 className="text-4xl md:text-5xl font-semibold tracking-tight text-foreground leading-[1.1] text-balance">
+              Spot health problems in your community early
             </h1>
-            <p className="text-base md:text-lg text-muted-foreground mb-10 max-w-2xl mx-auto leading-relaxed">
-               A unified public health platform connecting communities, field clinicians, and public health authorities for early outbreak detection, water safety surveillance, and rapid crisis intervention.
+            <p className="text-lg text-muted-foreground leading-relaxed max-w-xl">
+              Report unsafe water and illness from your phone. Health workers check each report and send alerts to the people it affects.
             </p>
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Button onClick={() => router.push('/register')} className="h-11 px-8 text-sm font-semibold rounded-lg bg-primary text-primary-foreground shadow-sm hover:bg-primary/90 transition-all">
-                Enter Surveillance Network
-              </Button>
-              <Button asChild variant="outline" className="h-11 px-6 text-sm font-medium rounded-lg border-border hover:bg-secondary transition-all">
-                <Link href="/documentation" className="flex items-center gap-2">
-                  Technical Documentation <ChevronRight className="w-4 h-4" />
-                </Link>
-              </Button>
+            <div className="flex flex-wrap items-center gap-3">
+              <Button asChild size="lg"><Link href="/register">Create an account</Link></Button>
+              <Button asChild size="lg" variant="outline"><a href="#how-it-works">See how it works</a></Button>
             </div>
-          </motion.div>
-          <InteractiveDashboardMockup stats={statsData} />
+          </div>
+
+          <div className="rounded-xl border border-border bg-card p-6 md:p-8">
+            <div className="flex items-center justify-between gap-4 pb-5 border-b border-border">
+              <h2 className="text-base font-medium text-foreground">Live snapshot</h2>
+              <span className="flex items-center gap-2 text-sm text-muted-foreground">
+                <span className="live-dot" aria-hidden /> Updates in real time
+              </span>
+            </div>
+            <dl className="divide-y divide-border">
+              {snapshot.map(([label, value]) => (
+                <div key={label} className="flex items-baseline justify-between gap-4 py-4">
+                  <dt className="text-sm text-muted-foreground">{label}</dt>
+                  <dd className="text-2xl font-semibold tabular-nums text-foreground">{value === undefined ? '–' : value.toLocaleString('en-IN')}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
         </div>
       </section>
 
-      <section id="how-it-works" className="py-24 md:py-32 bg-background border-b border-border relative overflow-hidden">
-        <div className="container mx-auto px-6 relative z-10">
-          <div className="mb-20 text-center">
-            <h2 className="text-3xl md:text-5xl font-semibold tracking-tight mb-6">How It Works</h2>
-            <p className="text-muted-foreground text-lg max-w-2xl mx-auto">A simple pipeline from community reporting to actionable insights.</p>
-          </div>
-          <div className="grid lg:grid-cols-3 gap-8 relative">
-            {[
-              { icon: Globe2, title: "Collect", desc: "Community members and health workers submit reports from the field." },
-              { icon: Brain, title: "Analyze", desc: "AI identifies patterns, clusters, and potential health risks automatically." },
-              { icon: ShieldCheck, title: "Respond", desc: "Verified alerts are sent to the right people for timely action." }
-            ].map((step, i) => (
-              <motion.div 
-                key={step.title}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.15, duration: 0.5 }}
-                viewport={{ once: true }}
-                className="flex flex-col py-8 md:pr-8 bg-transparent transition-all"
-              >
-                <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mb-6">
-                  <step.icon className="w-6 h-6" />
-                </div>
-                <h3 className="text-xl font-semibold mb-3">{step.title}</h3>
-                <p className="text-base text-muted-foreground leading-relaxed">{step.desc}</p>
-              </motion.div>
+      <section className="border-b border-border">
+        <div className="container mx-auto max-w-6xl px-6 py-16 md:py-20">
+          <h2 className="text-2xl md:text-3xl font-semibold tracking-tight text-foreground mb-10">Who it is for</h2>
+          <div className="grid md:grid-cols-3 gap-10">
+            {ROLES.map((r) => (
+              <div key={r.title} className="space-y-3 border-t border-foreground/80 pt-5">
+                <h3 className="text-lg font-medium text-foreground">{r.title}</h3>
+                <p className="text-base text-muted-foreground leading-relaxed">{r.text}</p>
+              </div>
             ))}
           </div>
         </div>
       </section>
 
-      <section id="modules" className="py-24 border-t border-border bg-secondary/30">
-        <div className="container mx-auto px-6">
-          <h2 className="text-3xl md:text-5xl font-semibold tracking-tight mb-16 leading-tight">Built for <br /><span className="text-muted-foreground">real-world use.</span></h2>
-          <ModuleShowcase />
+      <section id="how-it-works" className="border-b border-border bg-secondary/40 scroll-mt-20">
+        <div className="container mx-auto max-w-6xl px-6 py-16 md:py-20">
+          <h2 className="text-2xl md:text-3xl font-semibold tracking-tight text-foreground mb-10">How it works</h2>
+          <ol className="grid md:grid-cols-3 gap-10">
+            {STEPS.map((s, i) => (
+              <li key={s.title} className="space-y-3">
+                <span className="text-sm font-medium text-primary tabular-nums">Step {i + 1}</span>
+                <h3 className="text-lg font-medium text-foreground">{s.title}</h3>
+                <p className="text-base text-muted-foreground leading-relaxed">{s.text}</p>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
-      <section id="features" className="py-24 bg-background border-b border-border overflow-hidden">
-        <div className="container mx-auto px-6">
-          <div className="text-center mb-20">
-            <h2 className="text-3xl md:text-5xl font-semibold tracking-tight mb-6">Features</h2>
-            <p className="text-muted-foreground text-lg max-w-xl mx-auto">Everything you need for effective health monitoring.</p>
-          </div>
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {features.map((feature, i) => <FeatureCard key={i} {...feature} delay={i * 0.1} />)}
-          </div>
+      <section id="features" className="border-b border-border scroll-mt-20">
+        <div className="container mx-auto max-w-6xl px-6 py-16 md:py-20">
+          <h2 className="text-2xl md:text-3xl font-semibold tracking-tight text-foreground mb-10">What you can do</h2>
+          <dl className="grid md:grid-cols-2 gap-x-16">
+            {TOOLS.map(([name, text]) => (
+              <div key={name} className="py-5 border-t border-border">
+                <dt className="text-base font-medium text-foreground">{name}</dt>
+                <dd className="mt-1 text-base text-muted-foreground leading-relaxed">{text}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
 
-      <section id="performance" className="py-24 border-t border-border">
-        <div className="container mx-auto px-6 text-center">
-          <div className="mb-20">
-            <h2 className="text-3xl md:text-5xl font-semibold tracking-tight">Why HealthNex?</h2>
-          </div>
-          <ComparisonSection />
-        </div>
-      </section>
-
-      <section id="faq" className="py-24 bg-secondary/50">
-        <div className="container mx-auto px-6 max-w-3xl">
-          <div className="mb-12 text-center">
-            <h2 className="text-3xl md:text-4xl font-semibold tracking-tight">Frequently Asked Questions</h2>
-          </div>
-          <div className="bg-card border border-border rounded-3xl p-8 md:p-10 shadow-sm">
-            <FAQItem question="How does HealthNex identify health issues?" answer="Our platform uses AI to analyze community symptom reports and correlate them with regional data, helping identify potential health concerns in real-time." />
-            <FAQItem question="Is my data secure?" answer="Yes. All reports are transmitted through encrypted channels. We implement role-based access controls so only authorized personnel can view sensitive data." />
-            <FAQItem question="Can health workers use this offline?" answer="Yes. HealthNex is built as a PWA with intelligent caching. It maintains a local data cache and syncs when a connection is available." />
-            <FAQItem question="How do I report a health issue?" answer="Registered users and community members can submit reports through the Community Reporting interface, providing ground-level data to the network." />
+      <section id="faq" className="scroll-mt-20">
+        <div className="container mx-auto max-w-3xl px-6 py-16 md:py-20">
+          <h2 className="text-2xl md:text-3xl font-semibold tracking-tight text-foreground mb-8">Common questions</h2>
+          <div className="divide-y divide-border border-y border-border">
+            {FAQ.map(([q, a]) => (
+              <details key={q} className="group py-5">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-medium text-foreground [&::-webkit-details-marker]:hidden">
+                  {q}
+                  <span aria-hidden className="text-muted-foreground transition-transform group-open:rotate-45 text-xl leading-none">+</span>
+                </summary>
+                <p className="mt-3 text-base text-muted-foreground leading-relaxed max-w-2xl">{a}</p>
+              </details>
+            ))}
           </div>
         </div>
       </section>

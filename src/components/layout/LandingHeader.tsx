@@ -21,9 +21,8 @@ export default function LandingHeader() {
         <Logo size="md" />
 
         <nav className="hidden lg:flex items-center gap-8 text-sm font-medium text-muted-foreground">
-          <Link href="/#how-it-works" className="hover:text-primary transition-colors">How It Works</Link>
-          <Link href="/#modules" className="hover:text-primary transition-colors">Features</Link>
-          <Link href="/#performance" className="hover:text-primary transition-colors">Why HealthNex</Link>
+          <Link href="/#how-it-works" className="hover:text-primary transition-colors">How it works</Link>
+          <Link href="/#features" className="hover:text-primary transition-colors">What you can do</Link>
           <Link href="/#faq" className="hover:text-primary transition-colors">FAQ</Link>
         </nav>
 
@@ -64,9 +63,8 @@ export default function LandingHeader() {
       {isMenuOpen && (
         <div className="lg:hidden absolute top-20 left-0 right-0 bg-background border-b border-border p-6 flex flex-col gap-6 animate-in slide-in-from-top duration-300">
           <nav className="flex flex-col gap-4 text-sm font-medium text-muted-foreground">
-            <Link href="/#how-it-works" onClick={() => setIsMenuOpen(false)} className="hover:text-primary transition-colors">How It Works</Link>
-            <Link href="/#modules" onClick={() => setIsMenuOpen(false)} className="hover:text-primary transition-colors">Features</Link>
-            <Link href="/#performance" onClick={() => setIsMenuOpen(false)} className="hover:text-primary transition-colors">Why HealthNex</Link>
+            <Link href="/#how-it-works" onClick={() => setIsMenuOpen(false)} className="hover:text-primary transition-colors">How it works</Link>
+            <Link href="/#features" onClick={() => setIsMenuOpen(false)} className="hover:text-primary transition-colors">What you can do</Link>
             <Link href="/#faq" onClick={() => setIsMenuOpen(false)} className="hover:text-primary transition-colors">FAQ</Link>
           </nav>
           <div className="flex flex-col gap-4">

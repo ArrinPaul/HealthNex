@@ -719,90 +719,52 @@ export default function DashboardPage() {
 
   return (
     <ProtectedRoute allowedRoles={['admin', 'health-worker', 'public-user']}>
-      <div className="flex flex-col gap-6 animate-in fade-in duration-500 relative">
-        {/* Clean Architectural Header Section */}
-        <div className="rounded-2xl bg-card border border-border/70 p-6 lg:p-8 shadow-xs">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-            <div className="space-y-2.5">
-              {/* Status Badge */}
-              <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                <span className="text-xs font-semibold ">Integrated Disease Surveillance Network</span>
-              </div>
-              
-              {/* Title & Role-Aware Subtitle */}
-              <div>
-                <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
-                  {user?.role === ROLES.PUBLIC_USER
-                    ? 'Public Health Advisory & Outbreak Surveillance'
-                    : user?.role === ROLES.HEALTH_WORKER
-                    ? 'Clinical Field Epidemiological Operations'
-                    : 'Surveillance Command & Institutional Administration'}
-                </h1>
-                <p className="text-sm text-muted-foreground mt-1 max-w-2xl leading-relaxed">
-                  {user?.role === ROLES.PUBLIC_USER
-                    ? 'Verified health advisories, active regional incident mapping, and immediate emergency referrals for citizens.'
-                    : 'Real-time telemetry, spatial incident triage, laboratory sync, and coordinated community countermeasures.'}
-                </p>
-              </div>
-              
-              {/* Operational Metrics */}
-              <div className="flex flex-wrap items-center gap-4 pt-1 text-xs text-muted-foreground">
-                <div className="flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-primary" />
-                  <span className="font-semibold text-foreground">{outbreaks.length}</span> Active Case Records
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-destructive" />
-                  <span className="font-semibold text-foreground">{outbreaks.filter(h => h.severity === 'critical' || h.severity === 'high').length}</span> Critical Advisories
-                </div>
-                <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-medium">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                  IDSP 24/7 Live Sync
-                </div>
-              </div>
-            </div>
-            
-            {/* Action Buttons */}
-            <motion.div 
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.15 }}
-              className="flex flex-wrap items-center gap-2"
-            >
-              <Button
-                onClick={() => router.push('/community-reports')}
-                variant="outline"
-                className="h-9 px-3 rounded-lg text-xs font-medium border-border hover:bg-secondary flex items-center gap-1.5"
-              >
-                <FileText className="w-3.5 h-3.5" />
-                Community Reports
-              </Button>
-              
-              <Button
-                onClick={handleExportData}
-                variant="outline"
-                className="h-9 px-3 rounded-lg text-xs font-medium border-border hover:bg-secondary flex items-center gap-1.5"
-              >
-                <Download className="w-3.5 h-3.5" />
-                Export
-              </Button>
+      <div className="flex flex-col gap-8 relative">
+        <header className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div className="space-y-2">
+            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
+              {user?.role === ROLES.PUBLIC_USER
+                ? 'Health alerts near you'
+                : user?.role === ROLES.HEALTH_WORKER
+                ? 'Field overview'
+                : 'Regional overview'}
+            </h1>
+            <p className="text-base text-muted-foreground max-w-2xl">
+              {user?.role === ROLES.PUBLIC_USER
+                ? 'Verified advisories and reported outbreaks in your region.'
+                : 'Reported cases, alerts and outbreaks across your region.'}
+            </p>
+            <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+              <span className="flex items-center gap-2"><span className="live-dot" aria-hidden />Updates in real time</span>
+              <span><span className="font-medium text-foreground tabular-nums">{outbreaks.length}</span> case records</span>
+              <span><span className="font-medium text-foreground tabular-nums">{outbreaks.filter(h => h.severity === 'critical' || h.severity === 'high').length}</span> critical or high</span>
+            </p>
+          </div>
 
-              {/* Sandbox & Tools Menu (Admin Only) */}
+          <div className="flex flex-wrap items-center gap-2">
+            <Button onClick={() => router.push('/community-reports')}>
+              <Plus /> New incident report
+            </Button>
+            <Button onClick={() => router.push('/community-reports')} variant="outline">
+              <FileText /> Community reports
+            </Button>
+            <Button onClick={handleExportData} variant="outline">
+              <Download /> Export
+            </Button>
               {user?.role === ROLES.ADMIN && (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button
                       variant="outline"
-                      className="h-9 px-3 rounded-lg text-xs font-medium border-border hover:bg-secondary flex items-center gap-1.5 text-muted-foreground hover:text-foreground"
+                      size="sm"
                     >
                       <Sliders className="w-3.5 h-3.5" />
-                      <span>Tools & Sandbox</span>
+                      <span>Admin tools</span>
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-56">
                     <DropdownMenuLabel className="text-xs font-semibold text-muted-foreground ">
-                      Simulation & Seed Tools
+                      Admin tools
                     </DropdownMenuLabel>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem
@@ -846,89 +808,48 @@ export default function DashboardPage() {
                   </DropdownMenuContent>
                 </DropdownMenu>
               )}
-              
-              <Button
-                onClick={() => router.push('/community-reports')}
-                className="h-9 px-4 rounded-lg text-xs font-semibold bg-primary text-primary-foreground hover:bg-primary/90 transition-colors flex items-center gap-1.5 shadow-sm"
+          </div>
+        </header>
+
+        <div className="flex flex-wrap items-center gap-x-8 gap-y-3" role="group" aria-label="Filters">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="text-sm text-muted-foreground">Disease</span>
+            {activeCategories.map(cat => (
+              <button
+                key={cat}
+                aria-pressed={selectedDiseaseFilter === cat}
+                onClick={() => { setSelectedDiseaseFilter(cat); setSelectedHotspot(null); }}
+                className={`h-8 px-3 rounded-md text-sm capitalize transition-colors ${
+                  selectedDiseaseFilter === cat
+                    ? "bg-foreground text-background"
+                    : "text-muted-foreground hover:bg-accent hover:text-foreground"
+                }`}
               >
-                <Plus className="w-3.5 h-3.5" />
-                New Incident Report
-              </Button>
-            </motion.div>
+                {cat}
+              </button>
+            ))}
+          </div>
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="text-sm text-muted-foreground">Severity</span>
+            {["all", "critical", "high", "medium", "low"].map(sev => (
+              <button
+                key={sev}
+                aria-pressed={selectedSeverityFilter === sev}
+                onClick={() => { setSelectedSeverityFilter(sev); setSelectedHotspot(null); }}
+                className={`h-8 px-3 rounded-md text-sm capitalize transition-colors ${
+                  selectedSeverityFilter === sev
+                    ? "bg-foreground text-background"
+                    : "text-muted-foreground hover:bg-accent hover:text-foreground"
+                }`}
+              >
+                {sev}
+              </button>
+            ))}
           </div>
         </div>
 
-        {/* Dynamic Filters and Search toolbar */}
-        <div className="bg-secondary/45 border border-border/70 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4 text-xs font-medium">
-          <div className="flex flex-wrap items-center gap-4">
-            {/* Filter Category */}
-            <div className="flex items-center gap-2 bg-card p-1 rounded-xl border border-border/50 shadow-sm">
-              <span className="text-xs text-muted-foreground font-semibold px-2 flex items-center gap-1.5">
-                <Filter className="w-3 h-3" /> Category:
-              </span>
-              <div className="flex gap-1 flex-wrap">
-                {activeCategories.map(cat => (
-                  <button
-                    key={cat}
-                    onClick={() => {
-                      setSelectedDiseaseFilter(cat);
-                      setSelectedHotspot(null);
-                    }}
-                    className={`text-xs px-2.5 py-1 rounded-lg font-semibold transition-all border ${
- selectedDiseaseFilter === cat 
- ? "bg-primary text-primary-foreground border-primary shadow-sm" 
-                        : "bg-secondary text-muted-foreground border-transparent hover:bg-muted"
-                    }`}
-                  >
-                    {cat}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Filter Severity */}
-            <div className="flex items-center gap-2 bg-card p-1 rounded-xl border border-border/50 shadow-sm">
-              <span className="text-xs text-muted-foreground font-semibold px-2 flex items-center gap-1.5">
-                <Sliders className="w-3 h-3" /> Severity:
-              </span>
-              <div className="flex gap-1 flex-wrap">
-                {["all", "critical", "high", "medium", "low"].map(sev => (
-                  <button
-                    key={sev}
-                    onClick={() => {
-                      setSelectedSeverityFilter(sev);
-                      setSelectedHotspot(null);
-                    }}
-                    className={`text-xs px-2.5 py-1 rounded-lg font-semibold transition-all border ${
- selectedSeverityFilter === sev 
- ? "bg-primary text-primary-foreground border-primary shadow-sm" 
-                        : "bg-secondary text-muted-foreground border-transparent hover:bg-muted"
-                    }`}
-                  >
-                    {sev}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground bg-card px-3 py-1.5 rounded-lg border border-border/70">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-            <span className=" text-xs font-semibold text-foreground">
-              {user?.role === ROLES.ADMIN
-                ? 'Role: System Administrator'
-                : user?.role === ROLES.HEALTH_WORKER
-                ? 'Role: Field Health Worker'
-                : 'Role: Public Citizen Access'}
-            </span>
-          </div>
-        </div>
-
-        {/* Dynamic Stats Grid */}
-        <div className="bg-card/70 border border-border/80 backdrop-blur-md rounded-2xl p-5 md:p-6 shadow-sm">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8 divide-y md:divide-y-0 md:divide-x divide-border/40">
-            <StatsGrid statsData={getDynamicStats()} />
-          </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8 border-y border-border py-6 divide-y sm:divide-y-0 lg:divide-x divide-border">
+          <StatsGrid statsData={getDynamicStats()} />
         </div>
 
         {/* Main Content Layout (Map + Incident List / Detail Inspector) */}

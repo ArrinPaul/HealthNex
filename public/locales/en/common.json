@@ -59,5 +59,20 @@
   "diseasePrevention": "Disease Prevention",
   "fontSize": "Font Size",
   "contrast": "High Contrast",
-  "language": "Language"
+  "language": "Language",
+  "submitReport": "Submit report",
+  "viewReports": "View reports",
+  "uploadImage": "Upload image",
+  "patientName": "Patient name",
+  "date": "Date",
+  "symptoms": "Symptoms",
+  "voiceTestMessage": "This is a test of the voice assistant.",
+  "selectLanguage": "Select language",
+  "voiceSettings": "Voice settings",
+  "enableVoice": "Turn on voice",
+  "autoSpeak": "Read replies aloud",
+  "speechRate": "Speaking speed",
+  "speechPitch": "Voice pitch",
+  "volume": "Volume",
+  "testVoice": "Test voice"
 }
