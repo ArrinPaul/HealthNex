@@ -22,7 +22,7 @@ const PROTECTED_ROUTES = [
 
 // API routes that require authentication
 const PROTECTED_API_PREFIX = '/api/';
-const PUBLIC_API_ROUTES = ['/api/auth/login', '/api/auth/register', '/api/health', '/api/ready', '/api/cron/scrape-diseases', '/api/ai/symptom-checker'];
+const PUBLIC_API_ROUTES = ['/api/auth/login', '/api/auth/register', '/api/health', '/api/ready', '/api/cron/scrape-diseases', '/api/ai/symptom-checker', '/api/support/ticket'];
 
 // One implementation of signature, expiry and issued-at checks, shared with Convex (it used to be copied here).
 async function verifyToken(token: string): Promise<{ valid: boolean; payload?: any }> {

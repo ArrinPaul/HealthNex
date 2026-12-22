@@ -1,7 +1,5 @@
 import Link from 'next/link';
-import LandingLayout from '@/components/layout/LandingLayout';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Shield, Lock, Eye, FileText, Database, Server, RefreshCw, AlertCircle, CheckCircle2 } from 'lucide-react';
+import InfoPage, { InfoSection } from '@/components/layout/InfoPage';
 
 export const metadata = {
   title: 'Privacy Policy | HealthNex',
@@ -10,218 +8,85 @@ export const metadata = {
 
 export default function PrivacyPage() {
   return (
-    <LandingLayout>
-      <div className="relative min-h-screen py-16 px-4 sm:px-6 lg:px-8">
-        {/* Ambient background glows */}
-        <div className="absolute top-10 right-1/4 w-96 h-96 bg-primary/5 rounded-full blur-[140px] pointer-events-none -z-10" />
-        <div className="absolute bottom-20 left-10 w-80 h-80 bg-violet-500/5 rounded-full blur-[120px] pointer-events-none -z-10" />
+    <InfoPage title="Privacy policy" lead="What we collect, why we collect it, who can see it, and the rights you have over it.">
+      <dl className="grid sm:grid-cols-3 gap-6 text-sm">
+        <div><dt className="text-muted-foreground">Effective date</dt><dd className="mt-1 font-medium text-foreground">23 October 2026</dd></div>
+        <div><dt className="text-muted-foreground">Version</dt><dd className="mt-1 font-medium text-foreground">1.0</dd></div>
+        <div><dt className="text-muted-foreground">Jurisdiction</dt><dd className="mt-1 font-medium text-foreground">India (DPDP Act, 2023 and IT Act)</dd></div>
+      </dl>
 
-        <div className="max-w-4xl mx-auto space-y-12">
-          {/* Header */}
-          <div className="space-y-4 text-center sm:text-left border-b border-border/60 pb-8">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/20">
-              <Shield className="w-3.5 h-3.5" />
-              <span>Official Privacy Policy</span>
+      <InfoSection title="In short">
+        <ul className="list-disc pl-5 space-y-2">
+          <li>Passwords are stored in a scrambled (hashed) form that cannot be read back. Sign-in sessions are signed, expire after one day and end when you change your password.</li>
+          <li>Community reports never expose private file links. Names, emails and passwords are never sent to outside AI services.</li>
+          <li>If a file fails to delete, it is queued and removed once we confirm nothing else uses it.</li>
+        </ul>
+      </InfoSection>
+
+      <InfoSection title="1. Introduction and mission">
+        <p>HealthNex is an open-source, community-driven disease surveillance and environmental health monitoring platform. Our mission is to help local communities, verified healthcare professionals, and public health authorities detect and respond to localized health risks and waterborne hazards while maintaining strong standards of data privacy.</p>
+      </InfoSection>
+
+      <InfoSection title="2. Legal framework and Indian law">
+        <p>HealthNex operates in accordance with the <strong className="text-foreground">Digital Personal Data Protection Act, 2023 (DPDP Act)</strong> and the <strong className="text-foreground">Information Technology Act, 2000</strong> (including the SPDI Rules, 2011). We follow the core principles of purpose limitation, data minimization, protected storage and user rights.</p>
+        <p><strong className="text-foreground">Regulatory note.</strong> Some administrative rules and the Data Protection Board under the DPDP Act are still awaiting full notification by the Government of India. HealthNex has put the required technical safeguards and purpose controls in place already.</p>
+      </InfoSection>
+
+      <InfoSection title="3. Information we collect">
+        <ul className="list-disc pl-5 space-y-2">
+          <li><strong className="text-foreground">Account details:</strong> full name, email and a securely hashed password. Plaintext passwords are never stored or logged.</li>
+          <li><strong className="text-foreground">Health worker verification documents:</strong> medical licences or institutional IDs uploaded by people requesting the health worker role. They are stored privately and only administrators can open them.</li>
+          <li><strong className="text-foreground">Personal health vault data:</strong> vitals, symptoms, medications and water-quality observations you submit, stored in private records that only you (and administrators, where the role requires it) can access.</li>
+          <li><strong className="text-foreground">Community outbreak reports:</strong> disease observations, regional coordinates, severity and optional photos. Private file links are removed from anything shown to the public.</li>
+          <li><strong className="text-foreground">Support messages:</strong> messages sent through our contact form, which is limited to 10 per hour per address.</li>
+        </ul>
+      </InfoSection>
+
+      <InfoSection title="4. AI features and safety">
+        <p>HealthNex uses AI models (Google Gemini and Groq) for symptom guidance, outbreak estimates and health answers.</p>
+        <ul className="list-disc pl-5 space-y-2">
+          <li><strong className="text-foreground">Information only:</strong> AI output is not a diagnosis, medical advice or a prescription. Always consult a qualified medical professional.</li>
+          <li><strong className="text-foreground">No invented diagnoses:</strong> if an AI provider is unavailable, we say so. We never show made-up confidence scores or substitute diagnoses.</li>
+          <li><strong className="text-foreground">No personal identifiers sent:</strong> names, emails and passwords are never sent to AI services.</li>
+        </ul>
+      </InfoSection>
+
+      <InfoSection title="5. Services that process data for us">
+        <p>We do not sell, rent or trade your data, and we do not share it with advertising networks. Data processing is supported by:</p>
+        <dl className="divide-y divide-border border-y border-border">
+          {[
+            ['Convex', 'Database and access-controlled file storage.'],
+            ['Google Gemini and Groq', 'Processing of health questions that do not identify you.'],
+            ['Open-Meteo and Nominatim', 'Weather data and place search, without personal tracking.'],
+          ].map(([name, text]) => (
+            <div key={name} className="py-3 grid sm:grid-cols-[14rem_1fr] gap-1 sm:gap-6">
+              <dt className="font-medium text-foreground">{name}</dt><dd>{text}</dd>
             </div>
-            <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-foreground">
-              HealthNex Privacy Policy
-            </h1>
-            <p className="text-sm text-muted-foreground flex flex-wrap gap-x-6 gap-y-2">
-              <span><strong>Effective Date:</strong> 23 October 2026</span>
-              <span><strong>Version:</strong> 1.0</span>
-              <span><strong>Jurisdiction:</strong> India (DPDP Act, 2023 & IT Act)</span>
-            </p>
-          </div>
+          ))}
+        </dl>
+      </InfoSection>
 
-          {/* Quick Summary Cards */}
-          <div className="grid sm:grid-cols-3 gap-4">
-            <Card className="border-border/60 bg-card/60 backdrop-blur-sm">
-              <CardContent className="pt-6 space-y-2">
-                <div className="p-2 w-fit rounded-lg bg-emerald-500/10 text-emerald-500">
-                  <Lock className="w-5 h-5" />
-                </div>
-                <h3 className="font-semibold text-sm">Security-First</h3>
-                <p className="text-xs text-muted-foreground leading-relaxed">
-                  Bcrypt password hashing (cost factor 12), signed HS256 JWT sessions, and private no-store cache headers.
-                </p>
-              </CardContent>
-            </Card>
+      <InfoSection title="6. Security safeguards">
+        <ul className="list-disc pl-5 space-y-2">
+          <li><strong className="text-foreground">Signed sessions:</strong> your sign-in is digitally signed and cannot be altered. It expires after one day.</li>
+          <li><strong className="text-foreground">Role-based access:</strong> the server checks your role on every request, so you can only reach your own records and what your role allows.</li>
+          <li><strong className="text-foreground">No caching of sensitive responses:</strong> private pages and data are marked so that shared caches do not keep them.</li>
+          <li><strong className="text-foreground">Cross-checks on files:</strong> before a file is linked or deleted we check it is not used by another record, so one user cannot reach or remove another user&apos;s files.</li>
+        </ul>
+      </InfoSection>
 
-            <Card className="border-border/60 bg-card/60 backdrop-blur-sm">
-              <CardContent className="pt-6 space-y-2">
-                <div className="p-2 w-fit rounded-lg bg-sky-500/10 text-sky-500">
-                  <Eye className="w-5 h-5" />
-                </div>
-                <h3 className="font-semibold text-sm">Anonymized Insights</h3>
-                <p className="text-xs text-muted-foreground leading-relaxed">
-                  Community reports strip raw storage URLs. Direct identifiers are never sent to external AI providers.
-                </p>
-              </CardContent>
-            </Card>
+      <InfoSection title="7. Data retention and deletion">
+        <p>You can delete your personal health vault data and your community reports yourself. Deleting them also removes the stored files. Approved health-worker credentials are kept while the professional affiliation is active.</p>
+        <p>Our full retention and recovery procedures are available on request through the <Link href="/help" className="text-primary font-medium hover:underline">help centre</Link>.</p>
+      </InfoSection>
 
-            <Card className="border-border/60 bg-card/60 backdrop-blur-sm">
-              <CardContent className="pt-6 space-y-2">
-                <div className="p-2 w-fit rounded-lg bg-violet-500/10 text-violet-500">
-                  <RefreshCw className="w-5 h-5" />
-                </div>
-                <h3 className="font-semibold text-sm">Durable Cleanup</h3>
-                <p className="text-xs text-muted-foreground leading-relaxed">
-                  Failed blob deletions enter a durable queue with reference validation before file removal.
-                </p>
-              </CardContent>
-            </Card>
-          </div>
+      <InfoSection title="8. Your privacy rights">
+        <p>Under Indian data protection law you can ask to see your personal data, correct inaccurate records, request deletion of your account, and raise a privacy complaint with us.</p>
+      </InfoSection>
 
-          {/* Policy Sections */}
-          <div className="space-y-10 text-sm leading-relaxed text-muted-foreground">
-            {/* Section 1 */}
-            <section className="space-y-3">
-              <h2 className="text-xl font-semibold text-foreground">1. Introduction & Mission</h2>
-              <p>
-                HealthNex is an open-source, community-driven disease surveillance and environmental health monitoring platform. 
-                Our mission is to help local communities, verified healthcare professionals, and public health authorities detect 
-                and respond to localized health risks and waterborne hazards while maintaining uncompromising standards of data privacy.
-              </p>
-            </section>
-
-            {/* Section 2 */}
-            <section className="space-y-3">
-              <h2 className="text-xl font-semibold text-foreground">2. Legal Framework & Indian Law</h2>
-              <p>
-                HealthNex operates in accordance with the <strong>Digital Personal Data Protection Act, 2023 (DPDP Act, 2023)</strong> and the 
-                <strong>Information Technology Act, 2000</strong> (including the SPDI Rules, 2011). We adhere strictly to the core principles of 
-                purpose limitation, data minimization, cryptographic storage protection, and user rights.
-              </p>
-              <div className="p-4 rounded-lg bg-secondary/50 border border-border text-xs space-y-1">
-                <div className="flex items-center gap-2 font-semibold text-foreground">
-                  <AlertCircle className="w-4 h-4 text-primary" />
-                  <span>Regulatory Commencement Note</span>
-                </div>
-                <p>
-                  While specific administrative rules and the Data Protection Board under the DPDP Act, 2023 await full operational notification 
-                  by the Government of India, HealthNex has proactively implemented the required technical safeguards and purpose controls today.
-                </p>
-              </div>
-            </section>
-
-            {/* Section 3 */}
-            <section className="space-y-3">
-              <h2 className="text-xl font-semibold text-foreground">3. Information We Collect</h2>
-              <ul className="list-disc pl-5 space-y-2">
-                <li>
-                  <strong className="text-foreground">Account Credentials:</strong> Full name, verified email, and salted bcrypt password hashes. 
-                  Plaintext passwords are never stored or logged.
-                </li>
-                <li>
-                  <strong className="text-foreground">Health Worker Verification Documents:</strong> Medical licenses or institutional IDs uploaded 
-                  by applicants requesting the health worker role. These are stored in private storage, accessible only to administrators.
-                </li>
-                <li>
-                  <strong className="text-foreground">Personal Health Vault Data:</strong> User-submitted vitals, symptoms, medications, and 
-                  water quality test observations stored strictly in private, user-isolated records.
-                </li>
-                <li>
-                  <strong className="text-foreground">Community Outbreak Reports:</strong> Disease observations, regional coordinates, severity, 
-                  and optional photographic attachments. Raw storage identifiers are permanently sanitized from public views.
-                </li>
-                <li>
-                  <strong className="text-foreground">Support Inquiries:</strong> Inquiries submitted through our rate-limited gateway (10 requests/hour/IP), 
-                  protected by server-side secrets.
-                </li>
-              </ul>
-            </section>
-
-            {/* Section 4 */}
-            <section className="space-y-3">
-              <h2 className="text-xl font-semibold text-foreground">4. AI Features & Diagnostic Safety</h2>
-              <p>
-                HealthNex integrates AI models (via Google Gemini and Groq) to provide contextual symptom analysis, outbreak forecasting, and health guidance.
-              </p>
-              <ul className="list-disc pl-5 space-y-2">
-                <li>
-                  <strong>Informational Guidance Only:</strong> AI outputs are not clinical diagnoses, medical advice, or prescriptions. Always consult a qualified medical professional for health concerns.
-                </li>
-                <li>
-                  <strong>No Fabricated Diagnoses:</strong> When an external AI provider is unavailable, HealthNex returns an explicit 503 service status. We never return fabricated confidence scores or fallback synthetic diagnoses.
-                </li>
-                <li>
-                  <strong>Identity Isolation:</strong> Direct personal identifiers (names, emails, passwords) are never transmitted to AI language model APIs.
-                </li>
-              </ul>
-            </section>
-
-            {/* Section 5 */}
-            <section className="space-y-3">
-              <h2 className="text-xl font-semibold text-foreground">5. Third-Party Infrastructure</h2>
-              <p>
-                We do not sell, rent, monetize, or trade your data with advertising networks. Data processing is supported by:
-              </p>
-              <div className="grid sm:grid-cols-2 gap-3 pt-2">
-                <div className="p-3 rounded-lg border border-border bg-card/40">
-                  <span className="font-semibold text-foreground text-xs block mb-1">Convex Cloud</span>
-                  <span className="text-xs">Database transactions and secure, access-controlled object storage.</span>
-                </div>
-                <div className="p-3 rounded-lg border border-border bg-card/40">
-                  <span className="font-semibold text-foreground text-xs block mb-1">Google Gemini & Groq APIs</span>
-                  <span className="text-xs">Natural language processing of non-identifying health queries.</span>
-                </div>
-                <div className="p-3 rounded-lg border border-border bg-card/40">
-                  <span className="font-semibold text-foreground text-xs block mb-1">Open-Meteo & Nominatim</span>
-                  <span className="text-xs">Geocoding and regional weather analytics without personal tracking.</span>
-                </div>
-              </div>
-            </section>
-
-            {/* Section 6 */}
-            <section className="space-y-3">
-              <h2 className="text-xl font-semibold text-foreground">6. Security Safeguards</h2>
-              <ul className="list-disc pl-5 space-y-2">
-                <li><strong>Cryptographic Tokens:</strong> Verified HS256 JWT tokens with HMAC-SHA256 signature enforcement.</li>
-                <li><strong>Role-Based Access Control:</strong> Strict database-level isolation ensuring users access only their own records.</li>
-                <li><strong>Cache-Control Enforcement:</strong> Sensitive APIs emit <code>private, no-store</code> headers to prevent downstream proxy caching.</li>
-                <li><strong>Anti-IDOR Verification:</strong> Attachments are validated against cross-table references before linking or deletion.</li>
-              </ul>
-            </section>
-
-            {/* Section 7 */}
-            <section className="space-y-3">
-              <h2 className="text-xl font-semibold text-foreground">7. Data Retention & Deletion</h2>
-              <p>
-                Personal health vault data and community reports may be deleted directly by the user. Deletion triggers unlinking and 
-                durable storage cleanup. Approved health-worker credentials remain retained for the active professional affiliation.
-              </p>
-              <p>
-                Full operational retention lifecycles and recovery queue procedures are documented in our internal{' '}
-                <Link href="/docs/DATA_RETENTION_POLICY.md" className="text-primary hover:underline font-medium">
-                  Data Retention Policy
-                </Link>.
-              </p>
-            </section>
-
-            {/* Section 8 */}
-            <section className="space-y-3">
-              <h2 className="text-xl font-semibold text-foreground">8. Your Privacy Rights</h2>
-              <p>
-                Under Indian data protection laws, you have the right to request access to your personal data, seek correction of inaccurate 
-                records, request account erasure, and register privacy grievances with our desk.
-              </p>
-            </section>
-
-            {/* Section 9 */}
-            <section className="space-y-3 border-t border-border/60 pt-6">
-              <h2 className="text-xl font-semibold text-foreground">9. Contact & Grievance Redressal</h2>
-              <p>
-                For questions, rights requests, or feedback regarding data privacy in HealthNex:
-              </p>
-              <div className="p-4 rounded-lg bg-card border border-border text-xs space-y-1">
-                <p><strong className="text-foreground">Portal:</strong> Support Desk at <Link href="/help" className="text-primary hover:underline">/help</Link></p>
-                <p><strong className="text-foreground">Role:</strong> Privacy & Compliance Communications Desk</p>
-                <p><strong className="text-foreground">Project:</strong> HealthNex Open Source Health Intelligence Initiative</p>
-              </div>
-            </section>
-          </div>
-        </div>
-      </div>
-    </LandingLayout>
+      <InfoSection title="9. Contact and grievances">
+        <p>For questions, rights requests or feedback about privacy, write to our privacy and compliance desk through the <Link href="/help" className="text-primary font-medium hover:underline">help centre</Link>. This is the HealthNex open-source health intelligence initiative.</p>
+      </InfoSection>
+    </InfoPage>
   );
 }

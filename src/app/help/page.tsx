@@ -1,317 +1,109 @@
 "use client";
 
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import LandingLayout from '@/components/layout/LandingLayout';
-import { 
-  HelpCircle, MessageCircle, Phone, Mail, Send, 
-  ChevronDown, Search, Book, Shield, Zap, LifeBuoy,
-  Activity, Clock, AlertCircle, ChevronRight
-} from 'lucide-react';
+import InfoPage, { InfoSection } from '@/components/layout/InfoPage';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-
-import { useMutation } from 'convex/react';
-import { api } from '../../../convex/_generated/api';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 
-const FAQItem = ({ question, answer }: { question: string, answer: string }) => {
-  const [isOpen, setIsOpen] = useState(false);
-  return (
-    <div className="border-b border-[var(--border-soft)] last:border-0 py-8">
-      <button onClick={() => setIsOpen(!isOpen)} className="flex items-center justify-between w-full text-left group">
-        <span className="text-xl font-semibold tracking-tight group-hover:text-primary transition-colors">{question}</span>
-        <div className={`w-10 h-10 rounded-full border border-[var(--border-soft)] flex items-center justify-center transition-all ${isOpen ? 'bg-primary border-primary text-white rotate-180 shadow-lg shadow-primary/20' : 'group-hover:border-primary group-hover:text-primary'}`}>
-           <ChevronDown className="w-5 h-5" />
-        </div>
-      </button>
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div 
-            initial={{ height: 0, opacity: 0 }} 
-            animate={{ height: 'auto', opacity: 1 }} 
-            exit={{ height: 0, opacity: 0 }} 
-            className="overflow-hidden"
-          >
-            <p className="pt-6 text-lg text-muted-foreground leading-relaxed max-w-4xl">
-              {answer}
-            </p>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
-  );
-};
+const FAQ = [
+  ['How do I report a health problem?', 'Sign in, open Community Reports and fill in the form. Add your location, what you saw and a photo if you can.'],
+  ['How reliable are the outbreak estimates?', 'They come from an AI model using the numbers health workers enter. Treat them as a guide for planning, not as a forecast.'],
+  ['What should I do after a water quality alert?', 'Do not drink from the affected source. Follow the steps in the alert and check for updates.'],
+  ['How do I change the language?', 'Open Language settings and choose English, Hindi or Bengali.'],
+  ['Does it work offline?', 'Pages you have already opened stay available without a connection. New reports are sent when you are back online.'],
+];
 
-const SystemStatusHUD = () => (
-  <div className="p-8 rounded-3xl bg-[var(--surface-1)] border border-[var(--border-soft)] shadow-2xl relative overflow-hidden">
-     <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,var(--primary)_0%,transparent_70%)] opacity-5" />
-     <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-12">
-        <div className="flex items-center gap-6">
-           <div className="relative">
-              <Activity className="w-12 h-12 text-emerald-500" />
-              <motion.div animate={{ scale: [1, 1.5, 1], opacity: [0.5, 0, 0.5] }} transition={{ duration: 2, repeat: Infinity }} className="absolute inset-0 bg-emerald-500/20 rounded-full blur-xl" />
-           </div>
-           <div>
-              <h4 className="text-xl font-semibold tracking-tight">System Status</h4>
-              <p className="text-emerald-500 font-semibold text-xs flex items-center gap-2">
-                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 " />
-                 All Systems Operational
-              </p>
-           </div>
-        </div>
-
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-8 md:gap-16">
-           {[
-             { label: 'Data Sync', value: 'Active' },
-             { label: 'Cloud Latency', value: '42ms' },
-             { label: 'Uptime', value: '99.99%' }
-           ].map((item, i) => (
-             <div key={i} className="space-y-1">
-                <div className="text-lg font-semibold text-foreground">{item.value}</div>
-                <div className="text-xs font-semibold text-muted-foreground ">{item.label}</div>
-             </div>
-           ))}
-        </div>
-     </div>
-  </div>
-);
+const EMERGENCY = [
+  ['112', 'National emergency number'],
+  ['108', 'Ambulance and medical emergency'],
+  ['104', 'Health helpline'],
+  ['1098', 'Child helpline'],
+];
 
 export default function HelpPage() {
-
   const { token } = useAuth();
   const [loading, setLoading] = useState(false);
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    subject: '',
-    message: ''
-  });
+  const [formData, setFormData] = useState({ name: '', email: '', subject: '', message: '' });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     try {
-      const headers: Record<string, string> = {
-        'Content-Type': 'application/json',
-      };
-      if (token) {
-        headers['Authorization'] = `Bearer ${token}`;
-      }
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (token) headers['Authorization'] = `Bearer ${token}`;
 
-      const res = await fetch('/api/support/ticket', {
-        method: 'POST',
-        headers,
-        body: JSON.stringify(formData),
-      });
-
+      const res = await fetch('/api/support/ticket', { method: 'POST', headers, body: JSON.stringify(formData) });
       const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Failed to submit support ticket');
 
-      if (!res.ok) {
-        throw new Error(data.error || 'Failed to submit support ticket');
-      }
-
-      toast.success('Message Sent', {
-        description: 'Your support ticket has been received by our team.'
-      });
+      toast.success('Message sent', { description: 'Our team will reply to your email address.' });
       setFormData({ name: '', email: '', subject: '', message: '' });
     } catch (error: any) {
-      toast.error('Sending Failed', {
-        description: error?.message || 'Could not reach the support service. Please try again.'
+      toast.error('Could not send your message', {
+        description: error?.message || 'Please check your connection and try again.',
       });
     } finally {
       setLoading(false);
     }
   };
 
-  const faqs = [
-    {
-      question: 'How do I report a health issue?',
-      answer: 'Navigate to the Community Reports page and fill out the form with details about the health issue. You can include your location, symptoms, and upload photos if needed. You can submit anonymously if you prefer.'
-    },
-    {
-      question: 'How accurate are the outbreak predictions?',
-      answer: 'Our intelligence engine uses Gemini AI to analyze historical data, weather patterns, and current disease trends. While the models continuously recalibrate, they provide valuable early warnings for preventive regional measures.'
-    },
-    {
-      question: 'What should I do if I receive a water quality alert?',
-      answer: 'If you receive a water quality alert, avoid consuming water from the affected source. Follow the specific recommendations provided in the alert message and monitor for system updates.'
-    },
-    {
-      question: 'How do I change the app language?',
-      answer: 'Go to Settings page and select your preferred language from the Language dropdown. The application currently supports English, Hindi, and Bengali locales.'
-    },
-    {
-      question: 'Can I use the app offline?',
-      answer: 'Yes. HealthNex is built as a progressive web app. It keeps a local data cache and automatically syncs all regional reports as soon as a secure connection is available.'
-    }
-  ];
+  const field = 'h-11 text-base md:text-sm';
 
   return (
-    <LandingLayout>
-      <section className="pt-24 pb-32 relative overflow-hidden">
-        <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_center,rgba(0,217,255,0.03)_0%,transparent_70%)] pointer-events-none" />
-        
-        <div className="container mx-auto px-6 relative z-10">
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="max-w-4xl mx-auto text-center space-y-8 mb-20"
-          >
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold ">
-              <LifeBuoy className="w-3.5 h-3.5" />
-              Support
+    <InfoPage title="Help centre" lead="Find answers, or send a message to the team.">
+      <InfoSection title="In an emergency">
+        <p>If someone is in danger, call for help first. These numbers work across India.</p>
+        <dl className="grid grid-cols-2 md:grid-cols-4 gap-6 pt-2">
+          {EMERGENCY.map(([number, label]) => (
+            <div key={number}>
+              <dt className="text-3xl font-semibold tabular-nums text-destructive">{number}</dt>
+              <dd className="mt-1 text-sm text-muted-foreground">{label}</dd>
             </div>
-            <h1 className="text-4xl md:text-6xl font-semibold tracking-tight leading-tight">
-              Help Center <br />
-              <span className="text-primary">& Documentation</span>
-            </h1>
-            <p className="text-muted-foreground text-lg leading-relaxed max-w-3xl mx-auto">
-              Access technical resources, monitor system status, or reach out to our dedicated support team for assistance with HealthNex.
-            </p>
-          </motion.div>
+          ))}
+        </dl>
+      </InfoSection>
 
-          <div className="mb-24">
-             <SystemStatusHUD />
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-8 mb-32">
-            {[
-              { title: 'Call Support', desc: '24/7 dedicated helpline for urgent regional health alerts.', icon: Phone, action: '1800-123-4567', color: 'text-sky-400', bg: 'bg-sky-400/10' },
-              { title: 'Email Desk', desc: 'Detailed inquiries and integration support. Response within 24h.', icon: Mail, action: 'support@healthnex.io', color: 'text-emerald-400', bg: 'bg-emerald-400/10' },
-              { title: 'Live Chat', desc: 'Real-time chat support with our care team.', icon: MessageCircle, action: 'Start Chat', color: 'text-violet-400', bg: 'bg-violet-400/10' }
-            ].map((item, i) => (
-              <motion.div 
-                key={i}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.1 }}
-                className="p-10 rounded-3xl border border-[var(--border-soft)] bg-[var(--surface-1)] shadow-xl hover:border-primary/40 transition-all group text-center"
-              >
-                <div className={`w-16 h-16 rounded-2xl ${item.bg} ${item.color} flex items-center justify-center mx-auto mb-8 transition-transform`}>
-                  <item.icon className="w-8 h-8" />
-                </div>
-                <h3 className="text-xl font-semibold mb-4 tracking-tight">{item.title}</h3>
-                <p className="text-muted-foreground leading-relaxed mb-8">{item.desc}</p>
-                <div className="text-lg font-semibold text-foreground mb-4">{item.action}</div>
-                <div className="flex items-center justify-center gap-2 text-primary font-semibold text-xs opacity-0 group-hover:opacity-100 transition-opacity">
-                   <span>Contact Now</span>
-                   <ChevronRight className="w-3 h-3" />
-                </div>
-              </motion.div>
-            ))}
-          </div>
-
-          <div className="grid lg:grid-cols-2 gap-16 mb-32">
-            <div className="space-y-12">
-               <div className="space-y-4">
-                  <h2 className="text-3xl font-semibold tracking-tight">Common Inquiries</h2>
-                  <p className="text-muted-foreground">Answers to the most frequent technical and operational questions.</p>
-               </div>
-               <div className="bg-[var(--surface-1)] border border-[var(--border-soft)] rounded-3xl p-10 md:p-14 shadow-xl">
-                  {faqs.map((faq, i) => (
-                    <FAQItem key={i} {...faq} />
-                  ))}
-               </div>
-            </div>
-
-            <div className="space-y-12">
-               <div className="space-y-4">
-                  <h2 className="text-3xl font-semibold tracking-tight">Contact Support</h2>
-                  <p className="text-muted-foreground">Submit a ticket and our support team will get back to you.</p>
-               </div>
-               <div className="bg-[var(--surface-1)] border border-[var(--border-soft)] rounded-3xl p-10 md:p-14 shadow-xl">
-                  <form onSubmit={handleSubmit} className="space-y-8">
-                    <div className="grid md:grid-cols-2 gap-8">
-                      <div className="space-y-3">
-                        <Label htmlFor="name" className="text-xs font-semibold ml-4">Full Name</Label>
-                        <Input
-                          id="name"
-                          placeholder="John Doe"
-                          value={formData.name}
-                          onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                          required
-                          className="h-14 rounded-2xl bg-[var(--surface-2)] border-[var(--border-soft)] px-6"
-                        />
-                      </div>
-                      <div className="space-y-3">
-                        <Label htmlFor="email" className="text-xs font-semibold ml-4">Email Address</Label>
-                        <Input
-                          id="email"
-                          type="email"
-                          placeholder="john@example.com"
-                          value={formData.email}
-                          onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                          required
-                          className="h-14 rounded-2xl bg-[var(--surface-2)] border-[var(--border-soft)] px-6"
-                        />
-                      </div>
-                    </div>
-                    <div className="space-y-3">
-                      <Label htmlFor="subject" className="text-xs font-semibold ml-4">Subject</Label>
-                      <Input
-                        id="subject"
-                        placeholder="Technical Inquiry"
-                        value={formData.subject}
-                        onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                        required
-                        className="h-14 rounded-2xl bg-[var(--surface-2)] border-[var(--border-soft)] px-6"
-                      />
-                    </div>
-                    <div className="space-y-3">
-                      <Label htmlFor="message" className="text-xs font-semibold ml-4">Message</Label>
-                      <Textarea
-                        id="message"
-                        placeholder="Describe your issue or question in detail..."
-                        value={formData.message}
-                        onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                        required
-                        rows={6}
-                        className="rounded-2xl bg-[var(--surface-2)] border-[var(--border-soft)] p-6"
-                      />
-                    </div>
-                    <Button type="submit" disabled={loading} className="w-full h-14 rounded-xl font-semibold text-base bg-primary text-primary-foreground shadow-sm hover:bg-primary/90 transition-colors">
-                      {loading ? 'Sending...' : (
-                        <span className="flex items-center gap-2">
-                           Send Message <Send className="w-4 h-4" />
-                        </span>
-                      )}
-                    </Button>
-                  </form>
-               </div>
-            </div>
-          </div>
-
-          <motion.div 
-            initial={{ opacity: 0, scale: 0.95 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            className="p-12 md:p-20 rounded-3xl bg-gradient-to-br from-rose-500/10 to-amber-500/5 border border-rose-500/20 relative overflow-hidden text-center"
-          >
-             <div className="relative z-10 space-y-12">
-                <div className="space-y-4">
-                   <h2 className="text-3xl md:text-4xl font-semibold tracking-tight text-rose-500">Emergency Contacts</h2>
-                   <p className="text-muted-foreground text-xs font-semibold ">Critical Regional Helplines</p>
-                </div>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-                   {[
-                     { label: 'Medical Emergency', value: '108' },
-                     { label: 'Health Helpline', value: '104' },
-                     { label: 'Women & Child', value: '1098' },
-                     { label: 'Disaster Mgmt', value: '108' }
-                   ].map((item, i) => (
-                     <div key={i} className="p-8 rounded-3xl bg-background/50 border border-rose-500/20 backdrop-blur-sm">
-                        <div className="text-4xl font-semibold text-rose-500 mb-2">{item.value}</div>
-                        <div className="text-xs font-semibold text-muted-foreground">{item.label}</div>
-                     </div>
-                   ))}
-                </div>
-             </div>
-          </motion.div>
+      <InfoSection title="Common questions">
+        <div className="divide-y divide-border border-y border-border">
+          {FAQ.map(([q, a]) => (
+            <details key={q} className="group py-4">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-medium text-foreground [&::-webkit-details-marker]:hidden">
+                {q}
+                <span aria-hidden className="text-muted-foreground transition-transform group-open:rotate-45 text-xl leading-none">+</span>
+              </summary>
+              <p className="mt-3 max-w-2xl">{a}</p>
+            </details>
+          ))}
         </div>
-      </section>
-    </LandingLayout>
+      </InfoSection>
+
+      <InfoSection title="Send us a message">
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <div className="grid sm:grid-cols-2 gap-5">
+            <div className="space-y-2">
+              <Label htmlFor="name" className="text-sm font-medium text-foreground">Name</Label>
+              <Input id="name" autoComplete="name" value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} required maxLength={100} className={field} />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="email" className="text-sm font-medium text-foreground">Email</Label>
+              <Input id="email" type="email" autoComplete="email" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} required maxLength={255} className={field} />
+            </div>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="subject" className="text-sm font-medium text-foreground">Subject</Label>
+            <Input id="subject" value={formData.subject} onChange={(e) => setFormData({ ...formData, subject: e.target.value })} required maxLength={200} className={field} />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="message" className="text-sm font-medium text-foreground">Message</Label>
+            <Textarea id="message" rows={6} value={formData.message} onChange={(e) => setFormData({ ...formData, message: e.target.value })} required maxLength={5000} className="text-base md:text-sm" />
+          </div>
+          <Button type="submit" size="lg" disabled={loading}>{loading ? 'Sending…' : 'Send message'}</Button>
+        </form>
+      </InfoSection>
+    </InfoPage>
   );
 }

@@ -77,10 +77,11 @@ describe('HEA-3: Interactive Controls, Form Validation & State Verification', ()
   });
 
   describe('7. Navigation & Call-to-Action Controls', () => {
-    it('links organization partner CTA directly to registration', () => {
+    it('sends partnership enquiries from the organization page to the working help centre form', () => {
       const orgCode = readSource('src/app/organization/page.tsx');
-      expect(orgCode).toContain('href="/register"');
-      expect(orgCode).toContain('Get Started');
+      expect(orgCode).toContain('href="/help"');
+      // no invented partners or network statistics
+      expect(orgCode).not.toMatch(/Partner Nations|Global Health Alliance|SafeWater Initiative|TechGov/);
     });
 
     it('links dashboard toolbar to community reports', () => {
