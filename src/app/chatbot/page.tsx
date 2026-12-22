@@ -222,9 +222,9 @@ export default function DedicatedChatbotPage() {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-xl font-semibold tracking-tight text-foreground">Public Health Guidance Assistant</h1>
-                <Badge className="bg-emerald-500/10 text-emerald-400 border-emerald-500/20 text-[8px] font-semibold ">
-                  AI Powered
+                <h1 className="text-xl font-semibold tracking-tight text-foreground">Health assistant</h1>
+                <Badge className="bg-emerald-500/10 text-emerald-400 border-emerald-500/20 text-xs font-semibold ">
+                  AI assistant
                 </Badge>
               </div>
               <p className="text-xs text-muted-foreground mt-0.5">
@@ -286,7 +286,7 @@ export default function DedicatedChatbotPage() {
                       </div>
                       
                       {/* Timestamp */}
-                      <div className="text-[8px] text-muted-foreground/60 font-mono flex items-center gap-1 px-1 justify-end">
+                      <div className="text-xs text-muted-foreground/60 flex items-center gap-1 px-1 justify-end">
                         <Clock className="w-2.5 h-2.5" />
                         <span>{format(msg.timestamp, 'HH:mm')}</span>
                       </div>
@@ -300,8 +300,8 @@ export default function DedicatedChatbotPage() {
 
           {/* Quick Suggestions Chips Drawer */}
           <div className="px-5 py-2.5 border-t border-border/40 bg-secondary/10 shrink-0 flex flex-col gap-1.5">
-            <span className="text-[8px] text-muted-foreground font-semibold flex items-center gap-1">
-              <HelpCircle className="w-3 h-3 text-primary" /> Suggested Inquiries
+            <span className="text-xs text-muted-foreground font-semibold flex items-center gap-1">
+              <HelpCircle className="w-3 h-3 text-primary" /> Try asking
             </span>
             <div className="flex flex-wrap gap-1.5">
               {suggestionChips.map((chip, idx) => (
@@ -343,7 +343,7 @@ export default function DedicatedChatbotPage() {
               <Input
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder={isListening ? "Listening..." : "Ask Gemini health assistant..."}
+                placeholder={isListening ? "Listening…" : "Ask a health question"}
                 disabled={loading}
                 className="flex-1 h-11 bg-secondary border border-border px-3 rounded-xl text-xs focus:ring-1 focus:ring-primary text-foreground placeholder:text-muted-foreground/60"
               />
@@ -360,7 +360,7 @@ export default function DedicatedChatbotPage() {
             
             <div className="flex items-center gap-3.5 mt-3 justify-center text-xs text-muted-foreground/80 font-mono">
               <span className="flex items-center gap-1 text-emerald-500/90 font-semibold ">
-                <ShieldCheck className="w-3 h-3" /> Secure SSL Connection
+                <ShieldCheck className="w-3 h-3" /> Private to your account
               </span>
               <span>•</span>
               <span className="flex items-center gap-1 font-semibold ">

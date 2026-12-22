@@ -310,9 +310,9 @@ export default function DashboardPage() {
   // Terminal Logs
   const [terminalInput, setTerminalInput] = useState("");
   const [terminalLogs, setTerminalLogs] = useState<string[]>([
-    "HEALTHNEX COGNITIVE SURVEILLANCE v1.2.0",
-    "Type 'help' to review console triggers.",
-    "Ready for telemetry directives..."
+    "Ask about cases in your area.",
+    "Type help to see what you can ask.",
+    "For example: cases in Delhi"
   ]);
 
   const terminalEndRef = useRef<HTMLDivElement>(null);
@@ -1320,7 +1320,7 @@ export default function DashboardPage() {
                     />
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="flex items-center gap-2"><Eye className="w-4 h-4 text-violet-400" /> OCR Report Scan Node</span>
+                    <span className="flex items-center gap-2"><Eye className="w-4 h-4 text-violet-400" /> Read scanned reports</span>
                     <input
                       type="checkbox"
                       checked={ocrScanner}
@@ -1333,7 +1333,7 @@ export default function DashboardPage() {
                     />
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="flex items-center gap-2"><Globe className="w-4 h-4 text-emerald-400" /> Heatmap Interpolation</span>
+                    <span className="flex items-center gap-2"><Globe className="w-4 h-4 text-emerald-400" /> Smooth the heat map</span>
                     <input
                       type="checkbox"
                       checked={heatmapInterpolation}

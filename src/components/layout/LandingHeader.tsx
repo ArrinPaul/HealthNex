@@ -1,7 +1,7 @@
 "use client";
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Menu, X, Zap, ChevronRight } from 'lucide-react';
@@ -14,6 +14,11 @@ export default function LandingHeader() {
   const router = useRouter();
   const { isAuthenticated, user } = useAuth();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const pathname = usePathname();
+  // Landing anchors only make sense on the home page; elsewhere link to the real pages.
+  const links = pathname === '/'
+    ? [{ href: '/#how-it-works', label: 'How it works' }, { href: '/#features', label: 'What you can do' }, { href: '/#faq', label: 'FAQ' }]
+    : [{ href: '/mission-state', label: 'About' }, { href: '/documentation', label: 'Guide' }, { href: '/help', label: 'Help' }];
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-xl border-b border-border">
@@ -21,9 +26,7 @@ export default function LandingHeader() {
         <Logo size="md" />
 
         <nav className="hidden lg:flex items-center gap-8 text-sm font-medium text-muted-foreground">
-          <Link href="/#how-it-works" className="hover:text-primary transition-colors">How it works</Link>
-          <Link href="/#features" className="hover:text-primary transition-colors">What you can do</Link>
-          <Link href="/#faq" className="hover:text-primary transition-colors">FAQ</Link>
+          {links.map(l => <Link key={l.href} href={l.href} className="hover:text-primary transition-colors">{l.label}</Link>)}
         </nav>
 
         <div className="flex items-center gap-6">
@@ -63,9 +66,7 @@ export default function LandingHeader() {
       {isMenuOpen && (
         <div className="lg:hidden absolute top-20 left-0 right-0 bg-background border-b border-border p-6 flex flex-col gap-6 animate-in slide-in-from-top duration-300">
           <nav className="flex flex-col gap-4 text-sm font-medium text-muted-foreground">
-            <Link href="/#how-it-works" onClick={() => setIsMenuOpen(false)} className="hover:text-primary transition-colors">How it works</Link>
-            <Link href="/#features" onClick={() => setIsMenuOpen(false)} className="hover:text-primary transition-colors">What you can do</Link>
-            <Link href="/#faq" onClick={() => setIsMenuOpen(false)} className="hover:text-primary transition-colors">FAQ</Link>
+            {links.map(l => <Link key={l.href} href={l.href} onClick={() => setIsMenuOpen(false)} className="hover:text-primary transition-colors">{l.label}</Link>)}
           </nav>
           <div className="flex flex-col gap-4">
             {isAuthenticated ? (

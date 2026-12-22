@@ -4,7 +4,7 @@ import LandingLayout from './LandingLayout';
 export default function InfoPage({ title, lead, children }: { title: string; lead?: string; children: React.ReactNode }) {
   return (
     <LandingLayout>
-      <article className="container mx-auto max-w-3xl px-6 py-16 md:py-24">
+      <article className="container mx-auto max-w-3xl px-6 py-12 md:py-16">
         <header className="space-y-4 mb-12">
           <h1 className="text-3xl md:text-4xl font-semibold tracking-tight text-foreground text-balance">{title}</h1>
           {lead && <p className="text-lg text-muted-foreground leading-relaxed">{lead}</p>}
