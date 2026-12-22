@@ -94,7 +94,7 @@ export default function WaterSearch({ onResults, loading, setLoading }: WaterSea
   };
 
   return (
-    <Card className="bg-card border border-border rounded-2xl overflow-hidden shadow-lg">
+    <Card className="bg-card border border-border rounded-xl">
       <CardContent className="p-5">
         <div className="flex items-center gap-2 mb-4">
           <div className="w-8 h-8 rounded-lg bg-primary/15 flex items-center justify-center">
@@ -102,12 +102,12 @@ export default function WaterSearch({ onResults, loading, setLoading }: WaterSea
           </div>
           <div>
             <h3 className="text-sm font-semibold text-foreground">{t('searchLocation')}</h3>
-            <p className="text-xs text-muted-foreground">Enter city name or GPS coordinates</p>
+            <p className="text-sm text-muted-foreground">Type a city name or coordinates</p>
           </div>
         </div>
         <div className="flex gap-3">
           <div className="flex-1">
-            <Label htmlFor="location" className="text-xs font-semibold text-muted-foreground">Location</Label>
+            <Label htmlFor="location" className="text-sm font-medium">Location</Label>
             <Input
               id="location"
               value={location}
@@ -120,7 +120,7 @@ export default function WaterSearch({ onResults, loading, setLoading }: WaterSea
           <Button 
             onClick={handleSearch} 
             disabled={loading}
-            className="mt-auto h-10 px-5 rounded-xl text-xs font-semibold bg-gradient-to-r from-primary to-cyan-500 text-white shadow-lg shadow-primary/20 hover:shadow-primary/30 transition-all flex items-center gap-1.5 disabled:opacity-50 disabled:hover:scale-100"
+            className="mt-auto h-10 px-5 rounded-xl text-xs font-semibold bg-primary text-primary-foreground hover:bg-primary/90 transition-colors flex items-center gap-1.5 disabled:opacity-50 disabled:hover:scale-100"
           >
             {loading ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin" />

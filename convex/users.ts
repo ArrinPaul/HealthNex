@@ -388,7 +388,13 @@ export const getAuditLogs = queryWithAuth({
       throw new Error("Unauthorized: Only admins can view audit logs");
     }
 
-    return await ctx.db.query("auditLogs").order("desc").take(100);
+    const logs = await ctx.db.query("auditLogs").order("desc").take(100);
+    const names = new Map<string, string>();
+    for (const id of new Set(logs.map((l: any) => l.userId))) {
+      const u = await ctx.db.get(id as any);
+      names.set(id as string, (u as any)?.name ?? "Unknown admin");
+    }
+    return logs.map((l: any) => ({ ...l, adminName: names.get(l.userId) }));
   }
 });
 

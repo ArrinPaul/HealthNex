@@ -192,317 +192,83 @@ export default function UserManagement() {
 
   return (
     <div className="space-y-6 text-left relative">
-      {/* Background glow decoration */}
-      <div className="absolute top-0 right-1/4 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[150px] pointer-events-none -z-10 animate-pulse-subtle" />
-      
-
-      {/* Verification Alerts Row */}
       {pendingRequests > 0 && (
-        <motion.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="p-4 rounded-xl border border-amber-500/30 bg-amber-500/5 text-amber-500 flex items-start gap-3 shadow-xs"
-        >
-          <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5 text-amber-500" />
-          <div className="space-y-1">
-            <h4 className="text-xs font-semibold ">Healthcare Professional Verifications Pending</h4>
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              There are currently <strong className="text-foreground font-semibold">{pendingRequests}</strong> users requesting promotion to verified Health Worker roles. Review credentials below to grant access.
-            </p>
-          </div>
-        </motion.div>
+        <div className="rounded-lg border px-4 py-3 text-sm">
+          <strong className="font-semibold">{pendingRequests}</strong> {pendingRequests === 1 ? 'person has' : 'people have'} asked to become a health worker. Check their documents in the Verification tab.
+        </div>
       )}
 
-      {/* Grid Dashboard Metrics */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 py-4 border-b border-border/40">
-        {/* Total Users */}
-        <div className="space-y-2 group">
-          <div className="flex items-center gap-2 text-muted-foreground">
-            <Users className="w-4 h-4" />
-            <span className="text-xs font-semibold ">Registered Users</span>
+      <dl className="grid grid-cols-2 lg:grid-cols-4 divide-x divide-y lg:divide-y-0 border-y">
+        {[['Registered users', totalUsers], ['Administrators', adminCount], ['Health workers', workerCount], ['Community members', communityCount]].map(([label, n]) => (
+          <div key={label as string} className="py-4 px-4 first:pl-0">
+            <dt className="text-sm text-muted-foreground">{label}</dt>
+            <dd className="text-2xl font-semibold tabular-nums mt-1">{n}</dd>
           </div>
-          <h3 className="text-4xl font-light tracking-tight text-foreground transition-colors group-hover:text-primary">{totalUsers}</h3>
-          <p className="text-xs text-muted-foreground ">Community & health accounts</p>
-        </div>
+        ))}
+      </dl>
 
-        {/* Administrators */}
-        <div className="space-y-2 group">
-          <div className="flex items-center gap-2 text-muted-foreground">
-            <Shield className="w-4 h-4" />
-            <span className="text-xs font-semibold ">System Administrators</span>
+      <section className="space-y-3">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by role">
+            {([['all', 'All', totalUsers], [ROLES.ADMIN, 'Admins', adminCount], [ROLES.HEALTH_WORKER, 'Health workers', workerCount], [ROLES.PUBLIC_USER, 'Community', communityCount]] as const).map(([val, label, n]) => (
+              <Button key={val} size="sm" variant={roleFilter === val ? 'default' : 'outline'} aria-pressed={roleFilter === val} onClick={() => setRoleFilter(val as any)}>
+                {label} <span className="tabular-nums opacity-80">{n}</span>
+              </Button>
+            ))}
           </div>
-          <h3 className="text-4xl font-light tracking-tight text-foreground transition-colors group-hover:text-primary">{adminCount}</h3>
-          <p className="text-xs text-muted-foreground ">Full administrative access</p>
-        </div>
-
-        {/* Medical Workers */}
-        <div className="space-y-2 group">
-          <div className="flex items-center gap-2 text-muted-foreground">
-            <Activity className="w-4 h-4" />
-            <span className="text-xs font-semibold ">Medical Officers</span>
-          </div>
-          <h3 className="text-4xl font-light tracking-tight text-foreground transition-colors group-hover:text-emerald-500">{workerCount}</h3>
-          <p className="text-xs text-muted-foreground ">Health workers waiting for checks</p>
-        </div>
-
-        {/* Node Verification Level */}
-        <div className="space-y-2 group">
-          <div className="flex items-center gap-2 text-muted-foreground">
-            <Fingerprint className={`w-4 h-4 ${pendingRequests > 0 ? 'text-amber-500 ' : ''}`} />
-            <span className="text-xs font-semibold ">Role Requests</span>
-          </div>
-          <h3 className="text-4xl font-light tracking-tight text-foreground transition-colors group-hover:text-amber-500">{pendingRequests}</h3>
-          <p className="text-xs text-muted-foreground ">Accounts waiting for approval</p>
-        </div>
-      </div>
-
-      {/* Role Distribution visual statistics */}
-      <div className="py-6 space-y-4">
-        <div className="flex items-center justify-between text-xs">
-          <h4 className="font-semibold text-xs text-muted-foreground flex items-center gap-1.5">
-            <BarChart3 className="w-3.5 h-3.5 text-primary" /> Role Distribution Breakdown
-          </h4>
-          <span className="text-muted-foreground">{totalUsers} registered users</span>
-        </div>
-        
-        {/* Segmented Progress Bar */}
-        <div className="h-2 w-full rounded-full bg-secondary flex overflow-hidden">
-          <div style={{ width: `${adminPercent}%` }} className="bg-foreground transition-all duration-500" title={`Admins: ${adminCount}`} />
-          <div style={{ width: `${workerPercent}%` }} className="bg-emerald-500 transition-all duration-500" title={`Health Workers: ${workerCount}`} />
-          <div style={{ width: `${communityPercent}%` }} className="bg-sky-400 transition-all duration-500" title={`Public Users: ${communityCount}`} />
-        </div>
-
-        {/* Color Indicators Legend */}
-        <div className="flex items-center gap-6 flex-wrap pt-2 text-xs font-semibold ">
-          <div className="flex items-center gap-2 text-foreground">
-            <div className="w-1.5 h-1.5 rounded-full bg-foreground" /> Admin ({adminCount})
-          </div>
-          <div className="flex items-center gap-2 text-emerald-400">
-            <div className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> Health-Worker ({workerCount})
-          </div>
-          <div className="flex items-center gap-2 text-sky-400">
-            <div className="w-1.5 h-1.5 rounded-full bg-sky-400" /> Public-User ({communityCount})
+          <div className="relative w-full md:w-72">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <Input aria-label="Search users" placeholder="Search by name or email" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="pl-9 h-10" />
           </div>
         </div>
-      </div>
 
-      {/* Main Operations Block */}
-      <Card className="bg-card/65 backdrop-blur-xl border border-border shadow-xl rounded-2xl overflow-hidden">
-        <CardHeader className="border-b border-border/40 bg-secondary/15 py-4 px-5">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div>
-              <CardTitle className="text-sm font-semibold text-primary flex items-center gap-2">
-                <Lock className="w-4 h-4" /> User Access Management
-              </CardTitle>
-              <CardDescription className="text-xs text-muted-foreground mt-0.5">
-                Review accounts and manage role permissions across the platform
-              </CardDescription>
-            </div>
-            
-            {/* Search and Filters Toolbar */}
-            <div className="flex items-center gap-3.5 flex-wrap lg:flex-nowrap">
-              <div className="relative w-full lg:w-60">
-                <Search className="absolute left-3.5 top-3 w-4 h-4 text-muted-foreground/60" />
-                <Input
-                  placeholder="Search by name/email..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10 h-10 text-xs rounded-xl bg-secondary/40 border-border/60 focus:ring-1 focus:ring-primary font-semibold placeholder:text-muted-foreground/50"
-                />
-                {searchQuery && (
-                  <Badge className="absolute right-2.5 top-2.5 text-[8px] bg-secondary border border-border/50 text-foreground py-0.5 px-1.5">
-                    Found: {filteredUsers.length}
-                  </Badge>
-                )}
-              </div>
-
-              {/* Filtering Chips */}
-              <div className="flex bg-secondary/40 p-0.5 rounded-lg border border-border/60">
-                <button
-                  type="button"
-                  onClick={() => setRoleFilter("all")}
-                  className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all ${
- roleFilter === "all"
-                      ? 'bg-primary text-primary-foreground shadow-sm'
-                      : 'text-muted-foreground hover:text-foreground'
-                  }`}
-                >
-                  All ({totalUsers})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setRoleFilter(ROLES.ADMIN)}
-                  className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all ${
- roleFilter === ROLES.ADMIN
- ? 'bg-primary text-primary-foreground shadow-sm'
- : 'text-muted-foreground hover:text-foreground'
- }`}
-                >
-                  Admins ({adminCount})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setRoleFilter(ROLES.HEALTH_WORKER)}
-                  className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all ${
- roleFilter === ROLES.HEALTH_WORKER
- ? 'bg-primary text-primary-foreground shadow-sm'
- : 'text-muted-foreground hover:text-foreground'
- }`}
-                >
-                  Medical ({workerCount})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setRoleFilter(ROLES.PUBLIC_USER)}
-                  className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all ${
- roleFilter === ROLES.PUBLIC_USER
- ? 'bg-primary text-primary-foreground shadow-sm'
- : 'text-muted-foreground hover:text-foreground'
- }`}
-                >
-                  Public ({communityCount})
-                </button>
-              </div>
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent className="p-0">
-          <div className="divide-y divide-border/60 max-h-[580px] overflow-y-auto pr-0.5 scrollbar-thin">
-            <AnimatePresence mode="popLayout">
-              {filteredUsers.map((u: any) => {
-                const availableRoles = getAvailableRoles(u);
-                const canEdit = availableRoles.length > 0 && u._id !== currentUser.id;
-                const hasPendingRequest = u.requestedRole && u.requestedRole !== u.role;
-
-                return (
-                  <motion.div
-                    key={u._id}
-                    layout
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.98 }}
-                    className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-secondary/40 transition-all border-l-2 border-transparent hover:border-primary/50 text-left"
-                  >
-                    {/* Left Details block */}
-                    <div className="flex items-start gap-4 min-w-0">
-                      {/* Holographic Role Icon Container */}
-                      <div className="relative group shrink-0">
-                        <div className="w-11 h-11 rounded-xl bg-secondary flex items-center justify-center shrink-0 border border-border/60 mt-0.5">
-                          {getRoleIcon(u.role)}
-                        </div>
-                        {/* Active Green Dot Indicator */}
-                        <span className="absolute -bottom-0.5 -right-0.5 flex h-3 w-3">
-                          <span className=" absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                          <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500 border-2 border-card"></span>
-                        </span>
-                      </div>
-                      
-                      <div className="min-w-0 space-y-1">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <h4 className="font-semibold text-sm text-foreground tracking-tight">{u.name}</h4>
-                          <Badge variant="outline" className={`text-[8px] font-semibold ${getRoleBadgeStyle(u.role)}`}>
-                            {u.role.replace('-', ' ')}
-                          </Badge>
-                          
-                          {hasPendingRequest && (
-                            <Badge className="text-[8px] font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20 animate-pulse-subtle">
-                              Requested Role: {u.requestedRole.replace('-', ' ')}
-                            </Badge>
-                          )}
-                        </div>
-                        
-                        <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-4 text-xs text-muted-foreground/80 font-medium">
-                          <span className="flex items-center gap-1.5">
-                            <Mail className="w-3.5 h-3.5 text-muted-foreground/50" /> {u.email}
-                          </span>
-                          <span className="hidden sm:inline opacity-30">|</span>
-                          <span className="flex items-center gap-1.5">
-                            <Calendar className="w-3.5 h-3.5 text-muted-foreground/50" /> Registered: {format(u.createdAt, 'MMM d, yyyy')}
-                          </span>
-                        </div>
-
-                        {(hasPendingRequest || u.verificationStatus === 'pending') && (
-                          <div className="flex items-center gap-1.5 pt-1.5 flex-wrap">
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              className="h-6 text-xs font-semibold px-2 py-0 border-primary/30 text-primary hover:bg-primary/10 gap-1 rounded-lg"
-                              onClick={() => handleViewCredential(u._id, u.name)}
-                              disabled={viewingDocId === u._id}
-                            >
-                              {viewingDocId === u._id ? <Loader2 className="w-2.5 h-2.5 animate-spin" /> : <FileText className="w-2.5 h-2.5" />}
-                              Review Credential
-                            </Button>
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              className="h-6 text-xs font-semibold px-2 py-0 border-emerald-500/40 text-emerald-500 hover:bg-emerald-500/10 gap-1 rounded-lg"
-                              onClick={() => handleVerifyStatus(u._id, 'verified')}
-                              disabled={loadingId === u._id}
-                            >
-                              <CheckCircle className="w-2.5 h-2.5" /> Approve
-                            </Button>
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              className="h-6 text-xs font-semibold px-2 py-0 border-rose-500/40 text-rose-500 hover:bg-rose-500/10 gap-1 rounded-lg"
-                              onClick={() => handleVerifyStatus(u._id, 'rejected')}
-                              disabled={loadingId === u._id}
-                            >
-                              <AlertTriangle className="w-2.5 h-2.5" /> Reject
-                            </Button>
-                          </div>
-                        )}
-                      </div>
+        <ul className="divide-y border-y">
+          {filteredUsers.map((u: any) => {
+            const availableRoles = getAvailableRoles(u);
+            const canEdit = availableRoles.length > 0 && u._id !== currentUser.id;
+            const hasPendingRequest = u.requestedRole && u.requestedRole !== u.role;
+            return (
+              <li key={u._id} className="py-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div className="min-w-0 space-y-1">
+                  <p className="font-medium">{u.name} <span className="font-normal text-sm text-muted-foreground capitalize">· {u.role.replace('-', ' ')}</span></p>
+                  <p className="text-sm text-muted-foreground break-all">{u.email} · joined {format(u.createdAt, 'd MMM yyyy')}</p>
+                  {hasPendingRequest && <p className="text-sm">Asked to become {u.requestedRole.replace('-', ' ')}</p>}
+                  {(hasPendingRequest || u.verificationStatus === 'pending') && (
+                    <div className="flex flex-wrap gap-2 pt-1">
+                      <Button variant="outline" size="sm" onClick={() => handleViewCredential(u._id, u.name)} disabled={viewingDocId === u._id}>
+                        {viewingDocId === u._id ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileText className="w-4 h-4" />} View document
+                      </Button>
+                      <Button size="sm" onClick={() => handleVerifyStatus(u._id, 'verified')} disabled={loadingId === u._id}><CheckCircle className="w-4 h-4" /> Approve</Button>
+                      <Button variant="outline" size="sm" className="text-destructive" onClick={() => handleVerifyStatus(u._id, 'rejected')} disabled={loadingId === u._id}>Reject</Button>
                     </div>
-
-                    {/* Right Controls Block */}
-                    <div className="flex items-center gap-4 shrink-0 self-end md:self-auto">
-                      {canEdit ? (
-                        <div className="flex items-center gap-2 bg-secondary/50 p-2 rounded-xl border border-border/80 hover:border-primary/30 transition-colors shadow-sm">
-                          <span className="text-xs font-semibold text-muted-foreground/60 pl-1 flex items-center gap-1">
-                            Role
-                          </span>
-                          <select
-                            disabled={loadingId === u._id}
-                            value={u.role}
-                            onChange={(e) => handleRoleChange(u._id, e.target.value)}
-                            className="h-8 rounded-lg bg-card border border-border px-2 text-xs font-semibold text-foreground focus:ring-1 focus:ring-primary outline-none cursor-pointer hover:border-primary/50 transition-all"
-                          >
-                            <option value={u.role} disabled>Change role…</option>
-                            {availableRoles.map(r => (
-                              <option key={r} value={r}>
-                                {r.replace('-', ' ').toUpperCase()}
-                              </option>
-                            ))}
-                          </select>
-                          {loadingId === u._id && (
-                            <Loader2 className="w-3.5 h-3.5 animate-spin text-primary shrink-0" />
-                          )}
-                        </div>
-                      ) : (
-                        <div className="text-right flex items-center gap-1.5 bg-secondary/25 py-1.5 px-3 rounded-lg border border-border/40">
-                          <CheckCircle className="w-3 h-3 text-muted-foreground/60" />
-                          <span className="text-xs font-semibold text-muted-foreground/60 ">
-                            Immutable Permission Node
-                          </span>
-                        </div>
-                      )}
-                    </div>
-                  </motion.div>
-                );
-              })}
-
-              {filteredUsers.length === 0 && (
-                <div className="text-center py-20 flex flex-col items-center justify-center opacity-40">
-                  <UserIcon className="w-10 h-10 text-muted-foreground mb-3" />
-                  <p className="text-xs font-semibold text-muted-foreground">No users matched your search</p>
+                  )}
                 </div>
-              )}
-            </AnimatePresence>
-          </div>
-        </CardContent>
-      </Card>
+                <div className="shrink-0 flex items-center gap-2">
+                  {canEdit ? (
+                    <>
+                      <label htmlFor={`role-${u._id}`} className="text-sm text-muted-foreground">Role</label>
+                      <select
+                        id={`role-${u._id}`}
+                        disabled={loadingId === u._id}
+                        value={u.role}
+                        onChange={(e) => handleRoleChange(u._id, e.target.value)}
+                        className="h-10 rounded-md border bg-background px-3 text-sm capitalize"
+                      >
+                        <option value={u.role} disabled>{u.role.replace('-', ' ')} (current)</option>
+                        {availableRoles.map(r => <option key={r} value={r}>{r.replace('-', ' ')}</option>)}
+                      </select>
+                      {loadingId === u._id && <Loader2 className="w-4 h-4 animate-spin" />}
+                    </>
+                  ) : (
+                    <span className="text-sm text-muted-foreground">{u._id === currentUser.id ? 'This is you' : 'Role cannot be changed'}</span>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+        {filteredUsers.length === 0 && <p className="py-10 text-sm text-muted-foreground">No users match your search.</p>}
+      </section>
     </div>
   );
 }

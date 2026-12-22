@@ -8,9 +8,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import ProtectedRoute from '@/components/layout/ProtectedRoute';
 import WaterSearch from '@/components/water/WaterSearch';
 import WaterResults from '@/components/water/WaterResults';
-import HistoricalTrends from '@/components/water/HistoricalTrends';
 import { motion } from 'framer-motion';
-import { Droplet, Activity } from 'lucide-react';
 
 export default function WaterQualityPage() {
   const { t } = useTranslation();
@@ -29,20 +27,10 @@ export default function WaterQualityPage() {
   return (
     <ProtectedRoute allowedRoles={['admin', 'health-worker']}>
       <div className="flex flex-col gap-6 animate-in fade-in duration-500 relative">
-        {/* Page Header */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-border/40">
-          <div>
-            <div className="flex items-center gap-2 mb-1.5">
-              <span className="relative flex h-2 w-2">
-                <span className=" absolute inline-flex h-full w-full rounded-full bg-primary/60 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
-              </span>
-              <span className="text-xs text-primary font-semibold ">Environmental Monitoring</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">Water Quality</h1>
-            <p className="text-xs text-muted-foreground mt-1">Monitor water quality parameters using environmental data</p>
-          </div>
-        </div>
+        <header>
+          <h1 className="text-2xl font-semibold tracking-tight">Water quality</h1>
+          <p className="text-sm text-muted-foreground mt-1 max-w-2xl">Enter a place to estimate water contamination risk from current rain, humidity and temperature (Open-Meteo). This is an estimate, not a lab test of the water.</p>
+        </header>
 
         {/* Search */}
         <motion.div
@@ -68,14 +56,6 @@ export default function WaterQualityPage() {
           </motion.div>
         )}
 
-        {/* Charts */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.15 }}
-        >
-          <HistoricalTrends />
-        </motion.div>
       </div>
     </ProtectedRoute>
   );

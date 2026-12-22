@@ -152,7 +152,7 @@ export default function EducationHubPage() {
       title: 'Identifying Water Contamination', 
       type: 'Video + Guide', 
       duration: '12 min', 
-      desc: 'Learn the visual, biological, and chemical indicators of water source contamination.', 
+      desc: 'Signs that a water source may be unsafe: colour, smell, taste and test results.', 
       icon: Droplet, 
       color: 'text-sky-400',
       videoUrl: 'https://www.youtube.com/embed/9iZIjfZ0rhU',
@@ -181,10 +181,10 @@ This training module details the methods required to check local drinking water 
     },
     { 
       id: 'health_reporting',
-      title: 'Writing Epidemiological Reports', 
+      title: 'Writing a case report', 
       type: 'Interactive Guide', 
       duration: '15 min', 
-      desc: 'How to write structured community health reports to notify central desks of outbreaks.', 
+      desc: 'How to write a clear report so health officials can act on it quickly.', 
       icon: FileText, 
       color: 'text-primary',
       videoUrl: 'https://www.youtube.com/embed/7jHcXPRlN1w',
@@ -214,10 +214,10 @@ Accurate reporting is key to triggering early warnings and mobilizing relief. Fo
     },
     { 
       id: 'understanding_insights',
-      title: 'Deciphering AI Outbreak Insights', 
+      title: 'Reading AI health warnings', 
       type: 'Visual Manual', 
       duration: '20 min', 
-      desc: 'How to interpret predictive hazard percentages, peak windows, and factor stats.', 
+      desc: 'How to read a forecast: the risk level, when it may peak, and what drives it.', 
       icon: Brain, 
       color: 'text-violet-500',
       videoUrl: 'https://www.youtube.com/embed/oQ8LgZdOPCI', // CDC Big Data Applications in Public Health
@@ -252,10 +252,10 @@ HealthNex incorporates machine learning models to analyze climate data and histo
     },
     { 
       id: 'emergency_response',
-      title: 'Emergency Response Protocols', 
+      title: 'Responding to an outbreak', 
       type: 'Clinical Manual', 
       duration: '10 min', 
-      desc: 'Containment actions, isolation protocols, and municipal sanitation overrides.', 
+      desc: 'What to do first: keep people apart, clean water sources, and alert the district.', 
       icon: AlertTriangle, 
       color: 'text-rose-500',
       videoUrl: 'https://www.youtube.com/embed/Xt9xzg20S0c', // CDC NERD Academy Outbreak Investigation
@@ -330,105 +330,32 @@ When a vector-borne or waterborne outbreak is confirmed in your district, execut
 
   return (
     <ProtectedRoute>
-      <div className="flex flex-col gap-6 animate-in fade-in duration-500 relative text-left">
-        {/* Ambient background glow */}
-        <div className="absolute top-0 right-1/3 w-96 h-96 bg-primary/5 rounded-full blur-[120px] pointer-events-none -z-10" />
-
-        {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-border/40">
+      <div className="flex flex-col gap-6 text-left">
+        <header className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground flex items-center gap-3">
-              <BookOpen className="w-8 h-8 text-primary" /> Learning Center
-            </h1>
-            <p className="text-xs text-muted-foreground mt-1">
-              Interactive guides, clinical training videos, and quick checks to support effective public health monitoring.
-            </p>
+            <h1 className="text-2xl font-semibold tracking-tight">Learn</h1>
+            <p className="text-sm text-muted-foreground mt-1">Short lessons and quick checks on spotting and preventing disease.</p>
           </div>
-          
-          <div className="flex items-center gap-2 bg-secondary/50 border border-border/80 px-3.5 py-1.5 rounded-xl text-xs text-muted-foreground">
-            <Award className="w-4 h-4 text-primary " />
-            <span>Lessons completed: <span className="font-semibold text-foreground">{completedModules.length} / {modules.length}</span></span>
-          </div>
-        </div>
+          <p className="text-sm text-muted-foreground tabular-nums">{completedModules.length} of {modules.length} lessons completed</p>
+        </header>
 
-        {/* Categories Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {categories.map((cat, i) => (
-            <Card key={i} className="backdrop-blur-xl bg-card/65 border border-border hover:border-primary/35 transition-all">
-              <CardContent className="p-4 flex items-start gap-3.5 text-xs">
-                <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary shrink-0">
-                  <cat.icon className="w-5 h-5" />
+        <ul className="divide-y border-y">
+          {modules.map((m) => {
+            const isCompleted = completedModules.includes(m.id);
+            return (
+              <li key={m.id} className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <h2 className="text-base font-medium">{m.title}</h2>
+                  <p className="text-sm text-muted-foreground mt-0.5">{m.desc}</p>
+                  <p className="text-sm text-muted-foreground mt-1">{m.type} · {m.duration}{isCompleted && <span className="text-success"> · Completed</span>}</p>
                 </div>
-                <div>
-                  <h4 className="font-semibold text-foreground leading-normal">{cat.title}</h4>
-                  <p className="text-xs text-muted-foreground/90 mt-0.5 leading-snug">{cat.label}</p>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-
-        {/* Course Modules Grid */}
-        <div className="space-y-4">
-          <h3 className="font-semibold text-xs text-muted-foreground ml-1">Available Training Modules</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {modules.map((m, i) => {
-              const isCompleted = completedModules.includes(m.id);
-              const Icon = m.icon;
-              return (
-                <motion.div
-                  key={m.id}
-                  initial={{ opacity: 0, y: 15 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: i * 0.08 }}
-                  className={`p-5 rounded-2xl border text-left flex flex-col justify-between transition-all bg-card/60 relative group ${
- isCompleted ? 'border-emerald-500/30' : 'border-border/80 hover:border-primary/40'
- }`}
-                >
-                  {isCompleted && (
-                    <div className="absolute right-4 top-4 flex items-center gap-1 bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 rounded-full px-2 py-0.5 text-[8px] font-semibold ">
-                      <CheckCircle2 className="w-3 h-3 text-emerald-400" /> Completed
-                    </div>
-                  )}
-
-                  <div>
-                    <div className="flex items-center gap-3 mb-4">
-                      <div className={`w-9 h-9 rounded-xl flex items-center justify-center bg-secondary/80 ${m.color}`}>
-                        <Icon className="w-4.5 h-4.5" />
-                      </div>
-                      <div>
-                        <span className="text-xs font-semibold text-muted-foreground ">{m.type}</span>
-                        <span className="text-xs text-muted-foreground/60 ml-2 border-l border-border/60 pl-2">{m.duration}</span>
-                      </div>
-                    </div>
-
-                    <h4 className="font-semibold text-sm text-foreground tracking-tight group-hover:text-primary transition-colors">{m.title}</h4>
-                    <p className="text-xs text-muted-foreground leading-relaxed mt-1.5 font-medium">{m.desc}</p>
-                  </div>
-
-                  <div className="flex items-center justify-between pt-4 border-t border-border/30 mt-5">
-                    <Button 
-                      onClick={() => handleStartModule(m)}
-                      variant="outline" 
-                      className={`h-8 rounded-lg text-xs font-semibold border-border gap-1.5 ${
- isCompleted ? 'hover:bg-emerald-500/5 text-emerald-400 border-emerald-500/20' : 'hover:bg-secondary text-foreground'
- }`}
-                    >
-                      <PlayCircle className="w-3.5 h-3.5" />
-                      {isCompleted ? 'Review lesson' : 'Start lesson'}
-                    </Button>
-                    <div 
-                      onClick={() => handleStartModule(m)}
-                      className="w-7 h-7 rounded-full bg-secondary flex items-center justify-center border border-border group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary transition-all cursor-pointer"
-                    >
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </div>
-                  </div>
-                </motion.div>
-              );
-            })}
-          </div>
-        </div>
+                <Button variant={isCompleted ? 'outline' : 'default'} size="sm" className="shrink-0 self-start sm:self-center" onClick={() => handleStartModule(m)}>
+                  {isCompleted ? 'Review lesson' : 'Start lesson'}
+                </Button>
+              </li>
+            );
+          })}
+        </ul>
 
         {/* Interactive Lesson Overlay Modal */}
         <AnimatePresence>
