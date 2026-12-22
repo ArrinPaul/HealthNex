@@ -120,8 +120,8 @@ export default function ProfilePage() {
           <div className="grid md:grid-cols-2 gap-4">
             <div className="space-y-1.5"><Label htmlFor="name" className="text-sm font-medium">Full name</Label><Input id="name"  value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} className="h-11"  /></div>
             <div className="space-y-1.5"><Label htmlFor="email" className="text-sm font-medium">Email (cannot be changed)</Label><Input id="email" type="email" value={formData.email} disabled className="h-11" /></div>
-            <div className="space-y-1.5"><Label htmlFor="location" className="text-sm font-medium">Location</Label><Input id="location"  value={formData.location} onChange={(e) => setFormData({ ...formData, location: e.target.value })} className="h-11"  /></div>
-            <div className="space-y-1.5"><Label htmlFor="phone" className="text-sm font-medium">Phone number</Label><Input id="phone" type="tel" value={formData.phone} onChange={(e) => setFormData({ ...formData, phone: e.target.value })} className="h-11" placeholder="98765 43210" /></div>
+            <div className="space-y-1.5"><Label htmlFor="location" className="text-sm font-medium">Location</Label><Input id="location" placeholder="Town or district (optional)" value={formData.location} onChange={(e) => setFormData({ ...formData, location: e.target.value })} className="h-11"  /></div>
+            <div className="space-y-1.5"><Label htmlFor="phone" className="text-sm font-medium">Phone number</Label><Input id="phone" type="tel" value={formData.phone} onChange={(e) => setFormData({ ...formData, phone: e.target.value })} className="h-11" placeholder="Optional" /></div>
           </div>
         </section>
 
