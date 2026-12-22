@@ -6,6 +6,7 @@ import { v } from "convex/values";
 import { mutationWithAuth, queryWithAuth } from "./lib/withAuth";
 import { ROLES, ROLE_HIERARCHY, UserRole } from "./roles";
 import { internal } from "./_generated/api";
+import { safeEqual } from "./lib/serverAuth";
 
 // Report a disease outbreak
 export const reportDisease = mutationWithAuth({
@@ -310,7 +311,7 @@ function requireCronSecret(secret: string | undefined) {
   if (!expected) {
     throw new Error("CRON_SECRET is not configured on this Convex deployment");
   }
-  if (secret !== expected) {
+  if (!safeEqual(secret ?? "", expected)) {
     throw new Error("Unauthorized: invalid cron secret");
   }
 }

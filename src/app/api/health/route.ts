@@ -3,7 +3,18 @@ import { GoogleGenerativeAI } from '@google/generative-ai';
 
 export const runtime = 'edge';
 
+// Public endpoint: cache the AI probe so each hit does not spend a paid API call.
+// shortcut: per-instance cache for 5 minutes; use a shared store if exact freshness ever matters.
+let aiStatusCache: { at: number; value: string } | null = null;
+
 async function checkAIStatus() {
+  if (aiStatusCache && Date.now() - aiStatusCache.at < 5 * 60_000) return aiStatusCache.value;
+  const value = await probeAIStatus();
+  aiStatusCache = { at: Date.now(), value };
+  return value;
+}
+
+async function probeAIStatus() {
   const apiKey = process.env.GOOGLE_AI_API_KEY;
   if (!apiKey || apiKey === 'your_gemini_api_key_here') {
     return 'not_configured';

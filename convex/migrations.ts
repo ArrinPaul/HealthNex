@@ -1,4 +1,5 @@
 import { internalMutation } from "./_generated/server";
+import { v } from "convex/values";
 import { ROLES } from "./roles";
 
 // One-time migration: collapse the old 5-role system (super-admin, admin,
@@ -41,5 +42,26 @@ export const mergeRoles = internalMutation({
     }
 
     return { totalUsers: users.length, updated };
+  },
+});
+
+// Lowercases stored emails (sign-up and login now lowercase, so mixed-case accounts could not log in).
+// Run with {dryRun:true} first. Two accounts that differ only by case are reported, never merged.
+export const normalizeEmails = internalMutation({
+  args: { dryRun: v.boolean() },
+  handler: async (ctx, { dryRun }) => {
+    const users = await ctx.db.query("users").collect();
+    const taken = new Set(users.map((u) => u.email));
+    const changed: string[] = [];
+    const conflicts: string[] = [];
+    for (const u of users) {
+      const lower = u.email.trim().toLowerCase();
+      if (lower === u.email) continue;
+      if (taken.has(lower)) { conflicts.push(u.email); continue; }
+      changed.push(u.email);
+      taken.add(lower);
+      if (!dryRun) await ctx.db.patch(u._id, { email: lower });
+    }
+    return { totalUsers: users.length, wouldChangeOrChanged: changed.length, conflicts };
   },
 });
