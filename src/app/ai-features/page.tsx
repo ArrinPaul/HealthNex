@@ -245,57 +245,20 @@ export default function AIFeaturesPage() {
   return (
     <ProtectedRoute allowedRoles={['admin', 'health-worker']}>
       <div className="flex flex-col gap-6 animate-in fade-in duration-500 relative">
-        {/* Header */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-border/40">
+        <header className="space-y-4 pb-4 border-b">
           <div>
-            <div className="flex items-center gap-2 mb-1.5">
-              <span className="relative flex h-2 w-2">
-                <span className=" absolute inline-flex h-full w-full rounded-full bg-primary/60 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
-              </span>
-              <span className="text-xs text-primary font-semibold ">AI Engine Online</span>
-            </div>
-
-            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground flex items-center gap-3">
-              <Brain className="w-7 h-7 text-primary" /> AI & ML Features
-            </h1>
-            <p className="text-xs text-muted-foreground mt-1">
-              Early-warning models and AI-assisted clinical diagnostics
-            </p>
+            <h1 className="text-2xl font-semibold tracking-tight">Trends and forecasts</h1>
+            <p className="text-sm text-muted-foreground mt-1">Check symptoms against known diseases, or forecast how a disease may spread.</p>
           </div>
-
-          {/* Custom Tabs Navigation */}
-          <div className="flex bg-secondary/60 border border-border/70 p-1.5 rounded-xl shrink-0 gap-1.5 shadow-sm">
-            <button
-              onClick={() => {
-                setActiveProtocol('diagnostics');
-                setResults(null);
-              }}
-              className={`px-4 py-2 rounded-lg text-xs font-semibold transition-colors flex items-center gap-2 ${
- activeProtocol === 'diagnostics'
- ? 'bg-primary text-primary-foreground shadow-sm'
- : 'text-muted-foreground hover:text-foreground'
- }`}
-            >
-              <Activity className="w-4 h-4" />
-              AI Diagnostics
-            </button>
-            <button
-              onClick={() => {
-                setActiveProtocol('predictive');
-                setResults(null);
-              }}
-              className={`px-4 py-2 rounded-lg text-xs font-semibold transition-colors flex items-center gap-2 ${
- activeProtocol === 'predictive'
- ? 'bg-primary text-primary-foreground shadow-sm'
- : 'text-muted-foreground hover:text-foreground'
- }`}
-            >
-              <TrendingUp className="w-4 h-4" />
-              Predictive Engines
-            </button>
+          <div className="flex gap-2" role="group" aria-label="Tool">
+            <Button size="sm" variant={activeProtocol === 'diagnostics' ? 'default' : 'outline'} aria-pressed={activeProtocol === 'diagnostics'} onClick={() => { setActiveProtocol('diagnostics'); setResults(null); }}>
+              <Activity className="w-4 h-4" /> Symptom analysis
+            </Button>
+            <Button size="sm" variant={activeProtocol === 'predictive' ? 'default' : 'outline'} aria-pressed={activeProtocol === 'predictive'} onClick={() => { setActiveProtocol('predictive'); setResults(null); }}>
+              <TrendingUp className="w-4 h-4" /> Spread forecast
+            </Button>
           </div>
-        </div>
+        </header>
 
         {/* Protocol Panels */}
         <AnimatePresence mode="wait">
@@ -320,25 +283,25 @@ export default function AIFeaturesPage() {
                   <CardContent className="p-5 space-y-5">
                     {/* Presets Row */}
                     <div className="space-y-1.5">
-                      <span className="text-xs font-semibold text-muted-foreground block">Quick Presets</span>
+                      <span className="text-xs font-semibold text-muted-foreground block">Common examples</span>
                       <div className="flex flex-wrap gap-2">
                         <button
                           onClick={() => fillSymptomPreset('waterborne')}
                           className="px-2.5 py-1 text-xs font-semibold border border-border hover:border-primary/40 bg-secondary/40 hover:bg-primary/5 text-muted-foreground hover:text-primary rounded-lg transition-colors"
                         >
-                          Waterborne Symptoms
+                          Waterborne
                         </button>
                         <button
                           onClick={() => fillSymptomPreset('vector')}
                           className="px-2.5 py-1 text-xs font-semibold border border-border hover:border-primary/40 bg-secondary/40 hover:bg-primary/5 text-muted-foreground hover:text-primary rounded-lg transition-colors"
                         >
-                          Vector-borne Symptoms
+                          Mosquito-borne
                         </button>
                         <button
                           onClick={() => fillSymptomPreset('influenza')}
                           className="px-2.5 py-1 text-xs font-semibold border border-border hover:border-primary/40 bg-secondary/40 hover:bg-primary/5 text-muted-foreground hover:text-primary rounded-lg transition-colors"
                         >
-                          Influenza Symptoms
+                          Flu-like
                         </button>
                       </div>
                     </div>
@@ -346,7 +309,7 @@ export default function AIFeaturesPage() {
                     {/* Symptoms Field */}
                     <div className="space-y-2">
                       <div className="flex justify-between items-center">
-                        <Label htmlFor="symptoms" className="text-xs font-semibold text-muted-foreground">Symptoms (comma-separated)</Label>
+                        <Label htmlFor="symptoms" className="text-xs font-semibold text-muted-foreground">Symptoms, separated by commas</Label>
                         <Button
                           onClick={startVoiceCapture}
                           disabled={isListening}
@@ -356,7 +319,7 @@ export default function AIFeaturesPage() {
  }`}
                         >
                           {isListening ? <MicOff className="w-3 h-3 text-rose-500" /> : <Mic className="w-3 h-3 text-primary" />}
-                          {isListening ? 'Listening...' : 'Voice Input'}
+                          {isListening ? 'Listening…' : 'Speak instead'}
                         </Button>
                       </div>
                       <Textarea
@@ -364,14 +327,14 @@ export default function AIFeaturesPage() {
                         value={symptoms}
                         onChange={(e) => setSymptoms(e.target.value)}
                         placeholder="Describe observed symptoms (e.g. high fever, severe watery stool, cramps, chills)..."
-                        className="min-h-[100px] rounded-lg bg-secondary/30 border-border p-3 text-xs placeholder:text-muted-foreground/60 resize-none text-foreground focus:ring-1 focus:ring-primary focus:border-primary focus:outline-none"
+                        className="min-h-[100px] rounded-lg bg-secondary/30 border-border p-3 text-sm placeholder:text-muted-foreground resize-none text-foreground focus:ring-1 focus:ring-primary focus:border-primary focus:outline-none"
                       />
                     </div>
 
                     <div className="grid grid-cols-2 gap-4">
                       {/* Optional Location */}
                       <div className="space-y-1.5">
-                        <Label htmlFor="symptom-loc" className="text-xs font-semibold text-muted-foreground">District (Optional)</Label>
+                        <Label htmlFor="symptom-loc" className="text-xs font-semibold text-muted-foreground">District (optional)</Label>
                         <div className="relative">
                           <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
                           <Input
@@ -392,7 +355,7 @@ export default function AIFeaturesPage() {
                           className="w-full h-9 rounded-lg text-xs font-semibold bg-primary text-primary-foreground shadow-sm hover:bg-primary/90 transition-colors flex items-center justify-center gap-2"
                         >
                           <Zap className="w-3.5 h-3.5" />
-                          {loading ? 'Analyzing...' : 'Analyze Symptoms'}
+                          {loading ? 'Analysing…' : 'Analyse symptoms'}
                         </Button>
                       </div>
                     </div>
@@ -410,14 +373,14 @@ export default function AIFeaturesPage() {
                       <Card className="bg-card border border-border shadow-sm rounded-xl overflow-hidden text-left">
                         <CardHeader className="border-b border-border bg-primary/5 py-4 px-5 flex flex-row items-center justify-between">
                           <CardTitle className="text-sm font-semibold text-primary flex items-center gap-2.5">
-                            <Eye className="w-4 h-4" /> Diagnostic Report
+                            <Eye className="w-4 h-4" /> Result
                           </CardTitle>
                           <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full border leading-normal ${
  results.data.urgency === 'high' ? 'bg-rose-500/10 border-rose-500/30 text-rose-500' :
  results.data.urgency === 'medium' ? 'bg-amber-500/10 border-amber-500/30 text-amber-500' :
  'bg-emerald-500/10 border-emerald-500/30 text-emerald-500'
  }`}>
-                            {results.data.urgency} Urgency
+                            {results.data.urgency} urgency
                           </span>
                         </CardHeader>
                         <CardContent className="p-5 space-y-4 text-xs">

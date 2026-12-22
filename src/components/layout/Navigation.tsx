@@ -35,16 +35,16 @@ const allNavItems = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, roles: ['admin', 'health-worker', 'public-user'] },
   { href: '/health-data', label: 'Health Data', icon: FileText, roles: ['admin', 'health-worker'] },
   { href: '/water-quality', label: 'Water Quality', icon: Droplet, roles: ['admin', 'health-worker'] },
-  { href: '/ai-features', label: 'AI Analytics', icon: Activity, roles: ['admin', 'health-worker'] },
-  { href: '/chatbot', label: 'Health Assistant', icon: Bot, roles: ['admin', 'health-worker', 'public-user'] },
-  { href: '/alerts', label: 'Alerts & Broadcasts', icon: Bell, roles: ['admin', 'health-worker'] },
-  { href: '/education', label: 'Health Education', icon: BookOpen, roles: ['admin', 'health-worker', 'public-user'] },
+  { href: '/ai-features', label: 'Trends and forecasts', icon: Activity, roles: ['admin', 'health-worker'] },
+  { href: '/chatbot', label: 'Assistant', icon: Bot, roles: ['admin', 'health-worker', 'public-user'] },
+  { href: '/alerts', label: 'Send alerts', icon: Bell, roles: ['admin', 'health-worker'] },
+  { href: '/education', label: 'Learn', icon: BookOpen, roles: ['admin', 'health-worker', 'public-user'] },
   { href: '/community-reports', label: 'Community Reports', icon: MessageSquare, roles: ['admin', 'health-worker', 'public-user'] },
-  { href: '/vault', label: 'Health Records Vault', icon: Lock, roles: ['admin', 'health-worker', 'public-user'] },
-  { href: '/resources', label: 'Resource Directory', icon: Heart, roles: ['admin', 'health-worker', 'public-user'] },
-  { href: '/symptom-checker', label: 'Symptom Triage', icon: Activity, roles: ['admin', 'health-worker', 'public-user'] },
-  { href: '/user-management', label: 'Personnel Mgmt', icon: Users, roles: ['admin'] },
-  { href: '/admin', label: 'Administration', icon: Shield, roles: ['admin'] },
+  { href: '/vault', label: 'My records', icon: Lock, roles: ['admin', 'health-worker', 'public-user'] },
+  { href: '/resources', label: 'Nearby care', icon: Heart, roles: ['admin', 'health-worker', 'public-user'] },
+  { href: '/symptom-checker', label: 'Symptom checker', icon: Activity, roles: ['admin', 'health-worker', 'public-user'] },
+  { href: '/user-management', label: 'Users', icon: Users, roles: ['admin'] },
+  { href: '/admin', label: 'Admin', icon: Shield, roles: ['admin'] },
 ];
 
 const allBottomNavItems = [
@@ -74,7 +74,7 @@ function NavContent({
       <div className="flex-1 overflow-y-auto px-3 py-3 scrollbar-none space-y-1">
         {!isCollapsed && (
           <div className="px-3 mb-2">
-            <div className="text-xs font-semibold text-muted-foreground/50">Menu</div>
+            <div className="text-xs font-semibold text-muted-foreground">Menu</div>
           </div>
         )}
         
@@ -91,9 +91,9 @@ function NavContent({
               onMouseEnter={() => setHoveredItem(item.href)}
               onMouseLeave={() => setHoveredItem(null)}
               title={isCollapsed ? item.label : ''}
-              className={`relative flex items-center gap-2.5 rounded-lg transition-all duration-200 group ${
+              className={`relative flex items-center gap-2.5 rounded-lg transition-colors group ${
  isActive
- ? 'bg-primary/10 text-primary font-semibold border border-primary/20 shadow-xs'
+ ? 'bg-secondary text-foreground font-medium border border-transparent'
  : 'text-muted-foreground hover:bg-secondary/60 hover:text-foreground border border-transparent'
  } ${isCollapsed ? 'justify-center w-9 h-9 p-0 mx-auto' : 'px-3 py-2'}`}
             >
@@ -103,29 +103,24 @@ function NavContent({
                 />
               )}
               
-              <div className={`relative transition-all duration-200 ${isActive ? 'scale-105' : ''}`}>
+              <div className={`relative transition-all duration-200`}>
                 <Icon className={`w-4 h-4 shrink-0 transition-colors duration-200 ${isActive ? 'text-primary' : 'text-muted-foreground/70 group-hover:text-foreground'}`} />
               </div>
               
               {!isCollapsed && (
                 <div className="flex-1 min-w-0">
-                  <span className={`text-[13px] transition-all ${isActive ? 'text-foreground font-semibold' : 'font-medium'}`}>
+                  <span className={`text-sm transition-all ${isActive ? 'text-foreground font-semibold' : 'font-medium'}`}>
                     {item.label}
                   </span>
                 </div>
               )}
               
-              {!isCollapsed && isActive && (
-                <div className="shrink-0">
-                  <div className="w-1.5 h-1.5 rounded-full bg-primary" />
-                </div>
-              )}
               
               {isCollapsed && isHovered && (
                 <motion.div 
                   initial={{ opacity: 0, x: -10 }}
                   animate={{ opacity: 1, x: 0 }}
-                  className="absolute left-full ml-3 px-2.5 py-1 bg-card/95 backdrop-blur-md border border-border/60 rounded-lg shadow-xl z-50 pointer-events-none"
+                  className="absolute left-full ml-3 px-2.5 py-1 bg-card border border-border rounded-md z-50 pointer-events-none"
                 >
                   <span className="text-xs font-medium text-foreground whitespace-nowrap">{item.label}</span>
                 </motion.div>
@@ -136,10 +131,10 @@ function NavContent({
       </div>
 
       {/* Fixed bottom controls */}
-      <div className="mt-auto flex flex-col gap-0.5 px-3 py-3 border-t border-border/30 w-full shrink-0 bg-gradient-to-t from-background/80 to-transparent">
+      <div className="mt-auto flex flex-col gap-0.5 px-3 py-3 border-t border-border/30 w-full shrink-0 ">
         {!isCollapsed && (
           <div className="px-3 mb-1.5">
-            <div className="text-xs font-semibold text-muted-foreground/50">Account</div>
+            <div className="text-xs font-semibold text-muted-foreground">Account</div>
           </div>
         )}
         
@@ -152,9 +147,9 @@ function NavContent({
               href={item.href}
               onClick={onLinkClick}
               title={isCollapsed ? item.label : ''}
-              className={`relative flex items-center gap-2.5 rounded-lg transition-all duration-200 group ${
+              className={`relative flex items-center gap-2.5 rounded-lg transition-colors group ${
  isActive
- ? 'bg-gradient-to-r from-primary/[0.12] to-primary/[0.02] text-primary border border-primary/20'
+ ? 'bg-secondary text-foreground border border-transparent'
  : 'text-muted-foreground border border-transparent hover:bg-secondary/40 hover:text-foreground'
  } ${isCollapsed ? 'justify-center w-9 h-9 p-0 mx-auto' : 'px-3 py-2'}`}
             >
@@ -163,9 +158,9 @@ function NavContent({
                   className="absolute left-0 top-1.5 bottom-1.5 w-0.5 bg-gradient-to-b from-primary to-cyan-400 rounded-r-full " 
                 />
               )}
-              <Icon className={`w-4 h-4 shrink-0 transition-all duration-200 ${isActive ? 'scale-105 text-primary' : 'text-muted-foreground/60 group-hover:text-foreground'}`} />
+              <Icon className={`w-4 h-4 shrink-0 transition-all duration-200 ${isActive ? 'text-foreground' : 'text-muted-foreground/60 group-hover:text-foreground'}`} />
               {!isCollapsed && (
-                <span className={`text-[13px] font-medium transition-all ${isActive ? 'text-primary' : ''}`}>
+                <span className={`text-sm font-medium transition-all ${isActive ? 'text-primary' : ''}`}>
                   {item.label}
                 </span>
               )}
@@ -194,10 +189,10 @@ function NavContent({
                   }}
                   variant="ghost"
                   size="sm"
-                  className="w-full justify-center gap-1.5 h-8 text-rose-500 text-xs font-medium hover:bg-rose-500/10 hover:text-rose-500 transition-all rounded-lg"
+                  className="w-full justify-center gap-1.5 h-8 text-destructive text-sm font-medium hover:bg-destructive/10 hover:text-destructive transition-all rounded-lg"
                 >
                   <LogOut className="w-3.5 h-3.5" />
-                  <span>Sign Out</span>
+                  <span>Sign out</span>
                 </Button>
               </div>
             </motion.div>
@@ -216,7 +211,7 @@ function NavContent({
                 variant="ghost"
                 size="icon"
                 className="w-9 h-9 text-muted-foreground hover:text-rose-500 hover:bg-rose-500/10 rounded-lg border border-transparent hover:border-rose-500/20 transition-all"
-                title="Sign Out"
+                title="Sign out"
               >
                 <LogOut className="w-3.5 h-3.5" />
               </Button>

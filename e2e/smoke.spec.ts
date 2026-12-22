@@ -15,7 +15,7 @@ async function watch(page: Page) {
 test('login page renders, hydrates and has no CSP violations', async ({ page }) => {
   const issues = await watch(page);
   await page.goto('/login');
-  const email = page.getByPlaceholder('name@organization.org');
+  const email = page.getByPlaceholder('name@example.org');
   await expect(email).toBeVisible();
   await expect(email).toHaveValue(''); // the old backdoor pre-filled admin@test.com
   await email.fill('someone@example.com');

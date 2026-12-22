@@ -23,7 +23,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     '/mission-state',
     '/help',
     '/documentation',
-    '/organization'
+    '/organization',
+    '/privacy',
+    '/pending-approval',
+    '/onboarding'
   ];
   
   const isPublicPage = publicRoutes.includes(pathname);

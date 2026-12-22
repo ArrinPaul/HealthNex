@@ -28,24 +28,12 @@ import { api } from '../../../convex/_generated/api';
 import { useAuth } from '@/contexts/AuthContext';
 import { format } from 'date-fns';
 
-const MetricCard = ({ label, value, unit, icon: Icon, color, subtext }: any) => (
-  <Card className="bg-card border border-border hover:border-primary/30 transition-all shadow-md relative overflow-hidden group">
-    <div className={`absolute top-0 left-0 w-1 h-full ${color.replace('text-', 'bg-')}`} />
-    <CardContent className="p-5">
-       <div className="flex items-start justify-between mb-3 pl-1">
-          <div className={`w-9 h-9 rounded-lg flex items-center justify-center bg-secondary`}>
-             <Icon className={`w-5 h-5 ${color}`} />
-          </div>
-          <div className="text-xs text-muted-foreground font-mono">
-             {subtext}
-          </div>
-       </div>
-       <div className="space-y-1 pl-1">
-          <p className="text-xs font-semibold text-muted-foreground ">{label}</p>
-          <h3 className="text-2xl font-semibold tracking-tight">{value} <span className="text-xs font-normal opacity-40">{unit}</span></h3>
-       </div>
-    </CardContent>
-  </Card>
+const MetricCard = ({ label, value, unit, subtext }: any) => (
+  <div className="py-4 sm:px-5 first:sm:pl-0">
+    <dt className="text-sm text-muted-foreground">{label}</dt>
+    <dd className="mt-1 text-2xl font-semibold tabular-nums">{value} <span className="text-sm font-normal text-muted-foreground">{value !== '—' ? unit : ''}</span></dd>
+    <p className="text-sm text-muted-foreground">{subtext}</p>
+  </div>
 );
 
 export default function HealthVaultPage() {
@@ -281,199 +269,59 @@ export default function HealthVaultPage() {
 
   return (
     <ProtectedRoute>
-      <div className="space-y-6 pb-6 text-left animate-in fade-in duration-500 relative">
-        {/* Glow decoration */}
-        <div className="absolute top-0 right-1/4 w-96 h-96 bg-primary/5 rounded-full blur-[120px] pointer-events-none -z-10" />
-
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="space-y-6 pb-6">
+        <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-semibold tracking-tight text-foreground flex items-center gap-3">
-              <Lock className="w-8 h-8 text-primary" /> Health Vault
-            </h1>
-            <p className="text-xs text-muted-foreground mt-1">
-              Your secure decentralized database — Log daily vitals, symptom snapshots, and test reports.
-            </p>
+            <h1 className="text-2xl font-semibold tracking-tight">My health records</h1>
+            <p className="text-sm text-muted-foreground mt-1">Log vitals, symptoms and test results. Only you and administrators can see them.</p>
           </div>
-          <div className="flex gap-2.5">
-             <Button size="sm" className="h-10 rounded-xl px-4 font-semibold text-xs gap-2 shadow-lg shadow-primary/10 transition-all " onClick={handleOpenAddDialog}>
-                <Plus className="w-4 h-4" /> Log Health Record
-             </Button>
+          <Button onClick={handleOpenAddDialog}><Plus className="w-4 h-4" /> Add a record</Button>
+        </header>
+
+        <dl className="grid grid-cols-2 lg:grid-cols-4 divide-x divide-y lg:divide-y-0 border-y">
+          <MetricCard label="Blood pressure" value={latestVitalsData.bloodPressure || "—"} unit="mmHg" subtext={latestVitals ? format(latestVitals.timestamp, 'd MMM yyyy') : 'Not logged yet'} />
+          <MetricCard label="Heart rate" value={latestVitalsData.heartRate !== undefined ? String(latestVitalsData.heartRate) : "—"} unit="bpm" subtext={latestVitals ? format(latestVitals.timestamp, 'd MMM yyyy') : 'Not logged yet'} />
+          <MetricCard label="Blood sugar" value={latestVitalsData.bloodSugar !== undefined ? String(latestVitalsData.bloodSugar) : "—"} unit="mg/dL" subtext={latestVitals ? format(latestVitals.timestamp, 'd MMM yyyy') : 'Not logged yet'} />
+          <MetricCard label="Water intake" value={latestVitalsData.hydration !== undefined ? String(latestVitalsData.hydration) : "—"} unit="L" subtext={latestVitals ? format(latestVitals.timestamp, 'd MMM yyyy') : 'Not logged yet'} />
+        </dl>
+
+        <section>
+          <div className="flex items-baseline justify-between gap-3 mb-2">
+            <h2 className="text-base font-semibold">Record history</h2>
+            <p className="text-sm text-muted-foreground">{isAdmin ? 'All users' : 'Your records'}</p>
           </div>
-        </div>
-
-        {/* Metric panels displaying dynamic latest vitals check */}
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-           <MetricCard 
-             label="Blood Pressure" 
-             value={latestVitalsData.bloodPressure || "—"} 
-             unit="mmHg" 
-             icon={Activity} 
-             color="text-rose-500" 
-             subtext={latestVitals ? format(latestVitals.timestamp, 'MMM dd, yyyy') : "Not Logged"} 
-           />
-           <MetricCard 
-             label="Heart Rate" 
-             value={latestVitalsData.heartRate !== undefined ? String(latestVitalsData.heartRate) : "—"} 
-             unit="BPM" 
-             icon={Heart} 
-             color="text-rose-400" 
-             subtext={latestVitals ? format(latestVitals.timestamp, 'MMM dd, yyyy') : "Not Logged"} 
-           />
-           <MetricCard 
-             label="Blood Sugar" 
-             value={latestVitalsData.bloodSugar !== undefined ? String(latestVitalsData.bloodSugar) : "—"} 
-             unit="mg/dL" 
-             icon={Zap} 
-             color="text-amber-500" 
-             subtext={latestVitals ? format(latestVitals.timestamp, 'MMM dd, yyyy') : "Not Logged"} 
-           />
-           <MetricCard 
-             label="Hydration" 
-             value={latestVitalsData.hydration !== undefined ? String(latestVitalsData.hydration) : "—"} 
-             unit="L" 
-             icon={Droplet} 
-             color="text-sky-400" 
-             subtext={latestVitals ? format(latestVitals.timestamp, 'MMM dd, yyyy') : "Not Logged"} 
-           />
-        </div>
-
-        {/* Dashboard split content */}
-        <div className="grid lg:grid-cols-12 gap-6 items-start">
-           {/* Left Content (8 Cols): Recent Activity logs */}
-           <div className="lg:col-span-8 space-y-4">
-              <Card className="bg-card/65 backdrop-blur-xl border border-border shadow-xl rounded-2xl overflow-hidden">
-                <CardHeader className="border-b border-border/40 py-4 px-5">
-                    <div className="flex items-center justify-between">
-                       <div>
-                         <CardTitle className="text-sm font-semibold text-primary">Vitals & Health Logs</CardTitle>
-                         <p className="text-xs text-muted-foreground mt-0.5">
-                           {isAdmin ? "Global administrative list (All users)" : "Your personal record history"}
-                         </p>
-                       </div>
-                       <Badge variant="outline" className="text-[8px] font-mono border-primary/20 text-primary">SECURE SYNC</Badge>
+          <ul className="divide-y border-y">
+            {healthRecords?.map((record: any) => {
+              const canEdit = record.userId === user?.id || isAdmin;
+              return (
+                <li key={record._id} className="py-3 flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium capitalize">
+                      {record.type.replace('_', ' ')}
+                      {isAdmin && <span className="font-normal text-muted-foreground"> · {record.userName || 'User'}</span>}
+                      {record.severity !== undefined && <span className="font-normal text-muted-foreground"> · severity {record.severity}/10</span>}
+                    </p>
+                    <p className="text-sm text-muted-foreground break-words">{getRecordDetails(record)}</p>
+                    {record.location?.address && <p className="text-sm text-muted-foreground flex items-center gap-1"><MapPin className="w-3.5 h-3.5 shrink-0" />{record.location.address}</p>}
+                    <p className="text-sm text-muted-foreground tabular-nums">{format(record.timestamp, 'd MMM yyyy, h:mm a')}</p>
+                  </div>
+                  {canEdit && (
+                    <div className="flex shrink-0">
+                      <Button variant="ghost" size="icon" aria-label="Edit record" onClick={() => handleOpenEditDialog(record)}><Pencil className="w-4 h-4" /></Button>
+                      <Button variant="ghost" size="icon" aria-label="Delete record" className="text-muted-foreground hover:text-destructive" onClick={() => handleDeleteRecord(record._id)}><Trash2 className="w-4 h-4" /></Button>
                     </div>
-                </CardHeader>
-                <CardContent className="p-0">
-                    <div className="divide-y divide-border/60">
-                       {healthRecords?.map((record: any) => {
-                         const isOwner = record.userId === user?.id;
-                         const canEdit = isOwner || isAdmin;
-                         return (
-                           <div key={record._id} className="p-4 flex items-center justify-between hover:bg-secondary/40 transition-all gap-4">
-                              <div className="flex items-center gap-3.5 min-w-0">
-                                 <div className="w-10 h-10 rounded-xl bg-secondary flex items-center justify-center shrink-0 border border-border/40">
-                                    {record.type === 'vitals' && <Activity className="w-4.5 h-4.5 text-sky-400" />}
-                                    {record.type === 'symptom' && <Heart className="w-4.5 h-4.5 text-rose-400" />}
-                                    {record.type === 'medication' && <Zap className="w-4.5 h-4.5 text-amber-500" />}
-                                    {record.type === 'water_test' && <Droplet className="w-4.5 h-4.5 text-cyan-400" />}
-                                 </div>
-                                 <div className="min-w-0 text-left">
-                                    <div className="flex items-center gap-2 flex-wrap">
-                                      <h4 className="font-semibold text-xs text-foreground ">
-                                         {record.type.replace('_', ' ')} Record
-                                      </h4>
-                                      {isAdmin && (
-                                        <Badge variant="secondary" className="text-[8px] font-mono py-0 px-1 bg-secondary/80 flex items-center gap-1">
-                                          <User className="w-2 h-2" /> {record.userName || "User"}
-                                        </Badge>
-                                      )}
-                                      {record.severity !== undefined && (
-                                        <Badge className={`text-[8px] font-semibold border-0 ${
- record.severity >= 8 ? 'bg-rose-500/15 text-rose-500' :
- record.severity >= 5 ? 'bg-amber-500/15 text-amber-500' :
- 'bg-emerald-500/15 text-emerald-500'
- }`}>
-                                          Severity {record.severity}/10
-                                        </Badge>
-                                      )}
-                                    </div>
-                                    <p className="text-xs text-muted-foreground font-medium truncate mt-1 leading-relaxed">
-                                       {getRecordDetails(record)}
-                                    </p>
-                                    {record.location?.address && (
-                                      <span className="text-xs text-muted-foreground/60 font-mono flex items-center gap-1 mt-0.5">
-                                        <MapPin className="w-2.5 h-2.5" /> {record.location.address}
-                                      </span>
-                                    )}
-                                 </div>
-                              </div>
-                              <div className="flex items-center gap-2 shrink-0">
-                                 <span className="text-xs font-mono text-muted-foreground/60">
-                                    {format(record.timestamp, 'HH:mm:ss, MMM dd')}
-                                 </span>
-                                 {canEdit && (
-                                   <div className="flex items-center gap-1">
-                                     <Button 
-                                       variant="ghost" 
-                                       size="icon" 
-                                       className="h-8 w-8 rounded-lg hover:bg-secondary hover:text-primary transition-all shrink-0 border border-transparent hover:border-border/60"
-                                       onClick={() => handleOpenEditDialog(record)}
-                                       title="Edit health record"
-                                     >
-                                        <Pencil className="w-3.5 h-3.5" />
-                                     </Button>
-                                     <Button 
-                                       variant="ghost" 
-                                       size="icon" 
-                                       className="h-8 w-8 rounded-lg hover:bg-rose-500/10 hover:text-rose-500 transition-all shrink-0 border border-transparent hover:border-rose-500/20 text-muted-foreground"
-                                       onClick={() => handleDeleteRecord(record._id)}
-                                       title="Delete health record"
-                                     >
-                                        <Trash2 className="w-3.5 h-3.5" />
-                                     </Button>
-                                   </div>
-                                 )}
-                              </div>
-                           </div>
-                         );
-                       })}
-                       {healthRecords?.length === 0 && (
-                         <div className="text-center py-20 flex flex-col items-center justify-center opacity-40">
-                           <FileText className="w-10 h-10 text-muted-foreground mb-3 " />
-                           <p className="text-xs font-semibold text-muted-foreground">No records logged in secure storage</p>
-                         </div>
-                       )}
-                    </div>
-                </CardContent>
-              </Card>
-           </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          {healthRecords?.length === 0 && <p className="py-10 text-sm text-muted-foreground">No records yet. Use “Add a record” to log your first one.</p>}
+        </section>
 
-           {/* Right Content (4 Cols): Data info and Security */}
-           <div className="lg:col-span-4 space-y-4">
-              <Card className="bg-card/70 border border-border/80 shadow-md">
-                 <CardContent className="p-5 space-y-4">
-                    <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary border border-primary/20">
-                       <Lock className="w-5 h-5" />
-                    </div>
-                    <div className="space-y-1">
-                       <h4 className="font-semibold text-sm text-foreground">Data Security</h4>
-                       <p className="text-xs text-muted-foreground leading-relaxed">
-                         Your health data is linked to your account and protected by token-based authentication before any record is accessed.
-                       </p>
-                    </div>
-                    <ul className="space-y-2">
-                       {['SSL/TLS Payload Security', 'Cryptographic Token Auth', 'Strict Owner/Admin ACL'].map(item => (
-                         <li key={item} className="flex items-center gap-2 text-xs text-emerald-500 font-semibold ">
-                            <div className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> {item}
-                         </li>
-                       ))}
-                    </ul>
-                 </CardContent>
-              </Card>
-
-              <Card className="bg-card/70 border border-border/80 shadow-md">
-                <CardContent className="p-5 text-center space-y-3">
-                   <p className="text-xs text-muted-foreground font-semibold ">Export Records</p>
-                   <p className="text-xs text-muted-foreground leading-relaxed">
-                     Compile your health record files into a temporary sharing link for doctors and verified health workers.
-                   </p>
-                   <Button variant="outline" size="sm" className="w-full rounded-xl border-border h-10 font-semibold text-xs" onClick={handleExportRecords}>
-                      Export Health Records (JSON)
-                   </Button>
-                </CardContent>
-              </Card>
-           </div>
-        </div>
+        <section className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
+          <p>Records are stored on your account behind your sign-in. They are not end-to-end encrypted.</p>
+          <Button variant="outline" size="sm" onClick={handleExportRecords}>Download as JSON</Button>
+        </section>
       </div>
 
       {/* Unified Log/Edit Modal Dialog */}
