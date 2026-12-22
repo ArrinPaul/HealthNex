@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
-import { Edit3, X, Check, Loader2 } from 'lucide-react';
+import { Check, Loader2 } from 'lucide-react';
 import ProtectedRoute from '@/components/layout/ProtectedRoute';
 import PasswordStrengthIndicator from '@/components/ui/PasswordStrengthIndicator';
 import { validatePassword } from '@/lib/passwordValidation';
@@ -14,7 +14,7 @@ import { toast } from 'sonner';
 
 export default function ProfilePage() {
   const { user, refreshUser } = useAuth();
-  const [editing, setEditing] = useState(false);
+  const editing = true;
   const [loading, setLoading] = useState(false);
   
   const [formData, setFormData] = useState({
@@ -80,7 +80,6 @@ export default function ProfilePage() {
         return;
       }
       await refreshUser();
-      setEditing(false);
       setFormData(prev => ({ ...prev, currentPassword: '', newPassword: '', confirmPassword: '' }));
       toast.success('Profile updated successfully!');
     } catch (err: any) {
@@ -112,25 +111,17 @@ export default function ProfilePage() {
             <p className="text-sm text-muted-foreground mt-1 flex items-center gap-2 flex-wrap">{user?.email} {getRoleBadge()}</p>
           </div>
           <div className="flex gap-2">
-            {!editing ? (
-              <Button variant="outline" onClick={() => setEditing(true)}><Edit3 className="w-4 h-4" /> Edit profile</Button>
-            ) : (
-              <>
-                <Button variant="outline" onClick={() => { setEditing(false); setFormData(prev => ({ ...prev, currentPassword: '', newPassword: '', confirmPassword: '' })); }}><X className="w-4 h-4" /> Cancel</Button>
-                <Button onClick={handleSave} disabled={loading}>{loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />} {loading ? 'Saving…' : 'Save changes'}</Button>
-              </>
-            )}
+            <Button onClick={handleSave} disabled={loading}>{loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />} {loading ? 'Saving…' : 'Save changes'}</Button>
           </div>
         </header>
 
         <section className="space-y-4">
           <h2 className="text-base font-semibold">Your details</h2>
-          {!editing && <p className="text-sm text-muted-foreground">Press “Edit profile” to change these.</p>}
           <div className="grid md:grid-cols-2 gap-4">
-            <div className="space-y-1.5"><Label htmlFor="name" className="text-sm font-medium">Full name</Label><Input id="name"  value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} disabled={!editing} className="h-11"  /></div>
+            <div className="space-y-1.5"><Label htmlFor="name" className="text-sm font-medium">Full name</Label><Input id="name"  value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} className="h-11"  /></div>
             <div className="space-y-1.5"><Label htmlFor="email" className="text-sm font-medium">Email (cannot be changed)</Label><Input id="email" type="email" value={formData.email} disabled className="h-11" /></div>
-            <div className="space-y-1.5"><Label htmlFor="location" className="text-sm font-medium">Location</Label><Input id="location"  value={formData.location} onChange={(e) => setFormData({ ...formData, location: e.target.value })} disabled={!editing} className="h-11"  /></div>
-            <div className="space-y-1.5"><Label htmlFor="phone" className="text-sm font-medium">Phone number</Label><Input id="phone" type="tel" value={formData.phone} onChange={(e) => setFormData({ ...formData, phone: e.target.value })} disabled={!editing} className="h-11" placeholder="98765 43210" /></div>
+            <div className="space-y-1.5"><Label htmlFor="location" className="text-sm font-medium">Location</Label><Input id="location"  value={formData.location} onChange={(e) => setFormData({ ...formData, location: e.target.value })} className="h-11"  /></div>
+            <div className="space-y-1.5"><Label htmlFor="phone" className="text-sm font-medium">Phone number</Label><Input id="phone" type="tel" value={formData.phone} onChange={(e) => setFormData({ ...formData, phone: e.target.value })} className="h-11" placeholder="98765 43210" /></div>
           </div>
         </section>
 

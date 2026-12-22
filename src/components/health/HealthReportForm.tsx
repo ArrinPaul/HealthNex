@@ -211,7 +211,7 @@ export default function HealthReportForm() {
                 onChange={(e) => setFormData({ ...formData, patientName: e.target.value })}
                 required
                 className="bg-background/50 focus:bg-background transition-colors h-11"
-                placeholder="John Doe"
+                placeholder="Full name of the patient"
               />
             </div>
 

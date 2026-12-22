@@ -19,7 +19,7 @@ export default function AdminPage() {
           </p>
         </div>
 
-        <Tabs defaultValue="overview" className="space-y-6">
+        <Tabs defaultValue="users" className="space-y-6">
           <TabsList className="w-full justify-start overflow-x-auto">
             <TabsTrigger value="overview" className="gap-2">
               <BarChart3 className="w-4 h-4" />

@@ -39,7 +39,7 @@ export default function IntelligencePulse() {
           <h3 className="font-semibold text-xs text-muted-foreground">Activity Feed</h3>
           <div className="flex items-center gap-1.5">
              <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 " />
-             <span className="text-[8px] font-semibold text-emerald-500 ">Live Stream</span>
+             <span className="text-xs font-semibold text-emerald-500 ">Live Stream</span>
           </div>
        </div>
 
@@ -60,8 +60,8 @@ export default function IntelligencePulse() {
                      </div>
                      <div className="space-y-1 min-w-0">
                         <div className="flex items-center justify-between gap-4">
-                           <span className={`text-[8px] font-semibold ${event.color}`}>{event.type}</span>
-                           <span className="text-[8px] font-mono text-muted-foreground">{format(event.time, 'HH:mm:ss')}</span>
+                           <span className={`text-xs font-semibold ${event.color}`}>{event.type}</span>
+                           <span className="text-xs font-mono text-muted-foreground">{format(event.time, 'HH:mm:ss')}</span>
                         </div>
                         <p className="text-xs font-semibold text-foreground truncate leading-relaxed">{event.text}</p>
                      </div>
@@ -79,7 +79,7 @@ export default function IntelligencePulse() {
        </div>
 
        <div className="pt-4 border-t border-[var(--border-soft)] text-center">
-          <p className="text-[8px] font-semibold text-muted-foreground ">Updated in real time</p>
+          <p className="text-xs font-semibold text-muted-foreground ">Updated in real time</p>
        </div>
     </div>
   );

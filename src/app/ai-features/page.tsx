@@ -272,7 +272,7 @@ export default function AIFeaturesPage() {
               className="grid grid-cols-1 lg:grid-cols-12 gap-6"
             >
               {/* Left Column (8 Cols): Diagnostic Tools */}
-              <div className="lg:col-span-8 space-y-6">
+              <div className="lg:col-span-12 space-y-6 max-w-3xl">
                 {/* Symptom Ingestion Center */}
                 <Card className="bg-card border border-border shadow-sm rounded-xl overflow-hidden text-left">
                   <CardHeader className="border-b border-border bg-secondary/30 py-4 px-5">
@@ -429,90 +429,6 @@ export default function AIFeaturesPage() {
                 </AnimatePresence>
               </div>
 
-              {/* Right Column (4 Cols): Chat Assistant */}
-              <div className="lg:col-span-4 flex flex-col h-full">
-                <Card className="bg-card border border-border shadow-sm rounded-xl overflow-hidden flex flex-col h-[400px] text-left">
-                  <CardHeader className="border-b border-border bg-secondary/30 py-3.5 px-4 flex flex-row items-center justify-between shrink-0">
-                    <div className="flex items-center gap-2.5">
-                      <MessageSquare className="w-4 h-4 text-primary" />
-                      <h3 className="text-xs font-semibold text-foreground">Health Assistant</h3>
-                    </div>
-                  </CardHeader>
-                  
-                  {/* Chat scrolling panel */}
-                  <div className="flex-1 overflow-y-auto p-4 space-y-3.5 scrollbar-thin text-xs">
-                    {chatMessages.map((msg, idx) => (
-                      <div 
-                        key={idx} 
-                        className={`flex flex-col max-w-[85%] ${
- msg.sender === 'user' ? 'ml-auto text-right items-end' : 'mr-auto text-left items-start'
- }`}
-                      >
-                        <div className={`p-3 rounded-2xl leading-relaxed font-semibold border ${
- msg.sender === 'user'
- ? 'bg-primary text-primary-foreground border-primary shadow-sm'
- : 'bg-secondary/40 text-foreground border-border'
- }`}>
-                          {msg.text}
-                        </div>
-                        {msg.sources && msg.sources.length > 0 && (
-                          <div className="flex flex-wrap gap-1 mt-1 text-[8px] text-muted-foreground font-mono">
-                            <span>Sources:</span>
-                            {msg.sources.map((src, sIdx) => (
-                              <span key={sIdx} className="bg-secondary px-1 py-0.25 rounded border border-border/40">{src}</span>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Starter Prompts */}
-                  <div className="px-4 py-2 border-t border-border/60 bg-secondary/10 shrink-0 flex flex-col gap-1.5">
-                    <span className="text-[8px] text-muted-foreground font-semibold ">Suggested Questions</span>
-                    <div className="flex flex-wrap gap-1">
-                      {[
-                        "How to sanitize drinking water?",
-                        "What is malaria treatment?",
-                        "Vector breeding warning signs"
-                      ].map((prompt, pIdx) => (
-                        <button
-                          key={pIdx}
-                          onClick={() => submitHealthQuery(prompt)}
-                          disabled={loading}
-                          className="px-2 py-0.75 text-xs font-semibold text-primary hover:text-primary/80 border border-primary/20 hover:border-primary/40 bg-primary/5 hover:bg-primary/10 rounded transition-colors truncate max-w-full"
-                        >
-                          {prompt}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Message submit form */}
-                  <form
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      submitHealthQuery();
-                    }}
-                    className="p-3 border-t border-border bg-secondary/35 shrink-0 flex gap-2 items-center"
-                  >
-                    <input
-                      value={healthQuery}
-                      onChange={(e) => setHealthQuery(e.target.value)}
-                      placeholder="Ask a public health question..."
-                      disabled={loading}
-                      className="flex-1 bg-secondary border border-border px-3 py-2 rounded-lg text-xs focus:outline-none focus:ring-1 focus:ring-primary text-foreground placeholder:text-muted-foreground/60"
-                    />
-                    <Button
-                      type="submit"
-                      disabled={loading || !healthQuery.trim()}
-                      className="h-8 w-8 rounded-lg bg-primary text-primary-foreground flex items-center justify-center shrink-0"
-                    >
-                      <ChevronRight className="w-4 h-4" />
-                    </Button>
-                  </form>
-                </Card>
-              </div>
             </motion.div>
           ) : (
             /* ML PREDICTIVE ENGINES */
@@ -674,7 +590,7 @@ export default function AIFeaturesPage() {
                                     <Calendar className="w-4 h-4 text-primary" /> {results.data.peakWindow}
                                   </span>
                                 </div>
-                                <span className="text-[8px] text-muted-foreground leading-normal mt-2 block font-mono">Calculated using historic outbreak timelines.</span>
+                                <span className="text-xs text-muted-foreground leading-normal mt-2 block font-mono">Calculated using historic outbreak timelines.</span>
                               </div>
                             </div>
 

@@ -914,7 +914,7 @@ export default function DashboardPage() {
 
                   <div className="mb-4 pb-3 border-b border-border/40">
                     <div className="flex items-center gap-1.5 mb-1">
-                      <span className={`text-[8px] font-semibold px-2 py-0.5 rounded-full ${
+                      <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
  inspectedNode.severity === 'critical' ? 'bg-red-500/15 text-red-500' :
  inspectedNode.severity === 'high' ? 'bg-amber-500/15 text-amber-500' :
  'bg-emerald-500/15 text-emerald-500'
@@ -1063,7 +1063,7 @@ export default function DashboardPage() {
                               <span className="text-xs font-semibold text-foreground">
                                 {hotspot.location}
                               </span>
-                              <span className={`text-[8px] font-semibold px-1.5 py-0.25 rounded leading-normal ${
+                              <span className={`text-xs font-semibold px-1.5 py-0.25 rounded leading-normal ${
  hotspot.severity === 'critical' ? 'bg-red-500/15 text-red-500' :
  hotspot.severity === 'high' ? 'bg-amber-500/15 text-amber-500' :
  'bg-emerald-500/15 text-emerald-500'

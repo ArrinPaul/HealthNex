@@ -353,7 +353,7 @@ export default function AlertBroadcastPage() {
 
             {alertsToDisplay?.length === 0 && (
               <p className="py-8 text-center text-base text-muted-foreground">
-                {showAllAlerts ? 'No alerts have been sent yet.' : 'No active alerts.'}
+                {showAllAlerts ? 'No alerts have been sent yet.' : 'No alert is active. When you send one, it appears here and on every nearby dashboard.'}
               </p>
             )}
           </section>

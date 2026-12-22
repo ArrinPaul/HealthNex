@@ -53,7 +53,7 @@ export default function GlobalHUDAlert() {
                    <div className="flex items-center gap-3">
                       <span className="text-xs font-semibold opacity-80">Priority Alert</span>
                       {activeAlerts.length > 1 && (
-                        <span className="text-[8px] font-semibold bg-white/20 px-2 py-0.5 rounded-full ">
+                        <span className="text-xs font-semibold bg-white/20 px-2 py-0.5 rounded-full ">
                           {currentIndex + 1} of {activeAlerts.length}
                         </span>
                       )}

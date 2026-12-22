@@ -209,8 +209,8 @@ export default function ResourcesPage() {
         </header>
 
         <div className="rounded-lg border border-destructive/30 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm">In an emergency, call the ambulance service now.</p>
-          <Button variant="destructive" size="sm" asChild><a href="tel:108"><Phone className="w-4 h-4" /> Call 108</a></Button>
+          <p className="text-sm">In an emergency, do not wait. Call the ambulance service.</p>
+          <Button variant="destructive" size="lg" asChild><a href="tel:108"><Phone className="w-4 h-4" /> Call 108</a></Button>
         </div>
 
         {!error && <div className="flex flex-col sm:flex-row gap-3 sm:items-center justify-between">
