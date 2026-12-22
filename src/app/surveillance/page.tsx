@@ -34,10 +34,10 @@ const SurveillanceCard = ({ title, desc, icon: Icon, delay }: any) => {
       />
       
       <div className="relative z-10">
-        <div className="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-5 group-hover:scale-110 transition-all duration-300">
+        <div className="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-5 transition-all duration-300">
           <Icon className="w-6 h-6" />
         </div>
-        <h3 className="text-lg font-bold mb-3">{title}</h3>
+        <h3 className="text-lg font-semibold mb-3">{title}</h3>
         <p className="text-sm text-muted-foreground leading-relaxed mb-6">{desc}</p>
         <div className="flex items-center gap-2 text-primary text-xs font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-300">
           <span>Learn more</span>
@@ -120,7 +120,7 @@ export default function SurveillancePage() {
               <Activity className="w-3.5 h-3.5" />
               Real-time Monitoring
             </div>
-            <h1 className="text-4xl md:text-6xl font-bold tracking-tight leading-tight">
+            <h1 className="text-4xl md:text-6xl font-semibold tracking-tight leading-tight">
               Health <br />
               <span className="text-primary">Surveillance</span>
             </h1>
@@ -132,7 +132,7 @@ export default function SurveillancePage() {
           <div className="grid lg:grid-cols-2 gap-12 items-center mb-24">
              <div className="space-y-8 order-2 lg:order-1">
                 <div className="space-y-3">
-                   <h2 className="text-3xl font-bold tracking-tight">Real-time Visibility</h2>
+                   <h2 className="text-3xl font-semibold tracking-tight">Real-time Visibility</h2>
                    <p className="text-muted-foreground leading-relaxed">Get instant visibility into health data across your region with live monitoring and automated alerts.</p>
                 </div>
                 <div className="grid gap-4">
@@ -191,7 +191,7 @@ export default function SurveillancePage() {
             className="p-10 rounded-3xl bg-secondary/50 border border-border text-center"
           >
              <div className="space-y-8">
-                <h2 className="text-3xl font-bold tracking-tight">System Status: <span className="text-emerald-500">Active</span></h2>
+                <h2 className="text-3xl font-semibold tracking-tight">System Status: <span className="text-emerald-500">Active</span></h2>
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-lg mx-auto">
                    {[
@@ -203,7 +203,7 @@ export default function SurveillancePage() {
                          <stat.icon className="w-5 h-5" />
                        </div>
                        <div>
-                         <div className="text-2xl font-bold">{stat.value}</div>
+                         <div className="text-2xl font-semibold">{stat.value}</div>
                          <div className="text-xs text-muted-foreground">{stat.label}</div>
                        </div>
                      </div>

@@ -74,7 +74,7 @@ function NavContent({
       <div className="flex-1 overflow-y-auto px-3 py-3 scrollbar-none space-y-1">
         {!isCollapsed && (
           <div className="px-3 mb-2">
-            <div className="text-[9px] font-bold uppercase tracking-[0.15em] text-muted-foreground/50">Menu</div>
+            <div className="text-xs font-semibold text-muted-foreground/50">Menu</div>
           </div>
         )}
         
@@ -92,10 +92,10 @@ function NavContent({
               onMouseLeave={() => setHoveredItem(null)}
               title={isCollapsed ? item.label : ''}
               className={`relative flex items-center gap-2.5 rounded-lg transition-all duration-200 group ${
-                isActive
-                  ? 'bg-primary/10 text-primary font-semibold border border-primary/20 shadow-xs'
-                  : 'text-muted-foreground hover:bg-secondary/60 hover:text-foreground border border-transparent'
-              } ${isCollapsed ? 'justify-center w-9 h-9 p-0 mx-auto' : 'px-3 py-2'}`}
+ isActive
+ ? 'bg-primary/10 text-primary font-semibold border border-primary/20 shadow-xs'
+ : 'text-muted-foreground hover:bg-secondary/60 hover:text-foreground border border-transparent'
+ } ${isCollapsed ? 'justify-center w-9 h-9 p-0 mx-auto' : 'px-3 py-2'}`}
             >
               {isActive && (
                 <div 
@@ -103,7 +103,7 @@ function NavContent({
                 />
               )}
               
-              <div className={`relative transition-all duration-200 ${isActive ? 'scale-105' : 'group-hover:scale-105'}`}>
+              <div className={`relative transition-all duration-200 ${isActive ? 'scale-105' : ''}`}>
                 <Icon className={`w-4 h-4 shrink-0 transition-colors duration-200 ${isActive ? 'text-primary' : 'text-muted-foreground/70 group-hover:text-foreground'}`} />
               </div>
               
@@ -139,7 +139,7 @@ function NavContent({
       <div className="mt-auto flex flex-col gap-0.5 px-3 py-3 border-t border-border/30 w-full shrink-0 bg-gradient-to-t from-background/80 to-transparent">
         {!isCollapsed && (
           <div className="px-3 mb-1.5">
-            <div className="text-[9px] font-bold uppercase tracking-[0.15em] text-muted-foreground/50">Account</div>
+            <div className="text-xs font-semibold text-muted-foreground/50">Account</div>
           </div>
         )}
         
@@ -153,14 +153,14 @@ function NavContent({
               onClick={onLinkClick}
               title={isCollapsed ? item.label : ''}
               className={`relative flex items-center gap-2.5 rounded-lg transition-all duration-200 group ${
-                isActive
-                  ? 'bg-gradient-to-r from-primary/[0.12] to-primary/[0.02] text-primary border border-primary/20'
-                  : 'text-muted-foreground border border-transparent hover:bg-secondary/40 hover:text-foreground'
-              } ${isCollapsed ? 'justify-center w-9 h-9 p-0 mx-auto' : 'px-3 py-2'}`}
+ isActive
+ ? 'bg-gradient-to-r from-primary/[0.12] to-primary/[0.02] text-primary border border-primary/20'
+ : 'text-muted-foreground border border-transparent hover:bg-secondary/40 hover:text-foreground'
+ } ${isCollapsed ? 'justify-center w-9 h-9 p-0 mx-auto' : 'px-3 py-2'}`}
             >
               {isActive && (
                 <div 
-                  className="absolute left-0 top-1.5 bottom-1.5 w-0.5 bg-gradient-to-b from-primary to-cyan-400 rounded-r-full shadow-[0_0_6px_rgba(6,182,212,0.5)]" 
+                  className="absolute left-0 top-1.5 bottom-1.5 w-0.5 bg-gradient-to-b from-primary to-cyan-400 rounded-r-full " 
                 />
               )}
               <Icon className={`w-4 h-4 shrink-0 transition-all duration-200 ${isActive ? 'scale-105 text-primary' : 'text-muted-foreground/60 group-hover:text-foreground'}`} />
@@ -194,7 +194,7 @@ function NavContent({
                   }}
                   variant="ghost"
                   size="sm"
-                  className="w-full justify-center gap-1.5 h-8 text-rose-500 text-[11px] font-medium hover:bg-rose-500/10 hover:text-rose-500 transition-all rounded-lg"
+                  className="w-full justify-center gap-1.5 h-8 text-rose-500 text-xs font-medium hover:bg-rose-500/10 hover:text-rose-500 transition-all rounded-lg"
                 >
                   <LogOut className="w-3.5 h-3.5" />
                   <span>Sign Out</span>
@@ -260,7 +260,7 @@ export default function Navigation({
       </div>
 
       {/* Desktop Fixed Sidebar */}
-      <aside className={`hidden lg:flex fixed left-0 top-0 bottom-0 bg-gradient-to-b from-background/90 to-background/70 backdrop-blur-xl border-r border-border/30 flex-col z-40 transition-all duration-300 shadow-[2px_0_16px_rgba(0,0,0,0.06)] ${isCollapsed ? 'w-[60px]' : 'w-56'}`}>
+      <aside className={`hidden lg:flex fixed left-0 top-0 bottom-0 bg-gradient-to-b from-background/90 to-background/70 backdrop-blur-xl border-r border-border/30 flex-col z-40 transition-all duration-300 ${isCollapsed ? 'w-[60px]' : 'w-56'}`}>
         {/* Header with Logo */}
         <div className={`px-3 py-3 border-b border-border/30 flex items-center relative ${isCollapsed ? 'justify-center' : 'justify-between'}`}>
           {!isCollapsed ? (
@@ -288,14 +288,14 @@ export default function Navigation({
           <div className="px-3 py-2.5 border-b border-border/30">
             <div className="flex items-center gap-2.5 p-2 rounded-xl bg-card/40 border border-border/20 hover:border-primary/20 transition-all duration-200">
               <div className="relative">
-                <div className="w-8 h-8 bg-gradient-to-br from-primary to-cyan-400 text-white flex items-center justify-center rounded-lg font-bold text-xs shadow-sm shrink-0">
+                <div className="w-8 h-8 bg-gradient-to-br from-primary to-cyan-400 text-white flex items-center justify-center rounded-lg font-semibold text-xs shadow-sm shrink-0">
                   {user.name.charAt(0).toUpperCase()}
                 </div>
                 <div className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-400 border-2 border-card rounded-full shadow-sm" />
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-xs font-semibold truncate text-foreground">{user.name}</p>
-                <p className="text-[9px] font-bold text-primary/70 tracking-wider uppercase truncate mt-0.5">
+                <p className="text-xs font-semibold text-primary/70 truncate mt-0.5">
                   {user.role.replace('-', ' ')}
                 </p>
               </div>
@@ -306,7 +306,7 @@ export default function Navigation({
         {user && isCollapsed && (
           <div className="py-2.5 border-b border-border/30 flex justify-center">
             <div className="relative">
-              <div className="w-8 h-8 bg-gradient-to-br from-primary to-cyan-400 text-white flex items-center justify-center rounded-lg font-bold text-xs shadow-sm">
+              <div className="w-8 h-8 bg-gradient-to-br from-primary to-cyan-400 text-white flex items-center justify-center rounded-lg font-semibold text-xs shadow-sm">
                 {user.name.charAt(0).toUpperCase()}
               </div>
               <div className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-400 border-2 border-card rounded-full shadow-sm" />

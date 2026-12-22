@@ -168,7 +168,7 @@ export default function HealthReportForm() {
               {processing ? (
                 <div className="flex flex-col items-center justify-center space-y-4">
                   <div className="relative">
-                    <div className="absolute inset-0 bg-primary/20 rounded-full blur-md animate-pulse" />
+                    <div className="absolute inset-0 bg-primary/20 rounded-full blur-md " />
                     <Loader2 className="w-12 h-12 animate-spin text-primary relative z-10" />
                   </div>
                   <div className="space-y-1">
@@ -196,13 +196,13 @@ export default function HealthReportForm() {
 
           <div className="flex items-center gap-4">
             <div className="h-px bg-border flex-1" />
-            <span className="text-xs font-medium text-muted-foreground uppercase tracking-widest">Or enter manually</span>
+            <span className="text-xs font-medium text-muted-foreground ">Or enter manually</span>
             <div className="h-px bg-border flex-1" />
           </div>
 
           <div className="grid md:grid-cols-2 gap-x-6 gap-y-6">
             <div className="space-y-2 group">
-              <Label htmlFor="patientName" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider group-focus-within:text-primary transition-colors">
+              <Label htmlFor="patientName" className="text-xs font-semibold text-muted-foreground group-focus-within:text-primary transition-colors">
                 {t('patientName')}
               </Label>
               <Input
@@ -217,14 +217,14 @@ export default function HealthReportForm() {
 
             <div className="space-y-2 group">
               <div className="flex items-center justify-between">
-                <Label htmlFor="location" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider group-focus-within:text-primary transition-colors">
+                <Label htmlFor="location" className="text-xs font-semibold text-muted-foreground group-focus-within:text-primary transition-colors">
                   {t('location')}
                 </Label>
                 <button
                   type="button"
                   onClick={handleDetectGPS}
                   disabled={locating}
-                  className="text-[10px] font-bold text-primary hover:underline flex items-center gap-1"
+                  className="text-xs font-semibold text-primary hover:underline flex items-center gap-1"
                 >
                   <MapPin className="w-3 h-3" />
                   {locating ? 'Detecting...' : coords ? `GPS Tagged (${coords.lat.toFixed(2)}, ${coords.lng.toFixed(2)})` : 'Attach GPS'}
@@ -242,7 +242,7 @@ export default function HealthReportForm() {
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2 group">
-                <Label htmlFor="age" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider group-focus-within:text-primary transition-colors">
+                <Label htmlFor="age" className="text-xs font-semibold text-muted-foreground group-focus-within:text-primary transition-colors">
                   {t('age', 'Age')}
                 </Label>
                 <Input
@@ -257,7 +257,7 @@ export default function HealthReportForm() {
               </div>
 
               <div className="space-y-2 group">
-                <Label htmlFor="gender" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider group-focus-within:text-primary transition-colors">
+                <Label htmlFor="gender" className="text-xs font-semibold text-muted-foreground group-focus-within:text-primary transition-colors">
                   {t('gender', 'Gender')}
                 </Label>
                 <Input
@@ -272,7 +272,7 @@ export default function HealthReportForm() {
             </div>
 
             <div className="space-y-2 group">
-              <Label htmlFor="date" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider group-focus-within:text-primary transition-colors">
+              <Label htmlFor="date" className="text-xs font-semibold text-muted-foreground group-focus-within:text-primary transition-colors">
                 {t('date')}
               </Label>
               <Input
@@ -287,7 +287,7 @@ export default function HealthReportForm() {
           </div>
 
           <div className="space-y-2 group">
-            <Label htmlFor="symptoms" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider group-focus-within:text-primary transition-colors">
+            <Label htmlFor="symptoms" className="text-xs font-semibold text-muted-foreground group-focus-within:text-primary transition-colors">
               {t('symptoms')}
             </Label>
             <Textarea

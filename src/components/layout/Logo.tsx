@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from 'framer-motion';
 import Link from 'next/link';
 
 import { useAuth } from '@/contexts/AuthContext';
@@ -9,9 +8,11 @@ interface LogoProps {
   className?: string;
   iconOnly?: boolean;
   size?: 'sm' | 'md' | 'lg' | 'xl';
+  /** Use on a permanently dark surface so the wordmark stays readable in light theme. */
+  onDark?: boolean;
 }
 
-export default function Logo({ className = "", iconOnly = false, size = 'md' }: LogoProps) {
+export default function Logo({ className = "", iconOnly = false, size = 'md', onDark = false }: LogoProps) {
   const { isAuthenticated } = useAuth();
   
   const sizeClasses = {
@@ -25,8 +26,7 @@ export default function Logo({ className = "", iconOnly = false, size = 'md' }: 
 
   return (
     <Link href={isAuthenticated ? "/dashboard" : "/"} className={`flex items-center ${gap} ${className} hover:opacity-90 transition-opacity`}>
-      <motion.div 
-        whileHover={{ scale: 1.05, rotate: 5 }}
+      <div 
         className={`${iconSize} relative shrink-0`}
       >
         <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full">
@@ -54,13 +54,11 @@ export default function Logo({ className = "", iconOnly = false, size = 'md' }: 
             strokeLinejoin="round"
             className="text-primary"
           />
-          {/* Glow Effect */}
-          <circle cx="50" cy="50" r="30" fill="currentColor" fillOpacity="0.05" className="text-primary animate-pulse" />
         </svg>
-      </motion.div>
+      </div>
       
       {!iconOnly && (
-        <span className={`font-display font-bold tracking-tighter uppercase ${textSize} text-foreground`}>
+        <span className={`font-display font-semibold tracking-tight ${textSize} ${onDark ? 'text-white' : 'text-foreground'}`}>
           Health<span className="text-primary">Nex</span>
         </span>
       )}

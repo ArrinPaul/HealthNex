@@ -21,7 +21,7 @@ const tooltipStyle = {
   borderRadius: '0.75rem',
   fontSize: '11px',
   fontWeight: 'bold' as const,
-  textTransform: 'uppercase' as const,
+  textTransform: 'none' as const,
   color: '#e2e8f0',
   boxShadow: '0 8px 32px rgba(0, 0, 0, 0.5)',
   padding: '10px 14px',
@@ -41,12 +41,12 @@ export default function HistoricalTrends() {
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <CardTitle className="text-sm font-bold text-foreground">Water Quality Trend</CardTitle>
-              <span className="text-[9px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/25 px-2 py-0.5 rounded-full uppercase tracking-wider">
+              <CardTitle className="text-sm font-semibold text-foreground">Water Quality Trend</CardTitle>
+              <span className="text-xs font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/25 px-2 py-0.5 rounded-full ">
                 Sample / Demo Data
               </span>
             </div>
-            <p className="text-[10px] text-muted-foreground mt-0.5">Sample baseline demonstration. Live sensor integration required for local station historical telemetry.</p>
+            <p className="text-xs text-muted-foreground mt-0.5">Sample baseline demonstration. Live sensor integration required for local station historical telemetry.</p>
           </div>
         </div>
       </CardHeader>
@@ -81,7 +81,7 @@ export default function HistoricalTrends() {
                 wrapperStyle={{ 
                   fontSize: '11px', 
                   fontWeight: 'bold', 
-                  textTransform: 'uppercase',
+                  textTransform: 'none',
                   paddingTop: '16px',
                   color: '#b0b0b0'
                 }}

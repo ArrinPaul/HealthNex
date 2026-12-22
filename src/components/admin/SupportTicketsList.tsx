@@ -41,13 +41,13 @@ export default function SupportTicketsList() {
               </div>
               <div className="flex items-center gap-2">
                 <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${
-                  ticket.status === 'open' ? 'bg-primary/10 text-primary' : 'bg-secondary text-muted-foreground'
-                }`}>
+ ticket.status === 'open' ? 'bg-primary/10 text-primary' : 'bg-secondary text-muted-foreground'
+ }`}>
                   {ticket.status}
                 </span>
                 <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${
-                  ticket.priority === 'high' ? 'bg-rose-500/10 text-rose-500' : 'bg-secondary text-muted-foreground'
-                }`}>
+ ticket.priority === 'high' ? 'bg-rose-500/10 text-rose-500' : 'bg-secondary text-muted-foreground'
+ }`}>
                   {ticket.priority}
                 </span>
               </div>

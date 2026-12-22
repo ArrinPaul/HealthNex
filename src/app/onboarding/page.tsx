@@ -169,7 +169,7 @@ export default function OnboardingPage() {
         <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-3">
           <MapPin className="w-7 h-7 text-primary" />
         </div>
-        <h2 className="text-xl font-bold">Where are you located?</h2>
+        <h2 className="text-xl font-semibold">Where are you located?</h2>
         <p className="text-sm text-muted-foreground mt-1">This helps us provide region-specific health alerts and data.</p>
       </div>
 
@@ -232,7 +232,7 @@ export default function OnboardingPage() {
         <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-3">
           <User className="w-7 h-7 text-primary" />
         </div>
-        <h2 className="text-xl font-bold">Personal Information</h2>
+        <h2 className="text-xl font-semibold">Personal Information</h2>
         <p className="text-sm text-muted-foreground mt-1">Helps us personalize your health profile.</p>
       </div>
 
@@ -256,10 +256,10 @@ export default function OnboardingPage() {
                 key={g}
                 onClick={() => setForm(f => ({ ...f, gender: g }))}
                 className={`h-10 rounded-xl text-xs font-medium border transition-all ${
-                  form.gender === g
-                    ? 'bg-primary text-primary-foreground border-primary'
-                    : 'bg-card text-muted-foreground border-border hover:border-primary/40'
-                }`}
+ form.gender === g
+ ? 'bg-primary text-primary-foreground border-primary'
+ : 'bg-card text-muted-foreground border-border hover:border-primary/40'
+ }`}
               >
                 {g}
               </button>
@@ -275,10 +275,10 @@ export default function OnboardingPage() {
                 key={bg}
                 onClick={() => setForm(f => ({ ...f, bloodGroup: bg }))}
                 className={`h-10 rounded-xl text-xs font-medium border transition-all ${
-                  form.bloodGroup === bg
-                    ? 'bg-primary text-primary-foreground border-primary'
-                    : 'bg-card text-muted-foreground border-border hover:border-primary/40'
-                }`}
+ form.bloodGroup === bg
+ ? 'bg-primary text-primary-foreground border-primary'
+ : 'bg-card text-muted-foreground border-border hover:border-primary/40'
+ }`}
               >
                 {bg}
               </button>
@@ -294,7 +294,7 @@ export default function OnboardingPage() {
         <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-3">
           <Heart className="w-7 h-7 text-primary" />
         </div>
-        <h2 className="text-xl font-bold">Health & Occupation</h2>
+        <h2 className="text-xl font-semibold">Health & Occupation</h2>
         <p className="text-sm text-muted-foreground mt-1">Optional — helps with personalized health insights.</p>
       </div>
 
@@ -317,10 +317,10 @@ export default function OnboardingPage() {
                 key={cond}
                 onClick={() => toggleCondition(cond)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all ${
-                  (cond === 'None' && form.medicalConditions.length === 0) || form.medicalConditions.includes(cond)
-                    ? 'bg-primary text-primary-foreground border-primary'
-                    : 'bg-card text-muted-foreground border-border hover:border-primary/40'
-                }`}
+ (cond === 'None' && form.medicalConditions.length === 0) || form.medicalConditions.includes(cond)
+ ? 'bg-primary text-primary-foreground border-primary'
+ : 'bg-card text-muted-foreground border-border hover:border-primary/40'
+ }`}
               >
                 {cond}
               </button>
@@ -336,7 +336,7 @@ export default function OnboardingPage() {
         <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-3">
           <Check className="w-7 h-7 text-primary" />
         </div>
-        <h2 className="text-xl font-bold">Review Your Profile</h2>
+        <h2 className="text-xl font-semibold">Review Your Profile</h2>
         <p className="text-sm text-muted-foreground mt-1">Make sure everything looks correct.</p>
       </div>
 

@@ -56,12 +56,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <Navigation isCollapsed={isSidebarCollapsed} setIsCollapsed={setIsSidebarCollapsed} />
         
         <main className={`flex-1 transition-all duration-300 ease-in-out ${isSidebarCollapsed ? 'lg:ml-[60px]' : 'lg:ml-56'}`}>
-          <div className="px-6 md:px-12 lg:px-16 py-8 max-w-8xl mx-auto pt-20 lg:pt-8">
-            <div className="bg-card border border-border rounded-2xl shadow-sm overflow-hidden flex flex-col min-h-[calc(100vh-80px)]">
-              <div className="flex-1 overflow-auto p-6 lg:p-8">
-                {children}
-              </div>
-            </div>
+          <div className="px-4 md:px-8 lg:px-10 py-6 pt-20 lg:pt-8 max-w-[1440px] mx-auto">
+            {children}
           </div>
         </main>
       </div>

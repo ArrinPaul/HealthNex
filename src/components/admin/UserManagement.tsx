@@ -205,7 +205,7 @@ export default function UserManagement() {
         >
           <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5 text-amber-500" />
           <div className="space-y-1">
-            <h4 className="text-xs font-bold uppercase tracking-wider">Healthcare Professional Verifications Pending</h4>
+            <h4 className="text-xs font-semibold ">Healthcare Professional Verifications Pending</h4>
             <p className="text-xs text-muted-foreground leading-relaxed">
               There are currently <strong className="text-foreground font-semibold">{pendingRequests}</strong> users requesting promotion to verified Health Worker roles. Review credentials below to grant access.
             </p>
@@ -219,47 +219,47 @@ export default function UserManagement() {
         <div className="space-y-2 group">
           <div className="flex items-center gap-2 text-muted-foreground">
             <Users className="w-4 h-4" />
-            <span className="text-[10px] uppercase font-bold tracking-widest">Registered Users</span>
+            <span className="text-xs font-semibold ">Registered Users</span>
           </div>
           <h3 className="text-4xl font-light tracking-tight text-foreground transition-colors group-hover:text-primary">{totalUsers}</h3>
-          <p className="text-[9px] text-muted-foreground uppercase font-mono tracking-widest opacity-80">Community & health accounts</p>
+          <p className="text-xs text-muted-foreground font-mono opacity-80">Community & health accounts</p>
         </div>
 
         {/* Administrators */}
         <div className="space-y-2 group">
           <div className="flex items-center gap-2 text-muted-foreground">
             <Shield className="w-4 h-4" />
-            <span className="text-[10px] uppercase font-bold tracking-widest">System Administrators</span>
+            <span className="text-xs font-semibold ">System Administrators</span>
           </div>
           <h3 className="text-4xl font-light tracking-tight text-foreground transition-colors group-hover:text-primary">{adminCount}</h3>
-          <p className="text-[9px] text-muted-foreground uppercase font-mono tracking-widest opacity-80">Full administrative access</p>
+          <p className="text-xs text-muted-foreground font-mono opacity-80">Full administrative access</p>
         </div>
 
         {/* Medical Workers */}
         <div className="space-y-2 group">
           <div className="flex items-center gap-2 text-muted-foreground">
             <Activity className="w-4 h-4" />
-            <span className="text-[10px] uppercase font-bold tracking-widest">Medical Officers</span>
+            <span className="text-xs font-semibold ">Medical Officers</span>
           </div>
           <h3 className="text-4xl font-light tracking-tight text-foreground transition-colors group-hover:text-emerald-500">{workerCount}</h3>
-          <p className="text-[9px] text-muted-foreground uppercase font-mono tracking-widest opacity-80">Verifying outbreak datasets</p>
+          <p className="text-xs text-muted-foreground font-mono opacity-80">Verifying outbreak datasets</p>
         </div>
 
         {/* Node Verification Level */}
         <div className="space-y-2 group">
           <div className="flex items-center gap-2 text-muted-foreground">
-            <Fingerprint className={`w-4 h-4 ${pendingRequests > 0 ? 'text-amber-500 animate-pulse' : ''}`} />
-            <span className="text-[10px] uppercase font-bold tracking-widest">Role Requests</span>
+            <Fingerprint className={`w-4 h-4 ${pendingRequests > 0 ? 'text-amber-500 ' : ''}`} />
+            <span className="text-xs font-semibold ">Role Requests</span>
           </div>
           <h3 className="text-4xl font-light tracking-tight text-foreground transition-colors group-hover:text-amber-500">{pendingRequests}</h3>
-          <p className="text-[9px] text-muted-foreground uppercase font-mono tracking-widest opacity-80">Awaiting permission updates</p>
+          <p className="text-xs text-muted-foreground font-mono opacity-80">Awaiting permission updates</p>
         </div>
       </div>
 
       {/* Role Distribution visual statistics */}
       <div className="py-6 space-y-4">
         <div className="flex items-center justify-between text-xs">
-          <h4 className="font-bold uppercase tracking-wider text-[10px] text-muted-foreground flex items-center gap-1.5">
+          <h4 className="font-semibold text-xs text-muted-foreground flex items-center gap-1.5">
             <BarChart3 className="w-3.5 h-3.5 text-primary" /> Role Distribution Breakdown
           </h4>
           <span className="font-mono text-muted-foreground/80">{totalUsers} Total Registered Nodes</span>
@@ -273,7 +273,7 @@ export default function UserManagement() {
         </div>
 
         {/* Color Indicators Legend */}
-        <div className="flex items-center gap-6 flex-wrap pt-2 text-[10px] font-bold uppercase tracking-wider">
+        <div className="flex items-center gap-6 flex-wrap pt-2 text-xs font-semibold ">
           <div className="flex items-center gap-2 text-violet-500">
             <div className="w-1.5 h-1.5 rounded-full bg-violet-500" /> Admin ({adminCount})
           </div>
@@ -291,7 +291,7 @@ export default function UserManagement() {
         <CardHeader className="border-b border-border/40 bg-secondary/15 py-4 px-5">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div>
-              <CardTitle className="text-sm font-bold uppercase tracking-wider text-primary flex items-center gap-2">
+              <CardTitle className="text-sm font-semibold text-primary flex items-center gap-2">
                 <Lock className="w-4 h-4" /> User Access Management
               </CardTitle>
               <CardDescription className="text-xs text-muted-foreground mt-0.5">
@@ -321,8 +321,8 @@ export default function UserManagement() {
                 <button
                   type="button"
                   onClick={() => setRoleFilter("all")}
-                  className={`px-3 py-1.5 text-[9px] font-extrabold uppercase tracking-wider rounded-md transition-all ${
-                    roleFilter === "all"
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all ${
+ roleFilter === "all"
                       ? 'bg-primary text-primary-foreground shadow-sm'
                       : 'text-muted-foreground hover:text-foreground'
                   }`}
@@ -332,33 +332,33 @@ export default function UserManagement() {
                 <button
                   type="button"
                   onClick={() => setRoleFilter(ROLES.ADMIN)}
-                  className={`px-3 py-1.5 text-[9px] font-extrabold uppercase tracking-wider rounded-md transition-all ${
-                    roleFilter === ROLES.ADMIN
-                      ? 'bg-primary text-primary-foreground shadow-sm'
-                      : 'text-muted-foreground hover:text-foreground'
-                  }`}
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all ${
+ roleFilter === ROLES.ADMIN
+ ? 'bg-primary text-primary-foreground shadow-sm'
+ : 'text-muted-foreground hover:text-foreground'
+ }`}
                 >
                   Admins ({adminCount})
                 </button>
                 <button
                   type="button"
                   onClick={() => setRoleFilter(ROLES.HEALTH_WORKER)}
-                  className={`px-3 py-1.5 text-[9px] font-extrabold uppercase tracking-wider rounded-md transition-all ${
-                    roleFilter === ROLES.HEALTH_WORKER
-                      ? 'bg-primary text-primary-foreground shadow-sm'
-                      : 'text-muted-foreground hover:text-foreground'
-                  }`}
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all ${
+ roleFilter === ROLES.HEALTH_WORKER
+ ? 'bg-primary text-primary-foreground shadow-sm'
+ : 'text-muted-foreground hover:text-foreground'
+ }`}
                 >
                   Medical ({workerCount})
                 </button>
                 <button
                   type="button"
                   onClick={() => setRoleFilter(ROLES.PUBLIC_USER)}
-                  className={`px-3 py-1.5 text-[9px] font-extrabold uppercase tracking-wider rounded-md transition-all ${
-                    roleFilter === ROLES.PUBLIC_USER
-                      ? 'bg-primary text-primary-foreground shadow-sm'
-                      : 'text-muted-foreground hover:text-foreground'
-                  }`}
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all ${
+ roleFilter === ROLES.PUBLIC_USER
+ ? 'bg-primary text-primary-foreground shadow-sm'
+ : 'text-muted-foreground hover:text-foreground'
+ }`}
                 >
                   Public ({communityCount})
                 </button>
@@ -392,26 +392,26 @@ export default function UserManagement() {
                         </div>
                         {/* Active Green Dot Indicator */}
                         <span className="absolute -bottom-0.5 -right-0.5 flex h-3 w-3">
-                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                          <span className=" absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                           <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500 border-2 border-card"></span>
                         </span>
                       </div>
                       
                       <div className="min-w-0 space-y-1">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <h4 className="font-bold text-sm text-foreground tracking-tight">{u.name}</h4>
-                          <Badge variant="outline" className={`text-[8px] font-bold uppercase tracking-wider ${getRoleBadgeStyle(u.role)}`}>
+                          <h4 className="font-semibold text-sm text-foreground tracking-tight">{u.name}</h4>
+                          <Badge variant="outline" className={`text-[8px] font-semibold ${getRoleBadgeStyle(u.role)}`}>
                             {u.role.replace('-', ' ')}
                           </Badge>
                           
                           {hasPendingRequest && (
-                            <Badge className="text-[8px] font-extrabold uppercase bg-amber-500/10 text-amber-400 border border-amber-500/20 animate-pulse-subtle">
+                            <Badge className="text-[8px] font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20 animate-pulse-subtle">
                               Requested Role: {u.requestedRole.replace('-', ' ')}
                             </Badge>
                           )}
                         </div>
                         
-                        <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-4 text-[10px] text-muted-foreground/80 font-medium">
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-4 text-xs text-muted-foreground/80 font-medium">
                           <span className="flex items-center gap-1.5">
                             <Mail className="w-3.5 h-3.5 text-muted-foreground/50" /> {u.email}
                           </span>
@@ -426,7 +426,7 @@ export default function UserManagement() {
                             <Button
                               variant="outline"
                               size="sm"
-                              className="h-6 text-[9px] font-bold px-2 py-0 border-primary/30 text-primary hover:bg-primary/10 gap-1 rounded-lg"
+                              className="h-6 text-xs font-semibold px-2 py-0 border-primary/30 text-primary hover:bg-primary/10 gap-1 rounded-lg"
                               onClick={() => handleViewCredential(u._id, u.name)}
                               disabled={viewingDocId === u._id}
                             >
@@ -436,7 +436,7 @@ export default function UserManagement() {
                             <Button
                               variant="outline"
                               size="sm"
-                              className="h-6 text-[9px] font-bold px-2 py-0 border-emerald-500/40 text-emerald-500 hover:bg-emerald-500/10 gap-1 rounded-lg"
+                              className="h-6 text-xs font-semibold px-2 py-0 border-emerald-500/40 text-emerald-500 hover:bg-emerald-500/10 gap-1 rounded-lg"
                               onClick={() => handleVerifyStatus(u._id, 'verified')}
                               disabled={loadingId === u._id}
                             >
@@ -445,7 +445,7 @@ export default function UserManagement() {
                             <Button
                               variant="outline"
                               size="sm"
-                              className="h-6 text-[9px] font-bold px-2 py-0 border-rose-500/40 text-rose-500 hover:bg-rose-500/10 gap-1 rounded-lg"
+                              className="h-6 text-xs font-semibold px-2 py-0 border-rose-500/40 text-rose-500 hover:bg-rose-500/10 gap-1 rounded-lg"
                               onClick={() => handleVerifyStatus(u._id, 'rejected')}
                               disabled={loadingId === u._id}
                             >
@@ -460,14 +460,14 @@ export default function UserManagement() {
                     <div className="flex items-center gap-4 shrink-0 self-end md:self-auto">
                       {canEdit ? (
                         <div className="flex items-center gap-2 bg-secondary/50 p-2 rounded-xl border border-border/80 hover:border-primary/30 transition-colors shadow-sm">
-                          <span className="text-[9px] font-extrabold uppercase text-muted-foreground/60 tracking-wider pl-1 flex items-center gap-1">
+                          <span className="text-xs font-semibold text-muted-foreground/60 pl-1 flex items-center gap-1">
                             <Key className="w-3.5 h-3.5" /> Reassign
                           </span>
                           <select
                             disabled={loadingId === u._id}
                             value={u.role}
                             onChange={(e) => handleRoleChange(u._id, e.target.value)}
-                            className="h-8 rounded-lg bg-card border border-border px-2 text-xs font-bold text-foreground focus:ring-1 focus:ring-primary outline-none cursor-pointer hover:border-primary/50 transition-all"
+                            className="h-8 rounded-lg bg-card border border-border px-2 text-xs font-semibold text-foreground focus:ring-1 focus:ring-primary outline-none cursor-pointer hover:border-primary/50 transition-all"
                           >
                             <option value={u.role} disabled>Choose authority level...</option>
                             {availableRoles.map(r => (
@@ -483,7 +483,7 @@ export default function UserManagement() {
                       ) : (
                         <div className="text-right flex items-center gap-1.5 bg-secondary/25 py-1.5 px-3 rounded-lg border border-border/40">
                           <CheckCircle className="w-3 h-3 text-muted-foreground/60" />
-                          <span className="text-[9px] font-bold uppercase text-muted-foreground/60 tracking-wider">
+                          <span className="text-xs font-semibold text-muted-foreground/60 ">
                             Immutable Permission Node
                           </span>
                         </div>
@@ -496,7 +496,7 @@ export default function UserManagement() {
               {filteredUsers.length === 0 && (
                 <div className="text-center py-20 flex flex-col items-center justify-center opacity-40">
                   <UserIcon className="w-10 h-10 text-muted-foreground mb-3" />
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">No users matched your search</p>
+                  <p className="text-xs font-semibold text-muted-foreground">No users matched your search</p>
                 </div>
               )}
             </AnimatePresence>

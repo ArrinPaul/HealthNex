@@ -727,12 +727,12 @@ export default function DashboardPage() {
               {/* Status Badge */}
               <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                <span className="text-[11px] font-semibold tracking-wide uppercase">Integrated Disease Surveillance Network</span>
+                <span className="text-xs font-semibold ">Integrated Disease Surveillance Network</span>
               </div>
               
               {/* Title & Role-Aware Subtitle */}
               <div>
-                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+                <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
                   {user?.role === ROLES.PUBLIC_USER
                     ? 'Public Health Advisory & Outbreak Surveillance'
                     : user?.role === ROLES.HEALTH_WORKER
@@ -801,7 +801,7 @@ export default function DashboardPage() {
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-56">
-                    <DropdownMenuLabel className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+                    <DropdownMenuLabel className="text-xs font-semibold text-muted-foreground ">
                       Simulation & Seed Tools
                     </DropdownMenuLabel>
                     <DropdownMenuSeparator />
@@ -863,7 +863,7 @@ export default function DashboardPage() {
           <div className="flex flex-wrap items-center gap-4">
             {/* Filter Category */}
             <div className="flex items-center gap-2 bg-card p-1 rounded-xl border border-border/50 shadow-sm">
-              <span className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider px-2 flex items-center gap-1.5">
+              <span className="text-xs text-muted-foreground font-semibold px-2 flex items-center gap-1.5">
                 <Filter className="w-3 h-3" /> Category:
               </span>
               <div className="flex gap-1 flex-wrap">
@@ -874,9 +874,9 @@ export default function DashboardPage() {
                       setSelectedDiseaseFilter(cat);
                       setSelectedHotspot(null);
                     }}
-                    className={`text-[10px] px-2.5 py-1 rounded-lg uppercase tracking-wide font-extrabold transition-all border ${
-                      selectedDiseaseFilter === cat 
-                        ? "bg-primary text-primary-foreground border-primary shadow-sm" 
+                    className={`text-xs px-2.5 py-1 rounded-lg font-semibold transition-all border ${
+ selectedDiseaseFilter === cat 
+ ? "bg-primary text-primary-foreground border-primary shadow-sm" 
                         : "bg-secondary text-muted-foreground border-transparent hover:bg-muted"
                     }`}
                   >
@@ -888,7 +888,7 @@ export default function DashboardPage() {
 
             {/* Filter Severity */}
             <div className="flex items-center gap-2 bg-card p-1 rounded-xl border border-border/50 shadow-sm">
-              <span className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider px-2 flex items-center gap-1.5">
+              <span className="text-xs text-muted-foreground font-semibold px-2 flex items-center gap-1.5">
                 <Sliders className="w-3 h-3" /> Severity:
               </span>
               <div className="flex gap-1 flex-wrap">
@@ -899,9 +899,9 @@ export default function DashboardPage() {
                       setSelectedSeverityFilter(sev);
                       setSelectedHotspot(null);
                     }}
-                    className={`text-[10px] px-2.5 py-1 rounded-lg uppercase tracking-wide font-extrabold transition-all border ${
-                      selectedSeverityFilter === sev 
-                        ? "bg-primary text-primary-foreground border-primary shadow-sm" 
+                    className={`text-xs px-2.5 py-1 rounded-lg font-semibold transition-all border ${
+ selectedSeverityFilter === sev 
+ ? "bg-primary text-primary-foreground border-primary shadow-sm" 
                         : "bg-secondary text-muted-foreground border-transparent hover:bg-muted"
                     }`}
                   >
@@ -912,9 +912,9 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 text-[11px] font-medium text-muted-foreground bg-card px-3 py-1.5 rounded-lg border border-border/70">
+          <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground bg-card px-3 py-1.5 rounded-lg border border-border/70">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-            <span className="uppercase tracking-wider text-[10px] font-semibold text-foreground">
+            <span className=" text-xs font-semibold text-foreground">
               {user?.role === ROLES.ADMIN
                 ? 'Role: System Administrator'
                 : user?.role === ROLES.HEALTH_WORKER
@@ -944,10 +944,10 @@ export default function DashboardPage() {
               <div className="p-4 border-b border-border/60 flex items-center justify-between shrink-0 bg-secondary/30">
                 <div className="flex items-center gap-2">
                   <MapIcon className="w-4 h-4 text-primary" />
-                  <h3 className="text-sm font-bold text-foreground">Spatial Hazard Projection Map</h3>
+                  <h3 className="text-sm font-semibold text-foreground">Spatial Hazard Projection Map</h3>
                 </div>
                 
-                <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
+                <div className="flex items-center gap-2 text-xs text-muted-foreground">
                   <div className="flex items-center gap-1">
                     <div className="w-2.5 h-2.5 rounded-full bg-[#ef4444]" /> Critical
                   </div>
@@ -993,53 +993,53 @@ export default function DashboardPage() {
 
                   <div className="mb-4 pb-3 border-b border-border/40">
                     <div className="flex items-center gap-1.5 mb-1">
-                      <span className={`text-[8px] font-extrabold px-2 py-0.5 rounded-full uppercase ${
-                        inspectedNode.severity === 'critical' ? 'bg-red-500/15 text-red-500' :
-                        inspectedNode.severity === 'high' ? 'bg-amber-500/15 text-amber-500' :
-                        'bg-emerald-500/15 text-emerald-500'
-                      }`}>
+                      <span className={`text-[8px] font-semibold px-2 py-0.5 rounded-full ${
+ inspectedNode.severity === 'critical' ? 'bg-red-500/15 text-red-500' :
+ inspectedNode.severity === 'high' ? 'bg-amber-500/15 text-amber-500' :
+ 'bg-emerald-500/15 text-emerald-500'
+ }`}>
                         {inspectedNode.severity} ALERT
                       </span>
                     </div>
-                    <h3 className="text-lg font-bold text-foreground">{inspectedNode.location}</h3>
+                    <h3 className="text-lg font-semibold text-foreground">{inspectedNode.location}</h3>
                   </div>
 
                   <div className="space-y-3 flex-1 overflow-y-auto mb-4 scrollbar-thin text-xs">
                     <div className="grid grid-cols-2 gap-2 bg-secondary/45 p-3 rounded-xl border border-border/55">
                       <div>
-                        <span className="text-[10px] text-muted-foreground block font-bold">DISEASE</span>
-                        <span className="font-bold text-foreground">{inspectedNode.disease}</span>
+                        <span className="text-xs text-muted-foreground block font-semibold">DISEASE</span>
+                        <span className="font-semibold text-foreground">{inspectedNode.disease}</span>
                       </div>
                       <div>
-                        <span className="text-[10px] text-muted-foreground block font-bold">CASES</span>
-                        <span className="font-bold text-foreground">{inspectedNode.cases} active</span>
+                        <span className="text-xs text-muted-foreground block font-semibold">CASES</span>
+                        <span className="font-semibold text-foreground">{inspectedNode.cases} active</span>
                       </div>
                     </div>
 
                     {/* Real-Time Climate Metrics */}
                     <div className="bg-primary/5 border border-primary/15 p-3 rounded-xl">
-                      <span className="text-[10px] text-primary block font-bold uppercase tracking-wider mb-1.5 flex items-center gap-1.5 font-sans">
+                      <span className="text-xs text-primary block font-semibold mb-1.5 flex items-center gap-1.5 font-sans">
                         <Droplet className="w-3.5 h-3.5" /> Environmental Conditions (Live)
                       </span>
                       {weatherLoading ? (
-                        <div className="text-[9px] text-muted-foreground animate-pulse font-mono">Loading weather data...</div>
+                        <div className="text-xs text-muted-foreground animate-pulse font-mono">Loading weather data...</div>
                       ) : nodeWeather ? (
-                        <div className="grid grid-cols-2 gap-2 text-[10px] font-mono text-foreground font-semibold">
-                          <div>Temp: <span className="text-primary font-bold">{nodeWeather.current.temperature}°C</span></div>
-                          <div>Humidity: <span className="text-primary font-bold">{nodeWeather.current.humidity}%</span></div>
-                          <div className="col-span-2">Condition: <span className="text-primary font-bold">{nodeWeather.current.condition}</span></div>
+                        <div className="grid grid-cols-2 gap-2 text-xs font-mono text-foreground font-semibold">
+                          <div>Temp: <span className="text-primary font-semibold">{nodeWeather.current.temperature}°C</span></div>
+                          <div>Humidity: <span className="text-primary font-semibold">{nodeWeather.current.humidity}%</span></div>
+                          <div className="col-span-2">Condition: <span className="text-primary font-semibold">{nodeWeather.current.condition}</span></div>
                         </div>
                       ) : (
-                        <div className="text-[9px] text-muted-foreground italic font-mono">Weather data unavailable</div>
+                        <div className="text-xs text-muted-foreground font-mono">Weather data unavailable</div>
                       )}
                     </div>
 
                     {/* Node logs / timeline updates */}
                     <div>
-                      <span className="text-[10px] font-bold text-muted-foreground uppercase block mb-1.5">Action Log Logbook</span>
-                      <div className="space-y-1.5 font-mono text-[9px] text-muted-foreground">
+                      <span className="text-xs font-semibold text-muted-foreground block mb-1.5">Action Log Logbook</span>
+                      <div className="space-y-1.5 font-mono text-xs text-muted-foreground">
                         {(nodeLogs[inspectedNode.id] || []).length === 0 ? (
-                          <div className="italic text-muted-foreground/60 py-2">No comments logged for this outbreak yet.</div>
+                          <div className=" text-muted-foreground/60 py-2">No comments logged for this outbreak yet.</div>
                         ) : (
                           nodeLogs[inspectedNode.id].map((log, index) => (
                             <div key={index} className="p-1.5 rounded bg-secondary/30 border border-border/40">
@@ -1054,7 +1054,7 @@ export default function DashboardPage() {
                   {/* Role-Gated Action Controls */}
                   {user?.role === ROLES.PUBLIC_USER ? (
                     <div className="mt-auto pt-3 border-t border-border/40 text-center">
-                      <div className="p-2.5 rounded-xl bg-primary/5 border border-primary/15 text-[11px] text-muted-foreground flex items-center justify-center gap-2">
+                      <div className="p-2.5 rounded-xl bg-primary/5 border border-primary/15 text-xs text-muted-foreground flex items-center justify-center gap-2">
                         <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0" />
                         <span>Active public health advisory monitored by IDSP rapid response authorities.</span>
                       </div>
@@ -1068,7 +1068,7 @@ export default function DashboardPage() {
                           placeholder="Log new countermeasure..."
                           className="flex-1 bg-secondary border border-border px-3 py-2 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-primary text-foreground placeholder:text-muted-foreground"
                         />
-                        <Button type="submit" className="h-8 px-3 rounded-xl text-[10px] font-bold bg-primary text-primary-foreground shrink-0">
+                        <Button type="submit" className="h-8 px-3 rounded-xl text-xs font-semibold bg-primary text-primary-foreground shrink-0">
                           Log
                         </Button>
                       </div>
@@ -1077,14 +1077,14 @@ export default function DashboardPage() {
                         <button
                           type="button"
                           onClick={() => handleResolveIncident(inspectedNode.id, inspectedNode.location)}
-                          className="flex-1 py-2 rounded-xl bg-emerald-500 text-white font-bold text-[10px] text-center hover:bg-emerald-600 transition-all"
+                          className="flex-1 py-2 rounded-xl bg-emerald-500 text-white font-semibold text-xs text-center hover:bg-emerald-600 transition-all"
                         >
                           Contain outbreak
                         </button>
                         <button
                           type="button"
                           onClick={() => handleEscalateIncident(inspectedNode.id, inspectedNode.location)}
-                          className="flex-1 py-2 rounded-xl bg-secondary hover:bg-secondary/80 border border-border font-bold text-[10px] text-center text-foreground transition-all"
+                          className="flex-1 py-2 rounded-xl bg-secondary hover:bg-secondary/80 border border-border font-semibold text-xs text-center text-foreground transition-all"
                         >
                           {escalatedList.includes(inspectedNode.id) ? "De-escalate" : "Escalate Warnings"}
                         </button>
@@ -1104,14 +1104,14 @@ export default function DashboardPage() {
                   <div className="flex items-center gap-2 mb-4 border-b border-border/40 pb-3 justify-between">
                     <div className="flex items-center gap-2">
                       <Activity className="w-4.5 h-4.5 text-primary" />
-                      <h3 className="text-sm font-bold text-foreground">Incident Directory</h3>
+                      <h3 className="text-sm font-semibold text-foreground">Incident Directory</h3>
                     </div>
-                    <span className="text-[10px] font-mono text-muted-foreground uppercase">{activeHotspots.length} Nodes</span>
+                    <span className="text-xs font-mono text-muted-foreground ">{activeHotspots.length} Nodes</span>
                   </div>
                   
                   <div className="space-y-2.5 overflow-y-auto flex-1 pr-1 text-left scrollbar-thin">
                     {activeHotspots.length === 0 ? (
-                      <div className="text-center text-xs text-muted-foreground py-10 italic">
+                      <div className="text-center text-xs text-muted-foreground py-10 ">
                         No active reports found matching filters.
                       </div>
                     ) : (
@@ -1127,8 +1127,8 @@ export default function DashboardPage() {
                               setInspectedNodeId(hotspot.id);
                             }}
                             className={`p-3 rounded-xl border text-left cursor-pointer transition-all relative overflow-hidden group/item ${
-                              isEscalated 
-                                ? "bg-red-500/5 border-red-500/40 shadow-sm animate-pulse-subtle" 
+ isEscalated 
+ ? "bg-red-500/5 border-red-500/40 shadow-sm animate-pulse-subtle" 
                                 : isSelected
                                 ? "border-primary bg-primary/5 shadow-sm"
                                 : "border-border/60 bg-secondary/20 hover:bg-secondary/50 hover:border-border"
@@ -1139,25 +1139,25 @@ export default function DashboardPage() {
                             )}
 
                             <div className="flex justify-between items-start gap-2 mb-1">
-                              <span className="text-xs font-bold text-foreground">
+                              <span className="text-xs font-semibold text-foreground">
                                 {hotspot.location}
                               </span>
-                              <span className={`text-[8px] font-extrabold px-1.5 py-0.25 rounded uppercase leading-normal ${
-                                hotspot.severity === 'critical' ? 'bg-red-500/15 text-red-500' :
-                                hotspot.severity === 'high' ? 'bg-amber-500/15 text-amber-500' :
-                                'bg-emerald-500/15 text-emerald-500'
-                              }`}>
+                              <span className={`text-[8px] font-semibold px-1.5 py-0.25 rounded leading-normal ${
+ hotspot.severity === 'critical' ? 'bg-red-500/15 text-red-500' :
+ hotspot.severity === 'high' ? 'bg-amber-500/15 text-amber-500' :
+ 'bg-emerald-500/15 text-emerald-500'
+ }`}>
                                 {hotspot.severity}
                               </span>
                             </div>
                             
-                            <div className="flex justify-between items-center text-[10px] text-muted-foreground">
+                            <div className="flex justify-between items-center text-xs text-muted-foreground">
                               <span>{hotspot.disease}</span>
-                              <span className="font-mono font-bold text-foreground">{hotspot.cases} cases</span>
+                              <span className="font-mono font-semibold text-foreground">{hotspot.cases} cases</span>
                             </div>
 
                             {/* View Details hover trigger */}
-                            <div className="mt-2.5 pt-2 border-t border-border/30 flex justify-between items-center text-[9px] font-bold text-primary opacity-0 group-hover/item:opacity-100 transition-opacity">
+                            <div className="mt-2.5 pt-2 border-t border-border/30 flex justify-between items-center text-xs font-semibold text-primary opacity-0 group-hover/item:opacity-100 transition-opacity">
                               <span>Inspect Node Details</span>
                               <Eye className="w-3.5 h-3.5 text-primary" />
                             </div>
@@ -1177,27 +1177,27 @@ export default function DashboardPage() {
           <div className="bg-card/70 border border-amber-500/30 backdrop-blur-md rounded-2xl p-5 md:p-6 shadow-sm mb-6">
             <div className="flex items-center gap-2 mb-4">
               <ShieldAlert className="w-5 h-5 text-amber-500" />
-              <h3 className="text-sm font-bold text-foreground">Community Moderation Queue (Pending User Reports)</h3>
+              <h3 className="text-sm font-semibold text-foreground">Community Moderation Queue (Pending User Reports)</h3>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {pendingOutbreaks.map((pending: any) => (
                 <div key={pending._id} className="p-4 rounded-xl border border-border/60 bg-secondary/20 relative">
                   <div className="flex justify-between items-start mb-2">
-                    <span className="text-xs font-bold text-foreground">
+                    <span className="text-xs font-semibold text-foreground">
                       {pending.location}
                     </span>
-                    <span className="text-[10px] font-extrabold px-1.5 py-0.25 rounded bg-amber-500/15 text-amber-500 uppercase">
+                    <span className="text-xs font-semibold px-1.5 py-0.25 rounded bg-amber-500/15 text-amber-500 ">
                       PENDING
                     </span>
                   </div>
-                  <div className="text-[11px] text-muted-foreground mb-3 space-y-1">
+                  <div className="text-xs text-muted-foreground mb-3 space-y-1">
                     <div><span className="font-semibold">Disease:</span> {pending.disease}</div>
                     <div><span className="font-semibold">Reported Cases:</span> {pending.cases}</div>
                     {pending.notes && <div><span className="font-semibold">Notes:</span> {pending.notes}</div>}
                   </div>
                   <Button 
                     onClick={() => handleApprovePending(pending._id)}
-                    className="w-full h-8 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-500 text-[10px] font-bold border border-emerald-500/30"
+                    className="w-full h-8 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-500 text-xs font-semibold border border-emerald-500/30"
                   >
                     <Check className="w-3.5 h-3.5 mr-1" />
                     Approve & Merge to Map
@@ -1222,7 +1222,7 @@ export default function DashboardPage() {
             {user?.role === ROLES.PUBLIC_USER ? (
               <div className="bg-card border border-border rounded-2xl p-5 flex flex-col shadow-lg flex-1 min-h-[300px] justify-between">
                 <div>
-                  <div className="flex items-center gap-2 mb-3 border-b border-border/40 pb-3 text-xs font-bold text-foreground">
+                  <div className="flex items-center gap-2 mb-3 border-b border-border/40 pb-3 text-xs font-semibold text-foreground">
                     <ShieldCheck className="w-4 h-4 text-emerald-500" />
                     <span>Citizen Public Health Guidance</span>
                   </div>
@@ -1232,17 +1232,17 @@ export default function DashboardPage() {
                   <div className="space-y-2.5">
                     <div className="p-3 rounded-xl bg-destructive/10 border border-destructive/20 flex items-center justify-between">
                       <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-lg bg-destructive/20 text-destructive flex items-center justify-center font-bold text-xs">
+                        <div className="w-8 h-8 rounded-lg bg-destructive/20 text-destructive flex items-center justify-center font-semibold text-xs">
                           108
                         </div>
                         <div>
-                          <span className="text-xs font-bold text-foreground block">Emergency Dispatch</span>
-                          <span className="text-[10px] text-muted-foreground">National Ambulance Helpline</span>
+                          <span className="text-xs font-semibold text-foreground block">Emergency Dispatch</span>
+                          <span className="text-xs text-muted-foreground">National Ambulance Helpline</span>
                         </div>
                       </div>
                       <a 
                         href="tel:108"
-                        className="px-2.5 py-1 rounded-lg bg-destructive text-white text-[10px] font-bold hover:bg-destructive/90 transition-all shadow-xs"
+                        className="px-2.5 py-1 rounded-lg bg-destructive text-white text-xs font-semibold hover:bg-destructive/90 transition-all shadow-xs"
                       >
                         Call 108
                       </a>
@@ -1257,7 +1257,7 @@ export default function DashboardPage() {
                         <Bot className="w-4 h-4 text-primary" />
                         <div>
                           <span className="text-xs font-semibold text-foreground block">Health Assistant AI</span>
-                          <span className="text-[10px] text-muted-foreground">General wellness inquiries</span>
+                          <span className="text-xs text-muted-foreground">General wellness inquiries</span>
                         </div>
                       </div>
                       <ArrowRight className="w-3.5 h-3.5 text-muted-foreground" />
@@ -1272,7 +1272,7 @@ export default function DashboardPage() {
                         <Activity className="w-4 h-4 text-violet-400" />
                         <div>
                           <span className="text-xs font-semibold text-foreground block">Symptom Triage</span>
-                          <span className="text-[10px] text-muted-foreground">Assess severity & guidance</span>
+                          <span className="text-xs text-muted-foreground">Assess severity & guidance</span>
                         </div>
                       </div>
                       <ArrowRight className="w-3.5 h-3.5 text-muted-foreground" />
@@ -1287,21 +1287,21 @@ export default function DashboardPage() {
                         <FileText className="w-4 h-4 text-emerald-400" />
                         <div>
                           <span className="text-xs font-semibold text-foreground block">Health Education</span>
-                          <span className="text-[10px] text-muted-foreground">Disease prevention guides</span>
+                          <span className="text-xs text-muted-foreground">Disease prevention guides</span>
                         </div>
                       </div>
                       <ArrowRight className="w-3.5 h-3.5 text-muted-foreground" />
                     </button>
                   </div>
                 </div>
-                <div className="pt-3 border-t border-border/30 text-[10px] text-muted-foreground text-center">
+                <div className="pt-3 border-t border-border/30 text-xs text-muted-foreground text-center">
                   Verified public health information compliant with NDHM standards
                 </div>
               </div>
             ) : (
               <div className="bg-card border border-border rounded-2xl p-5 flex flex-col shadow-lg flex-1 min-h-[300px]">
                 <div className="flex items-center justify-between mb-4 border-b border-border/40 pb-3">
-                  <div className="flex items-center gap-2 text-xs font-bold text-foreground">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-foreground">
                     <TerminalIcon className="w-4 h-4 text-primary" /> AI Analysis Console
                   </div>
                   
@@ -1310,8 +1310,8 @@ export default function DashboardPage() {
                     onClick={triggerAudioScanner}
                     disabled={isRecording}
                     className={`w-7 h-7 rounded-lg flex items-center justify-center border transition-all ${
-                      isRecording 
-                        ? "bg-red-500 border-red-500 text-white animate-pulse" 
+ isRecording 
+ ? "bg-red-500 border-red-500 text-white " 
                         : "bg-secondary hover:bg-secondary/80 border-border text-muted-foreground hover:text-foreground"
                     }`}
                     title="Simulate Voice Report Ingestion"
@@ -1320,7 +1320,7 @@ export default function DashboardPage() {
                   </button>
                 </div>
                 
-                <div className="flex-1 bg-secondary/40 rounded-xl border border-border p-4 font-mono text-[10px] text-muted-foreground flex flex-col justify-between h-[160px]">
+                <div className="flex-1 bg-secondary/40 rounded-xl border border-border p-4 font-mono text-xs text-muted-foreground flex flex-col justify-between h-[160px]">
                   <div className="overflow-y-auto space-y-1.5 max-h-[140px] pr-1 scrollbar-thin">
                     {terminalLogs.map((log, i) => (
                       <div key={i} className="whitespace-pre-wrap leading-relaxed">
@@ -1331,12 +1331,12 @@ export default function DashboardPage() {
                   </div>
                   
                   <form onSubmit={handleTerminalSubmit} className="mt-3 pt-3 border-t border-border/40 flex items-center gap-2">
-                    <span className="text-primary font-bold">{`>`}</span>
+                    <span className="text-primary font-semibold">{`>`}</span>
                     <input
                       value={terminalInput}
                       onChange={(e) => setTerminalInput(e.target.value)}
                       placeholder="type directive..."
-                      className="flex-1 bg-transparent text-[10px] text-foreground focus:outline-none focus:ring-0 placeholder:text-muted-foreground/60 border-none p-0"
+                      className="flex-1 bg-transparent text-xs text-foreground focus:outline-none focus:ring-0 placeholder:text-muted-foreground/60 border-none p-0"
                     />
                     <button type="submit" className="text-primary hover:text-primary-foreground p-1 transition-all">
                       <Send className="w-3.5 h-3.5" />
@@ -1353,7 +1353,7 @@ export default function DashboardPage() {
           <div className="lg:col-span-6 bg-card border border-border rounded-2xl p-6 shadow-lg flex flex-col h-[300px]">
              <div className="flex items-center gap-2 mb-4 border-b border-border/40 pb-3">
                <Activity className="w-4.5 h-4.5 text-violet-400" />
-               <h3 className="text-sm font-bold text-foreground">Incidents Ratio</h3>
+               <h3 className="text-sm font-semibold text-foreground">Incidents Ratio</h3>
              </div>
              <div className="flex-1 min-h-0">
                 <DistributionSection compact distributionData={getDynamicDistribution()} />
@@ -1368,19 +1368,19 @@ export default function DashboardPage() {
                   {(user?.role === ROLES.ADMIN || user?.role === ROLES.HEALTH_WORKER) && (
                     <button 
                       onClick={() => setConfigTab("hud")}
-                      className={`font-bold pb-1 border-b-2 transition-all ${configTab === 'hud' ? 'border-primary text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground'}`}
+                      className={`font-semibold pb-1 border-b-2 transition-all ${configTab === 'hud' ? 'border-primary text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground'}`}
                     >
                       Sensory Config
                     </button>
                   )}
                   <button 
                     onClick={() => setConfigTab("who")}
-                    className={`font-bold pb-1 border-b-2 transition-all ${configTab === 'who' ? 'border-primary text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground'}`}
+                    className={`font-semibold pb-1 border-b-2 transition-all ${configTab === 'who' ? 'border-primary text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground'}`}
                   >
                     WHO Feed (IND)
                   </button>
                 </div>
-                <span className="text-[9px] font-mono text-muted-foreground uppercase">{configTab === 'hud' ? 'HUD CONTROL' : 'PUBLIC HEALTH DATA'}</span>
+                <span className="text-xs font-mono text-muted-foreground ">{configTab === 'hud' ? 'HUD CONTROL' : 'PUBLIC HEALTH DATA'}</span>
               </div>
               
               {configTab === 'hud' ? (
@@ -1428,11 +1428,11 @@ export default function DashboardPage() {
               ) : (
                 <div className="space-y-3 pt-1 text-xs">
                   <div className="flex justify-between items-center bg-secondary/30 p-1.5 rounded-lg border border-border/30">
-                    <span className="text-[10px] text-muted-foreground uppercase font-bold">Select Disease</span>
+                    <span className="text-xs text-muted-foreground font-semibold">Select Disease</span>
                     <select 
                       value={whoDisease}
                       onChange={(e) => setWhoDisease(e.target.value)}
-                      className="bg-background border border-border rounded px-2 py-1 text-[10px] text-foreground focus:outline-none"
+                      className="bg-background border border-border rounded px-2 py-1 text-xs text-foreground focus:outline-none"
                     >
                       <option value="cholera">Cholera cases</option>
                       <option value="malaria">Malaria cases</option>
@@ -1441,14 +1441,14 @@ export default function DashboardPage() {
                   
                   <div className="h-[120px] overflow-y-auto space-y-1.5 scrollbar-thin pr-1 text-left">
                     {whoLoading ? (
-                      <div className="text-center text-muted-foreground py-6 animate-pulse text-[10px]">Loading WHO Feed...</div>
+                      <div className="text-center text-muted-foreground py-6 animate-pulse text-xs">Loading WHO Feed...</div>
                     ) : whoRecords.length === 0 ? (
-                      <div className="text-center text-muted-foreground py-6 italic text-[10px]">No WHO records found.</div>
+                      <div className="text-center text-muted-foreground py-6 text-xs">No WHO records found.</div>
                     ) : (
                       whoRecords.map((r, i) => (
-                        <div key={i} className="flex justify-between items-center py-1 border-b border-border/20 text-[10px] font-mono">
+                        <div key={i} className="flex justify-between items-center py-1 border-b border-border/20 text-xs font-mono">
                           <span className="text-muted-foreground font-semibold">Year {r.year}</span>
-                          <span className="text-foreground font-bold">{r.cases.toLocaleString()} cases</span>
+                          <span className="text-foreground font-semibold">{r.cases.toLocaleString()} cases</span>
                         </div>
                       ))
                     )}
@@ -1457,7 +1457,7 @@ export default function DashboardPage() {
               )}
             </div>
             
-            <div className="text-[10px] text-muted-foreground uppercase font-semibold tracking-wider pt-4 border-t border-border/40 mt-6 flex justify-between items-center">
+            <div className="text-xs text-muted-foreground font-semibold pt-4 border-t border-border/40 mt-6 flex justify-between items-center">
               <span>Data synced</span>
               <span className="text-emerald-500">● Live</span>
             </div>
@@ -1481,7 +1481,7 @@ export default function DashboardPage() {
                   <X className="w-5 h-5" />
                 </button>
                 
-                <h3 className="text-xl font-bold mb-1.5 flex items-center gap-2">
+                <h3 className="text-xl font-semibold mb-1.5 flex items-center gap-2">
                   <AlertOctagon className="w-5.5 h-5.5 text-primary" /> Simulated Case Report (Sandbox)
                 </h3>
                 <p className="text-xs text-muted-foreground mb-6">
@@ -1490,7 +1490,7 @@ export default function DashboardPage() {
 
                 <form onSubmit={submitSimulationForm} className="space-y-4">
                   <div>
-                    <label className="text-[10px] uppercase font-bold text-muted-foreground block mb-1">Disease</label>
+                    <label className="text-xs font-semibold text-muted-foreground block mb-1">Disease</label>
                     <select
                       value={mockForm.disease}
                       onChange={(e) => setMockForm(prev => ({ ...prev, disease: e.target.value }))}
@@ -1506,7 +1506,7 @@ export default function DashboardPage() {
 
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="text-[10px] uppercase font-bold text-muted-foreground block mb-1">Cases Count</label>
+                      <label className="text-xs font-semibold text-muted-foreground block mb-1">Cases Count</label>
                       <input
                         type="number"
                         value={mockForm.cases}
@@ -1515,7 +1515,7 @@ export default function DashboardPage() {
                       />
                     </div>
                     <div>
-                      <label className="text-[10px] uppercase font-bold text-muted-foreground block mb-1">Severity</label>
+                      <label className="text-xs font-semibold text-muted-foreground block mb-1">Severity</label>
                       <select
                         value={mockForm.severity}
                         onChange={(e) => setMockForm(prev => ({ ...prev, severity: e.target.value }))}
@@ -1531,7 +1531,7 @@ export default function DashboardPage() {
 
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="text-[10px] uppercase font-bold text-muted-foreground block mb-1">State</label>
+                      <label className="text-xs font-semibold text-muted-foreground block mb-1">State</label>
                       <select
                         value={selectedState}
                         onChange={(e) => handleStateChange(e.target.value)}
@@ -1543,7 +1543,7 @@ export default function DashboardPage() {
                       </select>
                     </div>
                     <div>
-                      <label className="text-[10px] uppercase font-bold text-muted-foreground block mb-1">District / City</label>
+                      <label className="text-xs font-semibold text-muted-foreground block mb-1">District / City</label>
                       <select
                         value={selectedDistrict}
                         onChange={(e) => handleDistrictChange(e.target.value)}
@@ -1557,7 +1557,7 @@ export default function DashboardPage() {
                   </div>
 
                   <div>
-                    <label className="text-[10px] uppercase font-bold text-muted-foreground block mb-1">Target Location Label</label>
+                    <label className="text-xs font-semibold text-muted-foreground block mb-1">Target Location Label</label>
                     <input
                       type="text"
                       value={mockForm.location}
@@ -1568,7 +1568,7 @@ export default function DashboardPage() {
 
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="text-[10px] uppercase font-bold text-muted-foreground block mb-1">Latitude</label>
+                      <label className="text-xs font-semibold text-muted-foreground block mb-1">Latitude</label>
                       <input
                         type="number"
                         step="0.0001"
@@ -1578,7 +1578,7 @@ export default function DashboardPage() {
                       />
                     </div>
                     <div>
-                      <label className="text-[10px] uppercase font-bold text-muted-foreground block mb-1">Longitude</label>
+                      <label className="text-xs font-semibold text-muted-foreground block mb-1">Longitude</label>
                       <input
                         type="number"
                         step="0.0001"
@@ -1594,13 +1594,13 @@ export default function DashboardPage() {
                       type="button" 
                       variant="outline" 
                       onClick={() => setIsSimulateOpen(false)}
-                      className="flex-1 h-11 rounded-xl text-sm font-bold border-border"
+                      className="flex-1 h-11 rounded-xl text-sm font-semibold border-border"
                     >
                       Cancel
                     </Button>
                     <Button 
                       type="submit" 
-                      className="flex-1 h-11 rounded-xl text-sm font-bold bg-primary text-primary-foreground shadow-lg"
+                      className="flex-1 h-11 rounded-xl text-sm font-semibold bg-primary text-primary-foreground shadow-lg"
                     >
                       Report Case
                     </Button>

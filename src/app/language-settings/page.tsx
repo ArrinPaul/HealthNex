@@ -47,7 +47,7 @@ export default function LanguageSettingsPage() {
         <div className="flex items-center gap-3">
           <Languages className="w-6 h-6 text-primary" />
           <div>
-            <h1 className="text-2xl font-bold tracking-tight">Language Settings</h1>
+            <h1 className="text-2xl font-semibold tracking-tight">Language Settings</h1>
             <p className="text-sm text-muted-foreground">Customize your language and voice preferences</p>
           </div>
         </div>
@@ -67,10 +67,10 @@ export default function LanguageSettingsPage() {
                   key={lang.code}
                   onClick={() => setLanguage(lang.code)}
                   className={`flex items-center gap-3 p-4 rounded-xl border text-left transition-all ${
-                    language === lang.code
-                      ? 'bg-primary/10 border-primary shadow-sm'
-                      : 'bg-secondary border-border hover:border-primary/40'
-                  }`}
+ language === lang.code
+ ? 'bg-primary/10 border-primary shadow-sm'
+ : 'bg-secondary border-border hover:border-primary/40'
+ }`}
                 >
                   <span className="text-2xl">{lang.flag}</span>
                   <div className="flex-1">
@@ -81,7 +81,7 @@ export default function LanguageSettingsPage() {
                     <Check className="w-4 h-4 text-primary shrink-0" />
                   )}
                   {lang.status === 'beta' && (
-                    <Badge variant="outline" className="text-[10px] shrink-0">Beta</Badge>
+                    <Badge variant="outline" className="text-xs shrink-0">Beta</Badge>
                   )}
                 </button>
               ))}

@@ -36,13 +36,13 @@ const MetricCard = ({ label, value, unit, icon: Icon, color, subtext }: any) => 
           <div className={`w-9 h-9 rounded-lg flex items-center justify-center bg-secondary`}>
              <Icon className={`w-5 h-5 ${color}`} />
           </div>
-          <div className="text-[10px] text-muted-foreground font-mono">
+          <div className="text-xs text-muted-foreground font-mono">
              {subtext}
           </div>
        </div>
        <div className="space-y-1 pl-1">
-          <p className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">{label}</p>
-          <h3 className="text-2xl font-bold tracking-tight">{value} <span className="text-xs font-normal opacity-40">{unit}</span></h3>
+          <p className="text-xs font-semibold text-muted-foreground ">{label}</p>
+          <h3 className="text-2xl font-semibold tracking-tight">{value} <span className="text-xs font-normal opacity-40">{unit}</span></h3>
        </div>
     </CardContent>
   </Card>
@@ -287,7 +287,7 @@ export default function HealthVaultPage() {
 
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight text-foreground flex items-center gap-3">
+            <h1 className="text-3xl font-semibold tracking-tight text-foreground flex items-center gap-3">
               <Lock className="w-8 h-8 text-primary" /> Health Vault
             </h1>
             <p className="text-xs text-muted-foreground mt-1">
@@ -295,7 +295,7 @@ export default function HealthVaultPage() {
             </p>
           </div>
           <div className="flex gap-2.5">
-             <Button size="sm" className="h-10 rounded-xl px-4 font-bold text-xs gap-2 shadow-lg shadow-primary/10 transition-all hover:scale-[1.01]" onClick={handleOpenAddDialog}>
+             <Button size="sm" className="h-10 rounded-xl px-4 font-semibold text-xs gap-2 shadow-lg shadow-primary/10 transition-all " onClick={handleOpenAddDialog}>
                 <Plus className="w-4 h-4" /> Log Health Record
              </Button>
           </div>
@@ -345,8 +345,8 @@ export default function HealthVaultPage() {
                 <CardHeader className="border-b border-border/40 py-4 px-5">
                     <div className="flex items-center justify-between">
                        <div>
-                         <CardTitle className="text-sm font-bold uppercase tracking-wider text-primary">Vitals & Health Logs</CardTitle>
-                         <p className="text-[10px] text-muted-foreground mt-0.5">
+                         <CardTitle className="text-sm font-semibold text-primary">Vitals & Health Logs</CardTitle>
+                         <p className="text-xs text-muted-foreground mt-0.5">
                            {isAdmin ? "Global administrative list (All users)" : "Your personal record history"}
                          </p>
                        </div>
@@ -369,7 +369,7 @@ export default function HealthVaultPage() {
                                  </div>
                                  <div className="min-w-0 text-left">
                                     <div className="flex items-center gap-2 flex-wrap">
-                                      <h4 className="font-bold text-xs text-foreground uppercase tracking-wide">
+                                      <h4 className="font-semibold text-xs text-foreground ">
                                          {record.type.replace('_', ' ')} Record
                                       </h4>
                                       {isAdmin && (
@@ -378,11 +378,11 @@ export default function HealthVaultPage() {
                                         </Badge>
                                       )}
                                       {record.severity !== undefined && (
-                                        <Badge className={`text-[8px] font-bold uppercase border-0 ${
-                                          record.severity >= 8 ? 'bg-rose-500/15 text-rose-500' :
-                                          record.severity >= 5 ? 'bg-amber-500/15 text-amber-500' :
-                                          'bg-emerald-500/15 text-emerald-500'
-                                        }`}>
+                                        <Badge className={`text-[8px] font-semibold border-0 ${
+ record.severity >= 8 ? 'bg-rose-500/15 text-rose-500' :
+ record.severity >= 5 ? 'bg-amber-500/15 text-amber-500' :
+ 'bg-emerald-500/15 text-emerald-500'
+ }`}>
                                           Severity {record.severity}/10
                                         </Badge>
                                       )}
@@ -391,14 +391,14 @@ export default function HealthVaultPage() {
                                        {getRecordDetails(record)}
                                     </p>
                                     {record.location?.address && (
-                                      <span className="text-[9px] text-muted-foreground/60 font-mono flex items-center gap-1 mt-0.5">
+                                      <span className="text-xs text-muted-foreground/60 font-mono flex items-center gap-1 mt-0.5">
                                         <MapPin className="w-2.5 h-2.5" /> {record.location.address}
                                       </span>
                                     )}
                                  </div>
                               </div>
                               <div className="flex items-center gap-2 shrink-0">
-                                 <span className="text-[9px] font-mono text-muted-foreground/60">
+                                 <span className="text-xs font-mono text-muted-foreground/60">
                                     {format(record.timestamp, 'HH:mm:ss, MMM dd')}
                                  </span>
                                  {canEdit && (
@@ -429,8 +429,8 @@ export default function HealthVaultPage() {
                        })}
                        {healthRecords?.length === 0 && (
                          <div className="text-center py-20 flex flex-col items-center justify-center opacity-40">
-                           <FileText className="w-10 h-10 text-muted-foreground mb-3 animate-pulse" />
-                           <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">No records logged in secure storage</p>
+                           <FileText className="w-10 h-10 text-muted-foreground mb-3 " />
+                           <p className="text-xs font-semibold text-muted-foreground">No records logged in secure storage</p>
                          </div>
                        )}
                     </div>
@@ -446,14 +446,14 @@ export default function HealthVaultPage() {
                        <Lock className="w-5 h-5" />
                     </div>
                     <div className="space-y-1">
-                       <h4 className="font-bold text-sm tracking-wide uppercase text-foreground">Data Security</h4>
+                       <h4 className="font-semibold text-sm text-foreground">Data Security</h4>
                        <p className="text-xs text-muted-foreground leading-relaxed">
                          Your health data is linked to your account and protected by token-based authentication before any record is accessed.
                        </p>
                     </div>
                     <ul className="space-y-2">
                        {['SSL/TLS Payload Security', 'Cryptographic Token Auth', 'Strict Owner/Admin ACL'].map(item => (
-                         <li key={item} className="flex items-center gap-2 text-xs text-emerald-500 font-bold uppercase tracking-wide">
+                         <li key={item} className="flex items-center gap-2 text-xs text-emerald-500 font-semibold ">
                             <div className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> {item}
                          </li>
                        ))}
@@ -463,11 +463,11 @@ export default function HealthVaultPage() {
 
               <Card className="bg-card/70 border border-border/80 shadow-md">
                 <CardContent className="p-5 text-center space-y-3">
-                   <p className="text-xs text-muted-foreground font-bold uppercase tracking-wider">Export Records</p>
+                   <p className="text-xs text-muted-foreground font-semibold ">Export Records</p>
                    <p className="text-xs text-muted-foreground leading-relaxed">
                      Compile your health record files into a temporary sharing link for doctors and verified health workers.
                    </p>
-                   <Button variant="outline" size="sm" className="w-full rounded-xl border-border h-10 font-bold text-xs" onClick={handleExportRecords}>
+                   <Button variant="outline" size="sm" className="w-full rounded-xl border-border h-10 font-semibold text-xs" onClick={handleExportRecords}>
                       Export Health Records (JSON)
                    </Button>
                 </CardContent>
@@ -480,7 +480,7 @@ export default function HealthVaultPage() {
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <DialogContent className="max-w-md bg-card/95 border border-border backdrop-blur-xl text-left rounded-2xl shadow-2xl">
           <DialogHeader>
-            <DialogTitle className="text-lg font-bold tracking-tight text-foreground uppercase">
+            <DialogTitle className="text-lg font-semibold tracking-tight text-foreground ">
               {editingRecordId ? "Update Health Record" : "Log Health Record"}
             </DialogTitle>
             <DialogDescription className="text-xs text-muted-foreground">
@@ -491,16 +491,16 @@ export default function HealthVaultPage() {
           <form onSubmit={handleSubmit} className="space-y-4 pt-2">
             {/* Record type chooser (Only on creation, read-only on edit to avoid schema pollution) */}
             <div className="space-y-1.5">
-              <Label className="text-[10px] font-bold uppercase text-muted-foreground">Record Type</Label>
+              <Label className="text-xs font-semibold text-muted-foreground">Record Type</Label>
               {editingRecordId ? (
-                <div className="p-3 bg-secondary/60 rounded-xl text-xs font-bold uppercase tracking-wide border border-border/60">
+                <div className="p-3 bg-secondary/60 rounded-xl text-xs font-semibold border border-border/60">
                   {formType.replace('_', ' ')}
                 </div>
               ) : (
                 <select
                   value={formType}
                   onChange={(e) => setFormType(e.target.value as any)}
-                  className="w-full h-11 rounded-xl bg-secondary/50 border border-border px-3 py-2 text-xs font-bold text-foreground focus:ring-1 focus:ring-primary outline-none"
+                  className="w-full h-11 rounded-xl bg-secondary/50 border border-border px-3 py-2 text-xs font-semibold text-foreground focus:ring-1 focus:ring-primary outline-none"
                 >
                   <option value="vitals">Vitals (BP, HR, Blood Sugar, Hydration)</option>
                   <option value="symptom">Symptom Snapshot</option>
@@ -514,7 +514,7 @@ export default function HealthVaultPage() {
             {formType === 'vitals' && (
               <div className="grid grid-cols-2 gap-3.5">
                 <div className="space-y-1">
-                  <Label htmlFor="bp" className="text-[10px] font-bold uppercase text-muted-foreground">Blood Pressure</Label>
+                  <Label htmlFor="bp" className="text-xs font-semibold text-muted-foreground">Blood Pressure</Label>
                   <Input
                     id="bp"
                     placeholder="e.g. 120/80"
@@ -525,7 +525,7 @@ export default function HealthVaultPage() {
                   />
                 </div>
                 <div className="space-y-1">
-                  <Label htmlFor="hr" className="text-[10px] font-bold uppercase text-muted-foreground">Heart Rate (BPM)</Label>
+                  <Label htmlFor="hr" className="text-xs font-semibold text-muted-foreground">Heart Rate (BPM)</Label>
                   <Input
                     id="hr"
                     type="number"
@@ -537,7 +537,7 @@ export default function HealthVaultPage() {
                   />
                 </div>
                 <div className="space-y-1">
-                  <Label htmlFor="bs" className="text-[10px] font-bold uppercase text-muted-foreground">Blood Sugar (mg/dL)</Label>
+                  <Label htmlFor="bs" className="text-xs font-semibold text-muted-foreground">Blood Sugar (mg/dL)</Label>
                   <Input
                     id="bs"
                     type="number"
@@ -549,7 +549,7 @@ export default function HealthVaultPage() {
                   />
                 </div>
                 <div className="space-y-1">
-                  <Label htmlFor="hydration" className="text-[10px] font-bold uppercase text-muted-foreground">Hydration (Liters)</Label>
+                  <Label htmlFor="hydration" className="text-xs font-semibold text-muted-foreground">Hydration (Liters)</Label>
                   <Input
                     id="hydration"
                     type="number"
@@ -568,7 +568,7 @@ export default function HealthVaultPage() {
               <div className="space-y-3.5">
                 <div className="grid grid-cols-2 gap-3.5">
                   <div className="space-y-1 col-span-2">
-                    <Label htmlFor="pName" className="text-[10px] font-bold uppercase text-muted-foreground">Patient Name</Label>
+                    <Label htmlFor="pName" className="text-xs font-semibold text-muted-foreground">Patient Name</Label>
                     <Input
                       id="pName"
                       placeholder="e.g. Jane Doe"
@@ -579,7 +579,7 @@ export default function HealthVaultPage() {
                     />
                   </div>
                   <div className="space-y-1">
-                    <Label htmlFor="age" className="text-[10px] font-bold uppercase text-muted-foreground">Age</Label>
+                    <Label htmlFor="age" className="text-xs font-semibold text-muted-foreground">Age</Label>
                     <Input
                       id="age"
                       type="number"
@@ -591,7 +591,7 @@ export default function HealthVaultPage() {
                     />
                   </div>
                   <div className="space-y-1">
-                    <Label htmlFor="gender" className="text-[10px] font-bold uppercase text-muted-foreground">Gender</Label>
+                    <Label htmlFor="gender" className="text-xs font-semibold text-muted-foreground">Gender</Label>
                     <Input
                       id="gender"
                       placeholder="e.g. Female"
@@ -608,7 +608,7 @@ export default function HealthVaultPage() {
             {formType === 'medication' && (
               <div className="space-y-3">
                 <div className="space-y-1">
-                  <Label htmlFor="medName" className="text-[10px] font-bold uppercase text-muted-foreground">Medication Name</Label>
+                  <Label htmlFor="medName" className="text-xs font-semibold text-muted-foreground">Medication Name</Label>
                   <Input
                     id="medName"
                     placeholder="e.g. Paracetamol"
@@ -620,7 +620,7 @@ export default function HealthVaultPage() {
                 </div>
                 <div className="grid grid-cols-2 gap-3.5">
                   <div className="space-y-1">
-                    <Label htmlFor="dosage" className="text-[10px] font-bold uppercase text-muted-foreground">Dosage</Label>
+                    <Label htmlFor="dosage" className="text-xs font-semibold text-muted-foreground">Dosage</Label>
                     <Input
                       id="dosage"
                       placeholder="e.g. 500mg"
@@ -631,7 +631,7 @@ export default function HealthVaultPage() {
                     />
                   </div>
                   <div className="space-y-1">
-                    <Label htmlFor="freq" className="text-[10px] font-bold uppercase text-muted-foreground">Frequency</Label>
+                    <Label htmlFor="freq" className="text-xs font-semibold text-muted-foreground">Frequency</Label>
                     <Input
                       id="freq"
                       placeholder="e.g. Twice Daily"
@@ -649,7 +649,7 @@ export default function HealthVaultPage() {
               <div className="space-y-3">
                 <div className="grid grid-cols-2 gap-3.5">
                   <div className="space-y-1">
-                    <Label htmlFor="ph" className="text-[10px] font-bold uppercase text-muted-foreground">pH Level</Label>
+                    <Label htmlFor="ph" className="text-xs font-semibold text-muted-foreground">pH Level</Label>
                     <Input
                       id="ph"
                       type="number"
@@ -662,7 +662,7 @@ export default function HealthVaultPage() {
                     />
                   </div>
                   <div className="space-y-1">
-                    <Label htmlFor="turbidity" className="text-[10px] font-bold uppercase text-muted-foreground">Turbidity (NTU)</Label>
+                    <Label htmlFor="turbidity" className="text-xs font-semibold text-muted-foreground">Turbidity (NTU)</Label>
                     <Input
                       id="turbidity"
                       type="number"
@@ -676,7 +676,7 @@ export default function HealthVaultPage() {
                   </div>
                 </div>
                 <div className="space-y-1">
-                  <Label htmlFor="waterSource" className="text-[10px] font-bold uppercase text-muted-foreground">Water Source</Label>
+                  <Label htmlFor="waterSource" className="text-xs font-semibold text-muted-foreground">Water Source</Label>
                   <Input
                     id="waterSource"
                     placeholder="e.g. River Inlet, Well, Tube-well"
@@ -691,7 +691,7 @@ export default function HealthVaultPage() {
 
             {/* Common fields: Notes, Severity, Address */}
             <div className="space-y-1.5">
-              <Label htmlFor="notes" className="text-[10px] font-bold uppercase text-muted-foreground">Description Notes</Label>
+              <Label htmlFor="notes" className="text-xs font-semibold text-muted-foreground">Description Notes</Label>
               <Textarea
                 id="notes"
                 placeholder="Include additional clinical details or contextual notes..."
@@ -702,7 +702,7 @@ export default function HealthVaultPage() {
             </div>
 
             <div className="space-y-1.5">
-              <div className="flex justify-between items-center text-[10px] font-bold text-muted-foreground uppercase">
+              <div className="flex justify-between items-center text-xs font-semibold text-muted-foreground ">
                 <span>Severity Scale Index</span>
                 <span className="font-mono text-primary">{severity} / 10</span>
               </div>
@@ -719,7 +719,7 @@ export default function HealthVaultPage() {
 
             {!editingRecordId && (
               <div className="space-y-1.5">
-                <Label htmlFor="address" className="text-[10px] font-bold uppercase text-muted-foreground">Report Location (Address)</Label>
+                <Label htmlFor="address" className="text-xs font-semibold text-muted-foreground">Report Location (Address)</Label>
                 <Input
                   id="address"
                   placeholder="e.g. District A, Sector-3"
@@ -735,14 +735,14 @@ export default function HealthVaultPage() {
                 type="button"
                 variant="outline"
                 onClick={() => setIsDialogOpen(false)}
-                className="h-11 rounded-xl text-xs font-bold border-border"
+                className="h-11 rounded-xl text-xs font-semibold border-border"
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
                 disabled={loading}
-                className="h-11 rounded-xl text-xs font-bold bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/10 flex-1 flex items-center justify-center gap-2"
+                className="h-11 rounded-xl text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/10 flex-1 flex items-center justify-center gap-2"
               >
                 {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
                 {editingRecordId ? "Update Record" : "Save Record"}

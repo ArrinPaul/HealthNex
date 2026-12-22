@@ -101,13 +101,13 @@ export default function WaterSearch({ onResults, loading, setLoading }: WaterSea
             <Search className="w-4 h-4 text-primary" />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-foreground">{t('searchLocation')}</h3>
-            <p className="text-[10px] text-muted-foreground">Enter city name or GPS coordinates</p>
+            <h3 className="text-sm font-semibold text-foreground">{t('searchLocation')}</h3>
+            <p className="text-xs text-muted-foreground">Enter city name or GPS coordinates</p>
           </div>
         </div>
         <div className="flex gap-3">
           <div className="flex-1">
-            <Label htmlFor="location" className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Location</Label>
+            <Label htmlFor="location" className="text-xs font-semibold text-muted-foreground">Location</Label>
             <Input
               id="location"
               value={location}
@@ -120,7 +120,7 @@ export default function WaterSearch({ onResults, loading, setLoading }: WaterSea
           <Button 
             onClick={handleSearch} 
             disabled={loading}
-            className="mt-auto h-10 px-5 rounded-xl text-[11px] font-semibold bg-gradient-to-r from-primary to-cyan-500 text-white shadow-lg shadow-primary/20 hover:shadow-primary/30 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center gap-1.5 disabled:opacity-50 disabled:hover:scale-100"
+            className="mt-auto h-10 px-5 rounded-xl text-xs font-semibold bg-gradient-to-r from-primary to-cyan-500 text-white shadow-lg shadow-primary/20 hover:shadow-primary/30 transition-all flex items-center gap-1.5 disabled:opacity-50 disabled:hover:scale-100"
           >
             {loading ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin" />

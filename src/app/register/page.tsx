@@ -95,7 +95,7 @@ export default function RegisterPage() {
           <Logo size="xl" className="text-white" />
 
           <div className="space-y-4">
-            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-zinc-900 border border-zinc-800 text-[11px] font-medium text-zinc-400">
+            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-zinc-900 border border-zinc-800 text-xs font-medium text-zinc-400">
               Community Health Infrastructure
             </div>
             <h2 className="text-3xl lg:text-4xl font-semibold tracking-tight text-white leading-tight">
@@ -113,7 +113,7 @@ export default function RegisterPage() {
               </div>
               <div>
                 <h4 className="text-xs font-semibold text-zinc-200">Decentralized Triage</h4>
-                <p className="text-[11px] text-zinc-400 leading-normal">
+                <p className="text-xs text-zinc-400 leading-normal">
                   Community-level water quality reports and cluster alerts processed instantly via zero-latency cloud queries.
                 </p>
               </div>
@@ -125,7 +125,7 @@ export default function RegisterPage() {
               </div>
               <div>
                 <h4 className="text-xs font-semibold text-zinc-200">Institutional Credential Gating</h4>
-                <p className="text-[11px] text-zinc-400 leading-normal">
+                <p className="text-xs text-zinc-400 leading-normal">
                   Health Professional tier requires institutional credential verification reviewed by registered public health admins.
                 </p>
               </div>
@@ -137,7 +137,7 @@ export default function RegisterPage() {
               </div>
               <div>
                 <h4 className="text-xs font-semibold text-zinc-200">Zero-Leakage Privacy Policy</h4>
-                <p className="text-[11px] text-zinc-400 leading-normal">
+                <p className="text-xs text-zinc-400 leading-normal">
                   Credential storage strictly authenticated via server-side streaming proxies with no public blob URLs.
                 </p>
               </div>
@@ -145,7 +145,7 @@ export default function RegisterPage() {
           </div>
         </div>
 
-        <div className="pt-8 border-t border-zinc-900 flex items-center justify-between text-[11px] text-zinc-500 font-mono">
+        <div className="pt-8 border-t border-zinc-900 flex items-center justify-between text-xs text-zinc-500 font-mono">
           <span>Identity Verification Protocol · v2.4</span>
           <span>Convex Zero-Trust</span>
         </div>
@@ -168,11 +168,11 @@ export default function RegisterPage() {
         >
           <div className="space-y-1.5">
             <div className="flex items-center gap-2">
-              <span className="px-2 py-0.5 rounded text-[10px] font-mono font-medium bg-secondary text-secondary-foreground">
+              <span className="px-2 py-0.5 rounded text-xs font-mono font-medium bg-secondary text-secondary-foreground">
                 Step {step} of {role === 'health-worker' ? 3 : 2}
               </span>
             </div>
-            <h1 className="text-2xl font-bold tracking-tight text-foreground">
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground">
               {step === 1 ? 'Create Account' : step === 2 ? 'Profile & Tier' : 'Professional Verification'}
             </h1>
             <p className="text-xs text-muted-foreground">
@@ -262,17 +262,17 @@ export default function RegisterPage() {
                             type="button"
                             onClick={() => setRole(r.value as UserRole)}
                             className={`flex items-start gap-3 p-3 rounded-lg border text-left transition-colors ${
-                              role === r.value 
-                                ? 'bg-primary/5 border-primary shadow-xs' 
-                                : 'bg-background border-border/80 hover:border-border'
-                            }`}
+ role === r.value 
+ ? 'bg-primary/5 border-primary shadow-xs' 
+ : 'bg-background border-border/80 hover:border-border'
+ }`}
                           >
                             <div className={`w-8 h-8 rounded-md flex items-center justify-center shrink-0 mt-0.5 ${role === r.value ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}>
                               <r.icon className="w-4 h-4" />
                             </div>
                             <div>
                               <div className="font-semibold text-xs text-foreground">{r.label}</div>
-                              <p className="text-[11px] text-muted-foreground mt-0.5 leading-snug">{r.desc}</p>
+                              <p className="text-xs text-muted-foreground mt-0.5 leading-snug">{r.desc}</p>
                             </div>
                           </button>
                         ))}
@@ -337,7 +337,7 @@ export default function RegisterPage() {
                       <Upload className="w-7 h-7 text-primary mx-auto" />
                       <div>
                         <h4 className="font-medium text-xs text-foreground">Upload Clinical Credentials</h4>
-                        <p className="text-[11px] text-muted-foreground">Medical Registration, State Health Council ID, or Institutional Authorization</p>
+                        <p className="text-xs text-muted-foreground">Medical Registration, State Health Council ID, or Institutional Authorization</p>
                       </div>
                       {verificationFile && (
                         <div className="inline-flex items-center gap-2 px-2.5 py-1 bg-emerald-500/10 border border-emerald-500/20 rounded-md text-emerald-600 dark:text-emerald-400 text-xs mt-2">
@@ -347,7 +347,7 @@ export default function RegisterPage() {
                       )}
                     </div>
                     
-                    <div className="p-3 rounded-lg bg-muted/30 border border-border/60 text-[11px] text-muted-foreground leading-relaxed">
+                    <div className="p-3 rounded-lg bg-muted/30 border border-border/60 text-xs text-muted-foreground leading-relaxed">
                       All submitted credentials are encrypted and subjected to institutional verification. Health Professional privileges will be granted upon administrator sign-off.
                     </div>
                   </div>

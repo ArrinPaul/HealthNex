@@ -81,7 +81,7 @@ export default function CommunityReportDetailPage() {
   if (report === null) {
     return (
       <div className="p-12 text-center space-y-4">
-        <h2 className="text-2xl font-bold">Report Not Found</h2>
+        <h2 className="text-2xl font-semibold">Report Not Found</h2>
         <Button onClick={() => router.back()}>Go Back</Button>
       </div>
     );
@@ -102,11 +102,11 @@ export default function CommunityReportDetailPage() {
                     {report.category === 'water' ? <Droplet className="w-10 h-10" /> : <AlertCircle className="w-10 h-10" />}
                  </div>
                  <div>
-                    <h1 className="text-2xl md:text-3xl font-bold tracking-tight">{report.category === 'water' ? 'Unsafe Water Source' : 'Health Report'}</h1>
-                    <p className="text-muted-foreground uppercase font-bold text-[10px] tracking-[0.3em] mt-2">Reference: {report._id.slice(-8).toUpperCase()}</p>
+                    <h1 className="text-2xl md:text-3xl font-semibold tracking-tight">{report.category === 'water' ? 'Unsafe Water Source' : 'Health Report'}</h1>
+                    <p className="text-muted-foreground font-semibold text-xs mt-2">Reference: {report._id.slice(-8).toUpperCase()}</p>
                  </div>
               </div>
-              <Badge variant={report.status === 'resolved' ? 'default' : 'secondary'} className="h-10 px-6 rounded-full text-sm font-bold uppercase tracking-widest">
+              <Badge variant={report.status === 'resolved' ? 'default' : 'secondary'} className="h-10 px-6 rounded-full text-sm font-semibold ">
                 {report.status}
               </Badge>
             </div>
@@ -116,7 +116,7 @@ export default function CommunityReportDetailPage() {
              <div className="grid md:grid-cols-2 gap-12">
                 <div className="space-y-8">
                    <div className="space-y-4">
-                      <div className="flex items-center gap-3 text-primary font-bold uppercase text-[10px] tracking-widest">
+                      <div className="flex items-center gap-3 text-primary font-semibold text-xs ">
                          <Info className="w-4 h-4" /> Description
                       </div>
                       <p className="text-lg leading-relaxed">{report.description}</p>
@@ -126,23 +126,23 @@ export default function CommunityReportDetailPage() {
                       <div className="p-5 rounded-2xl bg-[var(--surface-2)] border border-[var(--border-soft)]">
                          <div className="flex items-center gap-3 text-muted-foreground mb-2">
                             <MapPin className="w-4 h-4" />
-                            <span className="text-[10px] font-bold uppercase tracking-widest">Location</span>
+                            <span className="text-xs font-semibold ">Location</span>
                          </div>
-                         <p className="font-bold text-sm">{report.location.address}</p>
+                         <p className="font-semibold text-sm">{report.location.address}</p>
                       </div>
                       <div className="p-5 rounded-2xl bg-[var(--surface-2)] border border-[var(--border-soft)]">
                          <div className="flex items-center gap-3 text-muted-foreground mb-2">
                             <Calendar className="w-4 h-4" />
-                            <span className="text-[10px] font-bold uppercase tracking-widest">Submitted</span>
+                            <span className="text-xs font-semibold ">Submitted</span>
                          </div>
-                         <p className="font-bold text-sm">{format(report.createdAt, 'MMM d, p')}</p>
+                         <p className="font-semibold text-sm">{format(report.createdAt, 'MMM d, p')}</p>
                       </div>
                    </div>
 
                    {/* Attached Evidence Section */}
                    {report.hasAttachment && (
                      <div className="space-y-3">
-                       <div className="flex items-center gap-2 text-primary font-bold uppercase text-[10px] tracking-widest">
+                       <div className="flex items-center gap-2 text-primary font-semibold text-xs ">
                          <ImageIcon className="w-4 h-4" /> Photographic Evidence
                        </div>
 
@@ -186,7 +186,7 @@ export default function CommunityReportDetailPage() {
 
                 <div className="space-y-8">
                    <div className="p-8 rounded-2xl bg-primary/5 border border-primary/20">
-                      <h4 className="font-bold tracking-tight text-lg mb-4">Report Details</h4>
+                      <h4 className="font-semibold tracking-tight text-lg mb-4">Report Details</h4>
                       <div className="space-y-4">
                          <div className="flex justify-between items-center py-3 border-b border-white/5">
                             <span className="text-sm text-muted-foreground">Severity Level</span>
@@ -194,15 +194,15 @@ export default function CommunityReportDetailPage() {
                          </div>
                          <div className="flex justify-between items-center py-3 border-b border-white/5">
                             <span className="text-sm text-muted-foreground">Verification Support</span>
-                            <span className="text-sm font-bold">{report.upvotes} Consensus</span>
+                            <span className="text-sm font-semibold">{report.upvotes} Consensus</span>
                          </div>
                          <div className="flex justify-between items-center py-3 border-b border-white/5">
                             <span className="text-sm text-muted-foreground">Has Attachment</span>
-                            <span className="text-xs font-bold uppercase">{report.hasAttachment ? 'Yes (Photo)' : 'None'}</span>
+                            <span className="text-xs font-semibold ">{report.hasAttachment ? 'Yes (Photo)' : 'None'}</span>
                          </div>
                          <div className="flex justify-between items-center py-3">
                             <span className="text-sm text-muted-foreground">Encryption Mode</span>
-                            <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-500">Active</span>
+                            <span className="text-xs font-semibold text-emerald-500">Active</span>
                          </div>
                       </div>
                    </div>
@@ -210,7 +210,7 @@ export default function CommunityReportDetailPage() {
              </div>
 
              <div className="pt-10 border-t border-[var(--border-soft)] text-center">
-                <p className="text-xs text-muted-foreground uppercase font-bold tracking-[0.2em]">Verified Community Health Report — For District Health Authority Use</p>
+                <p className="text-xs text-muted-foreground font-semibold ">Verified Community Health Report — For District Health Authority Use</p>
              </div>
           </CardContent>
         </Card>

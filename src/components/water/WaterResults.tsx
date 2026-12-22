@@ -45,7 +45,7 @@ export default function WaterResults({ results }: WaterResultsProps) {
       <div className="p-3.5 bg-blue-500/10 border border-blue-500/20 rounded-xl flex items-start gap-3 text-xs text-blue-400">
         <Shield className="w-4 h-4 shrink-0 mt-0.5 text-blue-400" />
         <div>
-          <strong className="block font-semibold uppercase tracking-wider text-[10px] text-blue-300">
+          <strong className="block font-semibold text-xs text-blue-300">
             Modeled Environmental Estimate
           </strong>
           These water quality metrics are mathematically modeled from meteorological precipitation and geographic coordinates. They reflect estimated runoff risk, not direct laboratory chemical assays or certified sensor readings.
@@ -60,16 +60,16 @@ export default function WaterResults({ results }: WaterResultsProps) {
               <StatusIcon className={`w-7 h-7 ${statusConfig.text}`} />
             </div>
             <div className="flex-1">
-              <h3 className="text-lg font-bold text-foreground">{results.location}</h3>
+              <h3 className="text-lg font-semibold text-foreground">{results.location}</h3>
               <p className="text-xs text-muted-foreground mt-0.5">
                 Lat: {results.coordinates.lat}, Lng: {results.coordinates.lng}
               </p>
               <div className="mt-2 flex items-center gap-2">
-                <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[11px] font-bold uppercase tracking-wider ${statusConfig.badge}`}>
+                <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold ${statusConfig.badge}`}>
                   <StatusIcon className="w-3 h-3" />
                   Modeled Risk: {results.status}
                 </span>
-                <span className="text-[10px] text-muted-foreground font-mono">
+                <span className="text-xs text-muted-foreground font-mono">
                   (Estimate)
                 </span>
               </div>
@@ -89,8 +89,8 @@ export default function WaterResults({ results }: WaterResultsProps) {
                 </div>
                 {!param.safe && <AlertTriangle className="w-3.5 h-3.5 text-amber-400" />}
               </div>
-              <div className="text-xl font-bold text-foreground">{param.value}<span className="text-xs text-muted-foreground font-medium ml-0.5">{param.unit}</span></div>
-              <div className="text-[11px] text-muted-foreground font-medium mt-0.5">{param.label}</div>
+              <div className="text-xl font-semibold text-foreground">{param.value}<span className="text-xs text-muted-foreground font-medium ml-0.5">{param.unit}</span></div>
+              <div className="text-xs text-muted-foreground font-medium mt-0.5">{param.label}</div>
             </CardContent>
           </Card>
         ))}
@@ -101,7 +101,7 @@ export default function WaterResults({ results }: WaterResultsProps) {
         <CardHeader className="border-b border-border/60 bg-secondary/30 py-4 px-5">
           <div className="flex items-center gap-2">
             <Shield className="w-4 h-4 text-amber-400" />
-            <CardTitle className="text-sm font-bold text-foreground">Recommendations</CardTitle>
+            <CardTitle className="text-sm font-semibold text-foreground">Recommendations</CardTitle>
           </div>
         </CardHeader>
         <CardContent className="p-5">

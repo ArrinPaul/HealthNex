@@ -23,7 +23,7 @@ const FAQItem = ({ question, answer }: { question: string, answer: string }) => 
   return (
     <div className="border-b border-[var(--border-soft)] last:border-0 py-8">
       <button onClick={() => setIsOpen(!isOpen)} className="flex items-center justify-between w-full text-left group">
-        <span className="text-xl font-bold tracking-tight group-hover:text-primary transition-colors">{question}</span>
+        <span className="text-xl font-semibold tracking-tight group-hover:text-primary transition-colors">{question}</span>
         <div className={`w-10 h-10 rounded-full border border-[var(--border-soft)] flex items-center justify-center transition-all ${isOpen ? 'bg-primary border-primary text-white rotate-180 shadow-lg shadow-primary/20' : 'group-hover:border-primary group-hover:text-primary'}`}>
            <ChevronDown className="w-5 h-5" />
         </div>
@@ -56,9 +56,9 @@ const SystemStatusHUD = () => (
               <motion.div animate={{ scale: [1, 1.5, 1], opacity: [0.5, 0, 0.5] }} transition={{ duration: 2, repeat: Infinity }} className="absolute inset-0 bg-emerald-500/20 rounded-full blur-xl" />
            </div>
            <div>
-              <h4 className="text-xl font-bold tracking-tight">System Status</h4>
-              <p className="text-emerald-500 font-semibold text-xs uppercase tracking-widest flex items-center gap-2">
-                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              <h4 className="text-xl font-semibold tracking-tight">System Status</h4>
+              <p className="text-emerald-500 font-semibold text-xs flex items-center gap-2">
+                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 " />
                  All Systems Operational
               </p>
            </div>
@@ -71,8 +71,8 @@ const SystemStatusHUD = () => (
              { label: 'Uptime', value: '99.99%' }
            ].map((item, i) => (
              <div key={i} className="space-y-1">
-                <div className="text-lg font-bold text-foreground">{item.value}</div>
-                <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">{item.label}</div>
+                <div className="text-lg font-semibold text-foreground">{item.value}</div>
+                <div className="text-xs font-semibold text-muted-foreground ">{item.label}</div>
              </div>
            ))}
         </div>
@@ -161,11 +161,11 @@ export default function HelpPage() {
             animate={{ opacity: 1, y: 0 }}
             className="max-w-4xl mx-auto text-center space-y-8 mb-20"
           >
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-bold uppercase tracking-widest">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold ">
               <LifeBuoy className="w-3.5 h-3.5" />
               Support
             </div>
-            <h1 className="text-4xl md:text-6xl font-bold tracking-tight leading-tight">
+            <h1 className="text-4xl md:text-6xl font-semibold tracking-tight leading-tight">
               Help Center <br />
               <span className="text-primary">& Documentation</span>
             </h1>
@@ -191,13 +191,13 @@ export default function HelpPage() {
                 transition={{ delay: i * 0.1 }}
                 className="p-10 rounded-3xl border border-[var(--border-soft)] bg-[var(--surface-1)] shadow-xl hover:border-primary/40 transition-all group text-center"
               >
-                <div className={`w-16 h-16 rounded-2xl ${item.bg} ${item.color} flex items-center justify-center mx-auto mb-8 group-hover:scale-110 transition-transform`}>
+                <div className={`w-16 h-16 rounded-2xl ${item.bg} ${item.color} flex items-center justify-center mx-auto mb-8 transition-transform`}>
                   <item.icon className="w-8 h-8" />
                 </div>
-                <h3 className="text-xl font-bold mb-4 tracking-tight">{item.title}</h3>
+                <h3 className="text-xl font-semibold mb-4 tracking-tight">{item.title}</h3>
                 <p className="text-muted-foreground leading-relaxed mb-8">{item.desc}</p>
-                <div className="text-lg font-bold text-foreground mb-4">{item.action}</div>
-                <div className="flex items-center justify-center gap-2 text-primary font-bold text-[10px] uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity">
+                <div className="text-lg font-semibold text-foreground mb-4">{item.action}</div>
+                <div className="flex items-center justify-center gap-2 text-primary font-semibold text-xs opacity-0 group-hover:opacity-100 transition-opacity">
                    <span>Contact Now</span>
                    <ChevronRight className="w-3 h-3" />
                 </div>
@@ -208,7 +208,7 @@ export default function HelpPage() {
           <div className="grid lg:grid-cols-2 gap-16 mb-32">
             <div className="space-y-12">
                <div className="space-y-4">
-                  <h2 className="text-3xl font-bold tracking-tight">Common Inquiries</h2>
+                  <h2 className="text-3xl font-semibold tracking-tight">Common Inquiries</h2>
                   <p className="text-muted-foreground">Answers to the most frequent technical and operational questions.</p>
                </div>
                <div className="bg-[var(--surface-1)] border border-[var(--border-soft)] rounded-3xl p-10 md:p-14 shadow-xl">
@@ -220,14 +220,14 @@ export default function HelpPage() {
 
             <div className="space-y-12">
                <div className="space-y-4">
-                  <h2 className="text-3xl font-bold tracking-tight">Contact Support</h2>
+                  <h2 className="text-3xl font-semibold tracking-tight">Contact Support</h2>
                   <p className="text-muted-foreground">Submit a ticket and our support team will get back to you.</p>
                </div>
                <div className="bg-[var(--surface-1)] border border-[var(--border-soft)] rounded-3xl p-10 md:p-14 shadow-xl">
                   <form onSubmit={handleSubmit} className="space-y-8">
                     <div className="grid md:grid-cols-2 gap-8">
                       <div className="space-y-3">
-                        <Label htmlFor="name" className="text-[10px] font-bold uppercase tracking-widest ml-4">Full Name</Label>
+                        <Label htmlFor="name" className="text-xs font-semibold ml-4">Full Name</Label>
                         <Input
                           id="name"
                           placeholder="John Doe"
@@ -238,7 +238,7 @@ export default function HelpPage() {
                         />
                       </div>
                       <div className="space-y-3">
-                        <Label htmlFor="email" className="text-[10px] font-bold uppercase tracking-widest ml-4">Email Address</Label>
+                        <Label htmlFor="email" className="text-xs font-semibold ml-4">Email Address</Label>
                         <Input
                           id="email"
                           type="email"
@@ -251,7 +251,7 @@ export default function HelpPage() {
                       </div>
                     </div>
                     <div className="space-y-3">
-                      <Label htmlFor="subject" className="text-[10px] font-bold uppercase tracking-widest ml-4">Subject</Label>
+                      <Label htmlFor="subject" className="text-xs font-semibold ml-4">Subject</Label>
                       <Input
                         id="subject"
                         placeholder="Technical Inquiry"
@@ -262,7 +262,7 @@ export default function HelpPage() {
                       />
                     </div>
                     <div className="space-y-3">
-                      <Label htmlFor="message" className="text-[10px] font-bold uppercase tracking-widest ml-4">Message</Label>
+                      <Label htmlFor="message" className="text-xs font-semibold ml-4">Message</Label>
                       <Textarea
                         id="message"
                         placeholder="Describe your issue or question in detail..."
@@ -292,8 +292,8 @@ export default function HelpPage() {
           >
              <div className="relative z-10 space-y-12">
                 <div className="space-y-4">
-                   <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-rose-500">Emergency Contacts</h2>
-                   <p className="text-muted-foreground uppercase text-[10px] font-bold tracking-[0.4em]">Critical Regional Helplines</p>
+                   <h2 className="text-3xl md:text-4xl font-semibold tracking-tight text-rose-500">Emergency Contacts</h2>
+                   <p className="text-muted-foreground text-xs font-semibold ">Critical Regional Helplines</p>
                 </div>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
                    {[
@@ -303,8 +303,8 @@ export default function HelpPage() {
                      { label: 'Disaster Mgmt', value: '108' }
                    ].map((item, i) => (
                      <div key={i} className="p-8 rounded-3xl bg-background/50 border border-rose-500/20 backdrop-blur-sm">
-                        <div className="text-4xl font-bold text-rose-500 mb-2">{item.value}</div>
-                        <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{item.label}</div>
+                        <div className="text-4xl font-semibold text-rose-500 mb-2">{item.value}</div>
+                        <div className="text-xs font-semibold text-muted-foreground">{item.label}</div>
                      </div>
                    ))}
                 </div>

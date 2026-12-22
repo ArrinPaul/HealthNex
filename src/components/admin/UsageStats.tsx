@@ -19,7 +19,7 @@ export default function UsageStats() {
         <div className="space-y-2 group">
           <div className="flex items-center gap-2 text-muted-foreground">
             <Activity className="h-4 w-4" />
-            <span className="text-xs font-bold uppercase tracking-widest">API Calls (30d)</span>
+            <span className="text-xs font-semibold ">API Calls (30d)</span>
           </div>
           <div className="text-4xl font-light tracking-tight text-foreground transition-colors group-hover:text-primary">
             {stats.totalCalls}
@@ -29,7 +29,7 @@ export default function UsageStats() {
         <div className="space-y-2 group">
           <div className="flex items-center gap-2 text-muted-foreground">
             <CheckCircle className="h-4 w-4" />
-            <span className="text-xs font-bold uppercase tracking-widest">Success Rate</span>
+            <span className="text-xs font-semibold ">Success Rate</span>
           </div>
           <div className="text-4xl font-light tracking-tight text-foreground transition-colors group-hover:text-emerald-500">
             {stats.totalCalls > 0 
@@ -41,7 +41,7 @@ export default function UsageStats() {
         <div className="space-y-2 group">
           <div className="flex items-center gap-2 text-muted-foreground">
             <XCircle className="h-4 w-4" />
-            <span className="text-xs font-bold uppercase tracking-widest">Errors</span>
+            <span className="text-xs font-semibold ">Errors</span>
           </div>
           <div className="text-4xl font-light tracking-tight text-foreground transition-colors group-hover:text-rose-500">
             {stats.errorCount}
@@ -50,7 +50,7 @@ export default function UsageStats() {
       </div>
 
       <div className="pt-8 border-t border-border/40">
-        <h3 className="text-sm font-bold uppercase tracking-widest text-muted-foreground mb-6">Usage by Feature</h3>
+        <h3 className="text-sm font-semibold text-muted-foreground mb-6">Usage by Feature</h3>
         <div className="grid md:grid-cols-2 gap-x-12 gap-y-4">
           {Object.entries(stats.byFeature as Record<string, number>).map(([feature, count]) => (
             <div key={feature} className="flex items-center justify-between group">

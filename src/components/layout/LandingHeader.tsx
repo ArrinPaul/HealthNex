@@ -39,7 +39,7 @@ export default function LandingHeader() {
                     router.push('/dashboard');
                   }
                 }} 
-                className="h-11 px-8 rounded-xl font-bold bg-primary text-primary-foreground hover:shadow-xl hover:shadow-primary/20 transition-all"
+                className="h-11 px-8 rounded-xl font-semibold bg-primary text-primary-foreground hover:shadow-xl hover:shadow-primary/20 transition-all"
               >
                 {!isAccountApproved(user) ? 'Education' : 'Dashboard'}
               </Button>
@@ -80,7 +80,7 @@ export default function LandingHeader() {
                   }
                   setIsMenuOpen(false); 
                 }} 
-                className="w-full h-11 rounded-xl font-bold bg-primary text-primary-foreground"
+                className="w-full h-11 rounded-xl font-semibold bg-primary text-primary-foreground"
               >
                 {!isAccountApproved(user) ? 'Education' : 'Dashboard'}
               </Button>

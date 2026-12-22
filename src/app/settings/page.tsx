@@ -41,9 +41,9 @@ export default function SettingsPage() {
           <div>
             <div className="flex items-center gap-2 mb-1.5">
               <span className="w-2 h-2 rounded-full bg-violet-400" />
-              <span className="text-[10px] text-violet-400 font-bold uppercase tracking-wider">Configuration</span>
+              <span className="text-xs text-violet-400 font-semibold ">Configuration</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">Settings</h1>
+            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">Settings</h1>
             <p className="text-xs text-muted-foreground mt-1">Customize your experience and accessibility preferences</p>
           </div>
         </div>
@@ -58,8 +58,8 @@ export default function SettingsPage() {
               <div className="flex items-center gap-2">
                 <Palette className="w-4 h-4 text-primary" />
                 <div>
-                  <CardTitle className="text-sm font-bold text-foreground">Appearance</CardTitle>
-                  <CardDescription className="text-[11px] text-muted-foreground mt-0.5">Customize how the application looks</CardDescription>
+                  <CardTitle className="text-sm font-semibold text-foreground">Appearance</CardTitle>
+                  <CardDescription className="text-xs text-muted-foreground mt-0.5">Customize how the application looks</CardDescription>
                 </div>
               </div>
             </CardHeader>
@@ -67,14 +67,14 @@ export default function SettingsPage() {
               <div className="flex items-center justify-between">
                 <div className="space-y-1">
                   <Label className="text-sm font-semibold text-foreground">Theme</Label>
-                  <p className="text-[11px] text-muted-foreground">Choose between light and dark mode</p>
+                  <p className="text-xs text-muted-foreground">Choose between light and dark mode</p>
                 </div>
                 <div className="flex gap-2">
                   <Button
                     variant={theme === 'light' ? 'default' : 'outline'}
                     size="sm"
                     onClick={() => setTheme('light')}
-                    className={`h-9 px-4 rounded-lg text-[11px] font-semibold transition-all ${theme === 'light' ? 'bg-primary text-primary-foreground shadow-sm' : 'border-border/60 hover:bg-secondary/80'}`}
+                    className={`h-9 px-4 rounded-lg text-xs font-semibold transition-all ${theme === 'light' ? 'bg-primary text-primary-foreground shadow-sm' : 'border-border/60 hover:bg-secondary/80'}`}
                   >
                     <Sun className="w-3.5 h-3.5 mr-1.5" />
                     Light
@@ -83,7 +83,7 @@ export default function SettingsPage() {
                     variant={theme === 'dark' ? 'default' : 'outline'}
                     size="sm"
                     onClick={() => setTheme('dark')}
-                    className={`h-9 px-4 rounded-lg text-[11px] font-semibold transition-all ${theme === 'dark' ? 'bg-primary text-primary-foreground shadow-sm' : 'border-border/60 hover:bg-secondary/80'}`}
+                    className={`h-9 px-4 rounded-lg text-xs font-semibold transition-all ${theme === 'dark' ? 'bg-primary text-primary-foreground shadow-sm' : 'border-border/60 hover:bg-secondary/80'}`}
                   >
                     <Moon className="w-3.5 h-3.5 mr-1.5" />
                     Dark
@@ -105,8 +105,8 @@ export default function SettingsPage() {
               <div className="flex items-center gap-2">
                 <Eye className="w-4 h-4 text-emerald-400" />
                 <div>
-                  <CardTitle className="text-sm font-bold text-foreground">Accessibility</CardTitle>
-                  <CardDescription className="text-[11px] text-muted-foreground mt-0.5">Make the application easier to use</CardDescription>
+                  <CardTitle className="text-sm font-semibold text-foreground">Accessibility</CardTitle>
+                  <CardDescription className="text-xs text-muted-foreground mt-0.5">Make the application easier to use</CardDescription>
                 </div>
               </div>
             </CardHeader>
@@ -117,7 +117,7 @@ export default function SettingsPage() {
                     <Type className="w-3.5 h-3.5 text-muted-foreground" />
                     {t('fontSize')}
                   </Label>
-                  <p className="text-[11px] text-muted-foreground">Adjust text size for better readability</p>
+                  <p className="text-xs text-muted-foreground">Adjust text size for better readability</p>
                 </div>
                 <Select value={fontSize} onValueChange={(value: any) => setFontSize(value)}>
                   <SelectTrigger className="w-36 h-9 bg-secondary/50 border-border/60 text-sm font-medium rounded-xl">
@@ -137,7 +137,7 @@ export default function SettingsPage() {
                     <Monitor className="w-3.5 h-3.5 text-muted-foreground" />
                     {t('contrast')}
                   </Label>
-                  <p className="text-[11px] text-muted-foreground">Increase contrast for better visibility</p>
+                  <p className="text-xs text-muted-foreground">Increase contrast for better visibility</p>
                 </div>
                 <Switch
                   id="highContrast"
@@ -160,8 +160,8 @@ export default function SettingsPage() {
               <div className="flex items-center gap-2">
                 <Languages className="w-4 h-4 text-cyan-400" />
                 <div>
-                  <CardTitle className="text-sm font-bold text-foreground">{t('language')}</CardTitle>
-                  <CardDescription className="text-[11px] text-muted-foreground mt-0.5">Choose your preferred language</CardDescription>
+                  <CardTitle className="text-sm font-semibold text-foreground">{t('language')}</CardTitle>
+                  <CardDescription className="text-xs text-muted-foreground mt-0.5">Choose your preferred language</CardDescription>
                 </div>
               </div>
             </CardHeader>
@@ -169,7 +169,7 @@ export default function SettingsPage() {
               <div className="flex items-center justify-between">
                 <div className="space-y-1">
                   <Label className="text-sm font-semibold text-foreground">Interface Language</Label>
-                  <p className="text-[11px] text-muted-foreground">Select the language for the entire interface</p>
+                  <p className="text-xs text-muted-foreground">Select the language for the entire interface</p>
                 </div>
                 <Select value={language} onValueChange={handleLanguageChange}>
                   <SelectTrigger className="w-52 h-9 bg-secondary/50 border-border/60 text-sm font-medium rounded-xl">
@@ -214,8 +214,8 @@ export default function SettingsPage() {
               <div className="flex items-center gap-2">
                 <Bell className="w-4 h-4 text-amber-400" />
                 <div>
-                  <CardTitle className="text-sm font-bold text-foreground">Notifications</CardTitle>
-                  <CardDescription className="text-[11px] text-muted-foreground mt-0.5">Manage how you receive alerts</CardDescription>
+                  <CardTitle className="text-sm font-semibold text-foreground">Notifications</CardTitle>
+                  <CardDescription className="text-xs text-muted-foreground mt-0.5">Manage how you receive alerts</CardDescription>
                 </div>
               </div>
             </CardHeader>
@@ -223,7 +223,7 @@ export default function SettingsPage() {
               <div className="flex items-center justify-between p-3 rounded-xl bg-secondary/30 border border-border/30 hover:border-border/50 transition-all">
                 <div className="space-y-0.5">
                   <Label className="text-sm font-semibold text-foreground">Disease Outbreak Alerts</Label>
-                  <p className="text-[11px] text-muted-foreground">Get notified about predicted outbreaks</p>
+                  <p className="text-xs text-muted-foreground">Get notified about predicted outbreaks</p>
                 </div>
                 <Switch defaultChecked />
               </div>
@@ -231,7 +231,7 @@ export default function SettingsPage() {
               <div className="flex items-center justify-between p-3 rounded-xl bg-secondary/30 border border-border/30 hover:border-border/50 transition-all">
                 <div className="space-y-0.5">
                   <Label className="text-sm font-semibold text-foreground">Water Quality Warnings</Label>
-                  <p className="text-[11px] text-muted-foreground">Receive alerts about water contamination</p>
+                  <p className="text-xs text-muted-foreground">Receive alerts about water contamination</p>
                 </div>
                 <Switch defaultChecked />
               </div>
@@ -239,7 +239,7 @@ export default function SettingsPage() {
               <div className="flex items-center justify-between p-3 rounded-xl bg-secondary/30 border border-border/30 hover:border-border/50 transition-all">
                 <div className="space-y-0.5">
                   <Label className="text-sm font-semibold text-foreground">Health Tips & Education</Label>
-                  <p className="text-[11px] text-muted-foreground">Get periodic health awareness messages</p>
+                  <p className="text-xs text-muted-foreground">Get periodic health awareness messages</p>
                 </div>
                 <Switch defaultChecked />
               </div>
@@ -258,8 +258,8 @@ export default function SettingsPage() {
               <div className="flex items-center gap-2">
                 <Shield className="w-4 h-4 text-rose-400" />
                 <div>
-                  <CardTitle className="text-sm font-bold text-foreground">Security</CardTitle>
-                  <CardDescription className="text-[11px] text-muted-foreground mt-0.5">Manage your account security settings</CardDescription>
+                  <CardTitle className="text-sm font-semibold text-foreground">Security</CardTitle>
+                  <CardDescription className="text-xs text-muted-foreground mt-0.5">Manage your account security settings</CardDescription>
                 </div>
               </div>
             </CardHeader>
@@ -267,7 +267,7 @@ export default function SettingsPage() {
               <div className="flex items-center justify-between p-3 rounded-xl bg-secondary/30 border border-border/30 hover:border-border/50 transition-all">
                 <div className="space-y-0.5">
                   <Label className="text-sm font-semibold text-foreground">Two-Factor Authentication</Label>
-                  <p className="text-[11px] text-muted-foreground">Add an extra layer of security to your account</p>
+                  <p className="text-xs text-muted-foreground">Add an extra layer of security to your account</p>
                 </div>
                 <Switch />
               </div>
@@ -275,7 +275,7 @@ export default function SettingsPage() {
               <div className="flex items-center justify-between p-3 rounded-xl bg-secondary/30 border border-border/30 hover:border-border/50 transition-all">
                 <div className="space-y-0.5">
                   <Label className="text-sm font-semibold text-foreground">Email Notifications</Label>
-                  <p className="text-[11px] text-muted-foreground">Receive security alerts via email</p>
+                  <p className="text-xs text-muted-foreground">Receive security alerts via email</p>
                 </div>
                 <Switch defaultChecked />
               </div>
@@ -283,7 +283,7 @@ export default function SettingsPage() {
               <div className="flex items-center justify-between p-3 rounded-xl bg-secondary/30 border border-border/30 hover:border-border/50 transition-all">
                 <div className="space-y-0.5">
                   <Label className="text-sm font-semibold text-foreground">Privacy Policy & Data Rights</Label>
-                  <p className="text-[11px] text-muted-foreground">Review your privacy protections and data processing terms</p>
+                  <p className="text-xs text-muted-foreground">Review your privacy protections and data processing terms</p>
                 </div>
                 <Link href="/privacy" className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline font-medium">
                   <span>View Policy</span>

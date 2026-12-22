@@ -1,15 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Unbounded, Instrument_Sans, JetBrains_Mono } from "next/font/google";
+import { Instrument_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import Script from "next/script";
 import ClientProviders from "@/components/providers/ClientProviders";
 import { validateEnv } from "@/lib/env-config";
-
-const unbounded = Unbounded({
-  subsets: ["latin"],
-  variable: "--font-unbounded",
-  display: "swap",
-});
 
 const instrumentSans = Instrument_Sans({
   subsets: ["latin"],
@@ -45,9 +39,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
-  themeColor: "#00d9ff",
+  themeColor: "#0E7490",
 };
 
 export default function RootLayout({
@@ -62,7 +54,7 @@ export default function RootLayout({
         <link rel="icon" href="/icon.svg" type="image/svg+xml" />
         <link rel="apple-touch-icon" href="/icon-192.png" />
       </head>
-      <body className={`${unbounded.variable} ${instrumentSans.variable} ${jetBrainsMono.variable} font-sans antialiased`}>
+      <body className={`${instrumentSans.variable} ${jetBrainsMono.variable} font-sans antialiased`}>
         <ClientProviders>
           {children}
         </ClientProviders>

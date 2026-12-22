@@ -39,7 +39,7 @@ const SecurityLayerVisualizer = () => {
         
         <div className="space-y-12 relative z-10">
           <div className="space-y-4">
-             <h3 className="text-3xl font-bold tracking-tight">Security Stack</h3>
+             <h3 className="text-3xl font-semibold tracking-tight">Security Stack</h3>
              <p className="text-muted-foreground">HealthNex uses a multi-layered security approach to protect every byte of regional health data.</p>
           </div>
           
@@ -50,17 +50,17 @@ const SecurityLayerVisualizer = () => {
                  onMouseEnter={() => setActiveTab(i)}
                  onClick={() => setActiveTab(i)}
                  className={`p-6 rounded-3xl border text-left transition-all duration-300 ${
-                   activeLayer === i 
-                     ? 'bg-[var(--surface-2)] border-primary shadow-lg scale-[1.02]' 
-                     : 'border-transparent opacity-50 hover:opacity-100 hover:bg-[var(--surface-2)]'
-                 }`}
+ activeLayer === i 
+ ? 'bg-[var(--surface-2)] border-primary shadow-lg scale-[1.02]' 
+ : 'border-transparent opacity-50 hover:opacity-100 hover:bg-[var(--surface-2)]'
+ }`}
                >
                   <div className="flex items-center justify-between">
                      <div className="flex items-center gap-4">
                         <div className={`w-10 h-10 rounded-xl ${layer.bg} ${layer.color} flex items-center justify-center`}>
                            <layer.icon className="w-5 h-5" />
                         </div>
-                        <span className="font-bold tracking-tight text-sm">{layer.title}</span>
+                        <span className="font-semibold tracking-tight text-sm">{layer.title}</span>
                      </div>
                      <ChevronRight className={`w-4 h-4 transition-transform ${activeLayer === i ? 'rotate-90 text-primary' : 'text-muted-foreground'}`} />
                   </div>
@@ -93,7 +93,7 @@ const SecurityLayerVisualizer = () => {
                  rotateX: activeLayer === i ? 0 : 45,
                  zIndex: activeLayer === i ? 20 : 10 - i
                }}
-               className={`absolute w-64 h-64 rounded-3xl ${layer.bg} border-2 ${activeLayer === i ? 'border-primary shadow-[0_0_30px_rgba(2,132,199,0.3)]' : 'border-white/5'} backdrop-blur-xl flex items-center justify-center theme-transition`}
+               className={`absolute w-64 h-64 rounded-3xl ${layer.bg} border-2 ${activeLayer === i ? 'border-primary ' : 'border-white/5'} backdrop-blur-xl flex items-center justify-center theme-transition`}
              >
                 <motion.div
                   animate={{ 
@@ -146,11 +146,11 @@ const PrivacyCard = ({ title, desc, icon: Icon, delay }: any) => {
       />
       
       <div className="relative z-10 space-y-8">
-        <div className="w-16 h-16 rounded-2xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center group-hover:scale-110 group-hover:bg-emerald-500 group-hover:text-white transition-all duration-500">
+        <div className="w-16 h-16 rounded-2xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center group-hover:bg-emerald-500 group-hover:text-white transition-all duration-500">
           <Icon className="w-8 h-8" />
         </div>
         <div className="space-y-4">
-          <h3 className="text-xl font-bold tracking-tight">{title}</h3>
+          <h3 className="text-xl font-semibold tracking-tight">{title}</h3>
           <p className="text-muted-foreground leading-relaxed">{desc}</p>
         </div>
       </div>
@@ -170,11 +170,11 @@ export default function PrivacyCodePage() {
             animate={{ opacity: 1, y: 0 }}
             className="max-w-4xl mx-auto text-center space-y-8 mb-20"
           >
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 text-[10px] font-bold uppercase tracking-widest">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 text-xs font-semibold ">
               <ShieldCheck className="w-3.5 h-3.5" />
               Secure Data Handling
             </div>
-            <h1 className="text-4xl md:text-6xl font-bold tracking-tight leading-tight">
+            <h1 className="text-4xl md:text-6xl font-semibold tracking-tight leading-tight">
               Privacy & <br />
               <span className="text-emerald-500">Security Code</span>
             </h1>
@@ -216,7 +216,7 @@ export default function PrivacyCodePage() {
                  <div className="w-12 h-12 rounded-2xl bg-background border border-[var(--border-soft)] flex items-center justify-center mx-auto text-emerald-500">
                     <item.icon className="w-6 h-6" />
                  </div>
-                 <h4 className="text-lg font-bold tracking-tight">{item.title}</h4>
+                 <h4 className="text-lg font-semibold tracking-tight">{item.title}</h4>
                  <p className="text-sm text-muted-foreground leading-relaxed">{item.desc}</p>
               </motion.div>
             ))}
@@ -228,8 +228,8 @@ export default function PrivacyCodePage() {
             className="p-12 md:p-20 rounded-3xl bg-[var(--surface-1)] border border-[var(--border-soft)] text-center space-y-12 shadow-2xl"
           >
             <div className="space-y-4">
-               <h2 className="text-3xl md:text-4xl font-bold tracking-tight">Security Standards</h2>
-               <p className="text-muted-foreground uppercase text-[10px] font-bold tracking-[0.3em]">Aligned with global health data protection practices</p>
+               <h2 className="text-3xl md:text-4xl font-semibold tracking-tight">Security Standards</h2>
+               <p className="text-muted-foreground text-xs font-semibold ">Aligned with global health data protection practices</p>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl mx-auto">
                {[
@@ -238,12 +238,12 @@ export default function PrivacyCodePage() {
                  { label: 'Privacy First', desc: 'Architected to minimize data exposure and maximize security.' }
                ].map((cert, i) => (
                  <div key={i} className="flex flex-col items-center gap-6 p-8 rounded-3xl bg-[var(--surface-2)] border border-[var(--border-soft)] group hover:border-emerald-500/40 transition-colors">
-                    <div className="w-14 h-14 rounded-full bg-background border border-[var(--border-soft)] flex items-center justify-center text-emerald-500 group-hover:scale-110 transition-transform">
+                    <div className="w-14 h-14 rounded-full bg-background border border-[var(--border-soft)] flex items-center justify-center text-emerald-500 transition-transform">
                        <FileCheck className="w-7 h-7" />
                     </div>
                     <div className="text-center">
-                       <span className="text-xs font-bold uppercase tracking-widest block mb-2">{cert.label}</span>
-                       <p className="text-[10px] text-muted-foreground leading-tight">{cert.desc}</p>
+                       <span className="text-xs font-semibold block mb-2">{cert.label}</span>
+                       <p className="text-xs text-muted-foreground leading-tight">{cert.desc}</p>
                     </div>
                  </div>
                ))}

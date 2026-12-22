@@ -18,10 +18,10 @@ const CorePillar = ({ title, desc, icon: Icon, delay }: any) => (
           <Icon className="w-8 h-8" />
        </div>
        <div className="space-y-3">
-          <h4 className="text-2xl font-bold uppercase tracking-tight">{title}</h4>
+          <h4 className="text-2xl font-semibold tracking-tight">{title}</h4>
           <p className="text-muted-foreground leading-relaxed">{desc}</p>
        </div>
-       <div className="pt-6 border-t border-[var(--border-soft)] flex items-center gap-2 text-primary font-semibold text-[10px] uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-all translate-x-[-10px] group-hover:translate-x-0">
+       <div className="pt-6 border-t border-[var(--border-soft)] flex items-center gap-2 text-primary font-semibold text-xs opacity-0 group-hover:opacity-100 transition-all translate-x-[-10px] group-hover:translate-x-0">
           <span>Learn More</span>
           <ChevronRight className="w-3 h-3" />
        </div>
@@ -51,8 +51,8 @@ const ImpactTimeline = () => {
               className={`flex flex-col md:flex-row items-center gap-12 ${i % 2 === 0 ? '' : 'md:flex-row-reverse'}`}
             >
                <div className={`flex-1 ${i % 2 === 0 ? 'text-right' : 'text-left'} space-y-4`}>
-                  <span className="text-primary font-mono text-xl font-bold">{event.year}</span>
-                  <h3 className="text-3xl font-bold uppercase tracking-tight text-foreground">{event.title}</h3>
+                  <span className="text-primary font-mono text-xl font-semibold">{event.year}</span>
+                  <h3 className="text-3xl font-semibold tracking-tight text-foreground">{event.title}</h3>
                   <p className="text-muted-foreground text-lg leading-relaxed max-w-md mx-auto md:mx-0">{event.desc}</p>
                </div>
                <div className="relative z-10">
@@ -80,11 +80,11 @@ export default function MissionStatePage() {
             animate={{ opacity: 1, y: 0 }}
             className="max-w-5xl mx-auto text-center space-y-12 mb-32"
           >
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-bold uppercase tracking-widest">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold ">
               <Sparkles className="w-3.5 h-3.5" />
               Foundational Mission
             </div>
-            <h1 className="text-5xl md:text-8xl font-bold tracking-tighter uppercase leading-[0.85]">
+            <h1 className="text-5xl md:text-8xl font-semibold tracking-tighter leading-[0.85]">
               Standardizing Global <br />
               <span className="text-primary">Health Response</span>
             </h1>
@@ -101,7 +101,7 @@ export default function MissionStatePage() {
               className="space-y-12"
             >
                <div className="space-y-6">
-                  <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground">Our Vision</h2>
+                  <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-foreground">Our Vision</h2>
                   <p className="text-muted-foreground leading-relaxed text-xl">
                     We believe that health data is a global common good. By building a secure, high-fidelity monitoring platform, we empower every regional health team to contribute to a unified global surveillance network.
                   </p>
@@ -118,7 +118,7 @@ export default function MissionStatePage() {
                           <item.icon className="w-6 h-6" />
                        </div>
                        <div>
-                          <h4 className="font-bold uppercase tracking-widest text-sm">{item.title}</h4>
+                          <h4 className="font-semibold text-sm">{item.title}</h4>
                           <p className="text-sm text-muted-foreground">{item.desc}</p>
                        </div>
                     </div>
@@ -135,7 +135,7 @@ export default function MissionStatePage() {
                <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,var(--primary)_0%,transparent_70%)] opacity-10 group-hover:opacity-20 transition-opacity" />
                <div className="relative z-10 space-y-8">
                   <div className="relative">
-                    <Sparkles className="w-24 h-24 text-primary mx-auto animate-pulse" />
+                    <Sparkles className="w-24 h-24 text-primary mx-auto " />
                     <motion.div 
                       animate={{ scale: [1, 1.5, 1], opacity: [0.1, 0.3, 0.1] }} 
                       transition={{ duration: 4, repeat: Infinity }} 
@@ -143,7 +143,7 @@ export default function MissionStatePage() {
                     />
                   </div>
                   <div className="space-y-4">
-                    <h3 className="text-3xl font-bold tracking-tight text-foreground">Built for Humanity</h3>
+                    <h3 className="text-3xl font-semibold tracking-tight text-foreground">Built for Humanity</h3>
                     <p className="text-muted-foreground text-lg leading-relaxed max-w-sm mx-auto">
                       HealthNex is more than a platform; it's a collaborative effort designed to protect communities from tomorrow's public health challenges.
                     </p>
@@ -154,16 +154,16 @@ export default function MissionStatePage() {
 
           <div className="space-y-24 mb-48">
              <div className="text-center space-y-4">
-                <h2 className="text-4xl font-bold tracking-tight text-foreground">Impact Roadmap</h2>
-                <p className="text-muted-foreground uppercase text-[10px] font-semibold tracking-[0.3em]">The evolution of the HealthNex platform</p>
+                <h2 className="text-4xl font-semibold tracking-tight text-foreground">Impact Roadmap</h2>
+                <p className="text-muted-foreground text-xs font-semibold ">The evolution of the HealthNex platform</p>
              </div>
              <ImpactTimeline />
           </div>
 
           <div className="text-center space-y-24">
              <div className="space-y-4">
-                <h2 className="text-4xl font-bold tracking-tight text-foreground">Our Core Values</h2>
-                <p className="text-muted-foreground uppercase text-[10px] font-semibold tracking-[0.3em]">The pillars of the HealthNex platform</p>
+                <h2 className="text-4xl font-semibold tracking-tight text-foreground">Our Core Values</h2>
+                <p className="text-muted-foreground text-xs font-semibold ">The pillars of the HealthNex platform</p>
              </div>
              
              <div className="grid md:grid-cols-3 gap-12">

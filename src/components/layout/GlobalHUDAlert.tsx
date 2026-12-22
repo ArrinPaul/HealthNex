@@ -41,9 +41,9 @@ export default function GlobalHUDAlert() {
             animate={{ y: 0, opacity: 1, scale: 1 }}
             exit={{ y: 100, opacity: 0, scale: 0.9 }}
             className={`relative p-5 rounded-2xl border shadow-xl flex items-center justify-between gap-6 overflow-hidden ${
-              currentAlert.severity === 'critical' ? 'bg-rose-500/95 border-rose-400 text-white' :
-              currentAlert.severity === 'high' ? 'bg-amber-500/95 border-amber-400 text-white' : 'bg-primary/95 border-primary/40 text-white'
-            }`}
+ currentAlert.severity === 'critical' ? 'bg-rose-500/95 border-rose-400 text-white' :
+ currentAlert.severity === 'high' ? 'bg-amber-500/95 border-amber-400 text-white' : 'bg-primary/95 border-primary/40 text-white'
+ }`}
           >
              <div className="flex items-center gap-4 relative z-10 min-w-0">
                 <div className="w-11 h-11 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
@@ -51,14 +51,14 @@ export default function GlobalHUDAlert() {
                 </div>
                 <div className="space-y-0.5 min-w-0">
                    <div className="flex items-center gap-3">
-                      <span className="text-[10px] font-bold uppercase tracking-widest opacity-80">Priority Alert</span>
+                      <span className="text-xs font-semibold opacity-80">Priority Alert</span>
                       {activeAlerts.length > 1 && (
-                        <span className="text-[8px] font-bold bg-white/20 px-2 py-0.5 rounded-full uppercase tracking-widest">
+                        <span className="text-[8px] font-semibold bg-white/20 px-2 py-0.5 rounded-full ">
                           {currentIndex + 1} of {activeAlerts.length}
                         </span>
                       )}
                    </div>
-                   <h4 className="text-base font-bold tracking-tight leading-none truncate">{currentAlert.title}</h4>
+                   <h4 className="text-base font-semibold tracking-tight leading-none truncate">{currentAlert.title}</h4>
                    <p className="text-xs opacity-90 leading-relaxed line-clamp-1">{currentAlert.message}</p>
                 </div>
              </div>

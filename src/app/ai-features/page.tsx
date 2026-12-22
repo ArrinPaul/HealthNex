@@ -250,13 +250,13 @@ export default function AIFeaturesPage() {
           <div>
             <div className="flex items-center gap-2 mb-1.5">
               <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary/60 opacity-75"></span>
+                <span className=" absolute inline-flex h-full w-full rounded-full bg-primary/60 opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
               </span>
-              <span className="text-[10px] text-primary font-semibold uppercase tracking-wider">AI Engine Online</span>
+              <span className="text-xs text-primary font-semibold ">AI Engine Online</span>
             </div>
 
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground flex items-center gap-3">
+            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground flex items-center gap-3">
               <Brain className="w-7 h-7 text-primary" /> AI & ML Features
             </h1>
             <p className="text-xs text-muted-foreground mt-1">
@@ -272,10 +272,10 @@ export default function AIFeaturesPage() {
                 setResults(null);
               }}
               className={`px-4 py-2 rounded-lg text-xs font-semibold transition-colors flex items-center gap-2 ${
-                activeProtocol === 'diagnostics'
-                  ? 'bg-primary text-primary-foreground shadow-sm'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
+ activeProtocol === 'diagnostics'
+ ? 'bg-primary text-primary-foreground shadow-sm'
+ : 'text-muted-foreground hover:text-foreground'
+ }`}
             >
               <Activity className="w-4 h-4" />
               AI Diagnostics
@@ -286,10 +286,10 @@ export default function AIFeaturesPage() {
                 setResults(null);
               }}
               className={`px-4 py-2 rounded-lg text-xs font-semibold transition-colors flex items-center gap-2 ${
-                activeProtocol === 'predictive'
-                  ? 'bg-primary text-primary-foreground shadow-sm'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
+ activeProtocol === 'predictive'
+ ? 'bg-primary text-primary-foreground shadow-sm'
+ : 'text-muted-foreground hover:text-foreground'
+ }`}
             >
               <TrendingUp className="w-4 h-4" />
               Predictive Engines
@@ -313,30 +313,30 @@ export default function AIFeaturesPage() {
                 {/* Symptom Ingestion Center */}
                 <Card className="bg-card border border-border shadow-sm rounded-xl overflow-hidden text-left">
                   <CardHeader className="border-b border-border bg-secondary/30 py-4 px-5">
-                    <CardTitle className="text-sm font-semibold uppercase tracking-wide text-foreground flex items-center gap-2.5">
+                    <CardTitle className="text-sm font-semibold text-foreground flex items-center gap-2.5">
                       <Sparkles className="w-4 h-4 text-primary" /> Symptom Checker
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="p-5 space-y-5">
                     {/* Presets Row */}
                     <div className="space-y-1.5">
-                      <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block">Quick Presets</span>
+                      <span className="text-xs font-semibold text-muted-foreground block">Quick Presets</span>
                       <div className="flex flex-wrap gap-2">
                         <button
                           onClick={() => fillSymptomPreset('waterborne')}
-                          className="px-2.5 py-1 text-[10px] font-semibold uppercase border border-border hover:border-primary/40 bg-secondary/40 hover:bg-primary/5 text-muted-foreground hover:text-primary rounded-lg transition-colors"
+                          className="px-2.5 py-1 text-xs font-semibold border border-border hover:border-primary/40 bg-secondary/40 hover:bg-primary/5 text-muted-foreground hover:text-primary rounded-lg transition-colors"
                         >
                           Waterborne Symptoms
                         </button>
                         <button
                           onClick={() => fillSymptomPreset('vector')}
-                          className="px-2.5 py-1 text-[10px] font-semibold uppercase border border-border hover:border-primary/40 bg-secondary/40 hover:bg-primary/5 text-muted-foreground hover:text-primary rounded-lg transition-colors"
+                          className="px-2.5 py-1 text-xs font-semibold border border-border hover:border-primary/40 bg-secondary/40 hover:bg-primary/5 text-muted-foreground hover:text-primary rounded-lg transition-colors"
                         >
                           Vector-borne Symptoms
                         </button>
                         <button
                           onClick={() => fillSymptomPreset('influenza')}
-                          className="px-2.5 py-1 text-[10px] font-semibold uppercase border border-border hover:border-primary/40 bg-secondary/40 hover:bg-primary/5 text-muted-foreground hover:text-primary rounded-lg transition-colors"
+                          className="px-2.5 py-1 text-xs font-semibold border border-border hover:border-primary/40 bg-secondary/40 hover:bg-primary/5 text-muted-foreground hover:text-primary rounded-lg transition-colors"
                         >
                           Influenza Symptoms
                         </button>
@@ -346,14 +346,14 @@ export default function AIFeaturesPage() {
                     {/* Symptoms Field */}
                     <div className="space-y-2">
                       <div className="flex justify-between items-center">
-                        <Label htmlFor="symptoms" className="text-[10px] font-bold uppercase text-muted-foreground">Symptoms (comma-separated)</Label>
+                        <Label htmlFor="symptoms" className="text-xs font-semibold text-muted-foreground">Symptoms (comma-separated)</Label>
                         <Button
                           onClick={startVoiceCapture}
                           disabled={isListening}
                           variant="outline"
-                          className={`h-7 px-3 text-[9px] font-semibold rounded-lg border-border hover:bg-secondary gap-1.5 ${
-                            isListening ? 'border-rose-500 text-rose-500 bg-rose-500/5 animate-pulse' : 'text-foreground'
-                          }`}
+                          className={`h-7 px-3 text-xs font-semibold rounded-lg border-border hover:bg-secondary gap-1.5 ${
+ isListening ? 'border-rose-500 text-rose-500 bg-rose-500/5 ' : 'text-foreground'
+ }`}
                         >
                           {isListening ? <MicOff className="w-3 h-3 text-rose-500" /> : <Mic className="w-3 h-3 text-primary" />}
                           {isListening ? 'Listening...' : 'Voice Input'}
@@ -371,7 +371,7 @@ export default function AIFeaturesPage() {
                     <div className="grid grid-cols-2 gap-4">
                       {/* Optional Location */}
                       <div className="space-y-1.5">
-                        <Label htmlFor="symptom-loc" className="text-[10px] font-bold uppercase text-muted-foreground">District (Optional)</Label>
+                        <Label htmlFor="symptom-loc" className="text-xs font-semibold text-muted-foreground">District (Optional)</Label>
                         <div className="relative">
                           <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
                           <Input
@@ -409,14 +409,14 @@ export default function AIFeaturesPage() {
                     >
                       <Card className="bg-card border border-border shadow-sm rounded-xl overflow-hidden text-left">
                         <CardHeader className="border-b border-border bg-primary/5 py-4 px-5 flex flex-row items-center justify-between">
-                          <CardTitle className="text-sm font-semibold uppercase tracking-wide text-primary flex items-center gap-2.5">
+                          <CardTitle className="text-sm font-semibold text-primary flex items-center gap-2.5">
                             <Eye className="w-4 h-4" /> Diagnostic Report
                           </CardTitle>
-                          <span className={`text-[9px] font-bold uppercase px-2.5 py-0.5 rounded-full border leading-normal ${
-                            results.data.urgency === 'high' ? 'bg-rose-500/10 border-rose-500/30 text-rose-500' :
-                            results.data.urgency === 'medium' ? 'bg-amber-500/10 border-amber-500/30 text-amber-500' :
-                            'bg-emerald-500/10 border-emerald-500/30 text-emerald-500'
-                          }`}>
+                          <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full border leading-normal ${
+ results.data.urgency === 'high' ? 'bg-rose-500/10 border-rose-500/30 text-rose-500' :
+ results.data.urgency === 'medium' ? 'bg-amber-500/10 border-amber-500/30 text-amber-500' :
+ 'bg-emerald-500/10 border-emerald-500/30 text-emerald-500'
+ }`}>
                             {results.data.urgency} Urgency
                           </span>
                         </CardHeader>
@@ -424,24 +424,24 @@ export default function AIFeaturesPage() {
                           {/* Diagnostic Summary */}
                           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                             <div className="md:col-span-2 bg-secondary/30 border border-border rounded-xl p-4">
-                              <span className="text-[10px] text-muted-foreground block font-bold uppercase mb-1">Analysis</span>
+                              <span className="text-xs text-muted-foreground block font-semibold mb-1">Analysis</span>
                               <p className="text-foreground leading-relaxed font-semibold">{results.data.analysis}</p>
                             </div>
                             <div className="bg-secondary/30 border border-border rounded-xl p-4 flex flex-col justify-between">
                               <div>
-                                <span className="text-[10px] text-muted-foreground block font-bold uppercase mb-1">Likely Cause</span>
-                                <span className="font-bold text-foreground text-sm">{results.data.diagnosis}</span>
+                                <span className="text-xs text-muted-foreground block font-semibold mb-1">Likely Cause</span>
+                                <span className="font-semibold text-foreground text-sm">{results.data.diagnosis}</span>
                               </div>
                               <div className="pt-3 border-t border-border/60 mt-3 flex justify-between items-center">
-                                <span className="text-[9px] text-muted-foreground font-semibold">Model Confidence</span>
-                                <span className="font-mono font-bold text-primary text-xs">{Math.round(results.data.confidence * 100)}%</span>
+                                <span className="text-xs text-muted-foreground font-semibold">Model Confidence</span>
+                                <span className="font-mono font-semibold text-primary text-xs">{Math.round(results.data.confidence * 100)}%</span>
                               </div>
                             </div>
                           </div>
 
                           {/* Action recommendations */}
                           <div className="bg-primary/5 border border-primary/10 rounded-xl p-4 space-y-2.5">
-                            <span className="text-[10px] text-primary block font-bold uppercase tracking-wider flex items-center gap-1.5">
+                            <span className="text-xs text-primary block font-semibold flex items-center gap-1.5">
                               <Shield className="w-3.5 h-3.5" /> Recommended Actions
                             </span>
                             <ul className="space-y-1.5 text-foreground font-medium pl-1">
@@ -455,7 +455,7 @@ export default function AIFeaturesPage() {
                           </div>
 
                           {/* Disclaimer */}
-                          <div className="text-[9px] text-muted-foreground/80 italic font-mono flex gap-1.5 p-2 bg-secondary/15 rounded border border-border/30">
+                          <div className="text-xs text-muted-foreground/80 font-mono flex gap-1.5 p-2 bg-secondary/15 rounded border border-border/30">
                             <AlertTriangle className="w-3.5 h-3.5 text-amber-500 shrink-0 mt-0.5" />
                             <span>{results.data.disclaimer}</span>
                           </div>
@@ -472,7 +472,7 @@ export default function AIFeaturesPage() {
                   <CardHeader className="border-b border-border bg-secondary/30 py-3.5 px-4 flex flex-row items-center justify-between shrink-0">
                     <div className="flex items-center gap-2.5">
                       <MessageSquare className="w-4 h-4 text-primary" />
-                      <h3 className="text-xs font-semibold uppercase tracking-wider text-foreground">Health Assistant</h3>
+                      <h3 className="text-xs font-semibold text-foreground">Health Assistant</h3>
                     </div>
                   </CardHeader>
                   
@@ -482,14 +482,14 @@ export default function AIFeaturesPage() {
                       <div 
                         key={idx} 
                         className={`flex flex-col max-w-[85%] ${
-                          msg.sender === 'user' ? 'ml-auto text-right items-end' : 'mr-auto text-left items-start'
-                        }`}
+ msg.sender === 'user' ? 'ml-auto text-right items-end' : 'mr-auto text-left items-start'
+ }`}
                       >
                         <div className={`p-3 rounded-2xl leading-relaxed font-semibold border ${
-                          msg.sender === 'user'
-                            ? 'bg-primary text-primary-foreground border-primary shadow-sm'
-                            : 'bg-secondary/40 text-foreground border-border'
-                        }`}>
+ msg.sender === 'user'
+ ? 'bg-primary text-primary-foreground border-primary shadow-sm'
+ : 'bg-secondary/40 text-foreground border-border'
+ }`}>
                           {msg.text}
                         </div>
                         {msg.sources && msg.sources.length > 0 && (
@@ -506,7 +506,7 @@ export default function AIFeaturesPage() {
 
                   {/* Starter Prompts */}
                   <div className="px-4 py-2 border-t border-border/60 bg-secondary/10 shrink-0 flex flex-col gap-1.5">
-                    <span className="text-[8px] text-muted-foreground uppercase font-bold tracking-wider">Suggested Questions</span>
+                    <span className="text-[8px] text-muted-foreground font-semibold ">Suggested Questions</span>
                     <div className="flex flex-wrap gap-1">
                       {[
                         "How to sanitize drinking water?",
@@ -517,7 +517,7 @@ export default function AIFeaturesPage() {
                           key={pIdx}
                           onClick={() => submitHealthQuery(prompt)}
                           disabled={loading}
-                          className="px-2 py-0.75 text-[9px] font-semibold text-primary hover:text-primary/80 border border-primary/20 hover:border-primary/40 bg-primary/5 hover:bg-primary/10 rounded transition-colors truncate max-w-full"
+                          className="px-2 py-0.75 text-xs font-semibold text-primary hover:text-primary/80 border border-primary/20 hover:border-primary/40 bg-primary/5 hover:bg-primary/10 rounded transition-colors truncate max-w-full"
                         >
                           {prompt}
                         </button>
@@ -564,14 +564,14 @@ export default function AIFeaturesPage() {
               <div className="lg:col-span-5 space-y-6 text-left">
                 <Card className="bg-card border border-border shadow-sm rounded-xl overflow-hidden">
                   <CardHeader className="border-b border-border bg-secondary/30 py-4 px-5">
-                    <CardTitle className="text-sm font-semibold uppercase tracking-wide text-foreground flex items-center gap-2.5">
+                    <CardTitle className="text-sm font-semibold text-foreground flex items-center gap-2.5">
                       <Sliders className="w-4 h-4 text-primary" /> Simulation Parameters
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="p-5 space-y-5">
                     {/* Slider 1: Pop Density */}
                     <div className="space-y-1.5">
-                      <div className="flex justify-between items-center text-[10px] font-bold text-muted-foreground uppercase">
+                      <div className="flex justify-between items-center text-xs font-semibold text-muted-foreground ">
                         <span>Population Density</span>
                         <span className="font-mono text-foreground">{popDensity} per km²</span>
                       </div>
@@ -588,7 +588,7 @@ export default function AIFeaturesPage() {
 
                     {/* Slider 2: Sanitation */}
                     <div className="space-y-1.5">
-                      <div className="flex justify-between items-center text-[10px] font-bold text-muted-foreground uppercase">
+                      <div className="flex justify-between items-center text-xs font-semibold text-muted-foreground ">
                         <span>Sanitation Infrastructure Index</span>
                         <span className="font-mono text-foreground">{sanitationScore}% coverage</span>
                       </div>
@@ -605,7 +605,7 @@ export default function AIFeaturesPage() {
 
                     {/* Slider 3: Clean Water Access */}
                     <div className="space-y-1.5">
-                      <div className="flex justify-between items-center text-[10px] font-bold text-muted-foreground uppercase">
+                      <div className="flex justify-between items-center text-xs font-semibold text-muted-foreground ">
                         <span>Potable Water Safety Access</span>
                         <span className="font-mono text-foreground">{waterAccess}% compliance</span>
                       </div>
@@ -653,11 +653,11 @@ export default function AIFeaturesPage() {
                     <Card key={i} className="bg-card border border-border p-4 flex flex-col justify-between min-h-[100px]">
                       <div className="flex justify-between items-center">
                         <stat.icon className={`w-5 h-5 ${stat.color}`} />
-                        <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                        <div className="w-2 h-2 rounded-full bg-emerald-400 " />
                       </div>
                       <div className="text-left mt-3">
-                        <span className="text-[11px] font-bold text-muted-foreground uppercase block">{stat.title}</span>
-                        <span className="text-xs font-mono font-bold text-foreground uppercase">{stat.status}</span>
+                        <span className="text-xs font-semibold text-muted-foreground block">{stat.title}</span>
+                        <span className="text-xs font-mono font-semibold text-foreground ">{stat.status}</span>
                       </div>
                     </Card>
                   ))}
@@ -678,14 +678,14 @@ export default function AIFeaturesPage() {
                         /* Prediction Output */
                         <Card className="bg-card border border-border shadow-sm rounded-xl overflow-hidden">
                           <CardHeader className="border-b border-border/40 bg-secondary/30 py-4 px-5 flex flex-row items-center justify-between">
-                            <CardTitle className="text-sm font-semibold uppercase tracking-wide text-foreground flex items-center gap-2.5">
+                            <CardTitle className="text-sm font-semibold text-foreground flex items-center gap-2.5">
                               <Eye className="w-4 h-4 text-primary" /> Outbreak Risk Assessment
                             </CardTitle>
-                            <span className={`text-[9px] font-bold uppercase px-2.5 py-0.5 rounded-full border leading-normal ${
-                              results.data.severity === 'high' || results.data.severity === 'critical' ? 'bg-red-500/10 border-red-500/30 text-red-500' :
-                              results.data.severity === 'medium' ? 'bg-amber-500/10 border-amber-500/30 text-amber-500' :
-                              'bg-emerald-500/10 border-emerald-500/30 text-emerald-500'
-                            }`}>
+                            <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full border leading-normal ${
+ results.data.severity === 'high' || results.data.severity === 'critical' ? 'bg-red-500/10 border-red-500/30 text-red-500' :
+ results.data.severity === 'medium' ? 'bg-amber-500/10 border-amber-500/30 text-amber-500' :
+ 'bg-emerald-500/10 border-emerald-500/30 text-emerald-500'
+ }`}>
                               {results.data.severity} Risk
                             </span>
                           </CardHeader>
@@ -693,21 +693,21 @@ export default function AIFeaturesPage() {
                             {/* Probability & Peak Window Row */}
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                               <div className="bg-secondary/35 border border-border/60 rounded-xl p-4 flex flex-col items-center justify-center min-h-[110px]">
-                                <span className="text-[9px] text-muted-foreground font-bold uppercase tracking-wider mb-2">Outbreak Probability</span>
+                                <span className="text-xs text-muted-foreground font-semibold mb-2">Outbreak Probability</span>
                                 <div className="relative flex items-center justify-center">
                                   {/* Simple Ring Visualizer */}
                                   <svg className="w-16 h-16" viewBox="0 0 80 80">
                                     <circle className="text-secondary/20" strokeWidth="6" stroke="currentColor" fill="transparent" r="32" cx="40" cy="40" />
                                     <circle className="text-primary" strokeWidth="6" strokeDasharray="201" strokeDashoffset={201 - (201 * results.data.probability) / 100} strokeLinecap="round" stroke="currentColor" fill="transparent" r="32" cx="40" cy="40" />
                                   </svg>
-                                  <span className="absolute font-mono font-bold text-sm text-foreground">{results.data.probability}%</span>
+                                  <span className="absolute font-mono font-semibold text-sm text-foreground">{results.data.probability}%</span>
                                 </div>
                               </div>
 
                               <div className="bg-secondary/30 border border-border/60 rounded-xl p-4 flex flex-col justify-between min-h-[110px]">
                                 <div>
-                                  <span className="text-[9px] text-muted-foreground block font-bold uppercase tracking-wider mb-1">Peak Incident Window</span>
-                                  <span className="font-bold text-foreground text-sm flex items-center gap-1.5 mt-1">
+                                  <span className="text-xs text-muted-foreground block font-semibold mb-1">Peak Incident Window</span>
+                                  <span className="font-semibold text-foreground text-sm flex items-center gap-1.5 mt-1">
                                     <Calendar className="w-4 h-4 text-primary" /> {results.data.peakWindow}
                                   </span>
                                 </div>
@@ -717,12 +717,12 @@ export default function AIFeaturesPage() {
 
                             {/* Factor Diagnostics (Full Width) */}
                             <div className="bg-secondary/30 border border-border/60 rounded-xl p-4">
-                              <span className="text-[9px] text-muted-foreground block font-bold uppercase tracking-wider mb-2">Factor Diagnostics</span>
-                              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 font-mono text-[9px] font-bold">
+                              <span className="text-xs text-muted-foreground block font-semibold mb-2">Factor Diagnostics</span>
+                              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 font-mono text-xs font-semibold">
                                 {Object.entries(results.data.factors || {}).map(([factor, val]: [string, any]) => (
                                   <div key={factor} className="p-2.5 rounded-lg bg-secondary/50 border border-border/40 flex flex-col justify-between">
                                     <span className="text-muted-foreground truncate mb-1">{factor}</span>
-                                    <span className="text-foreground text-[10px] font-bold">{val}</span>
+                                    <span className="text-foreground text-xs font-semibold">{val}</span>
                                   </div>
                                 ))}
                               </div>
@@ -730,7 +730,7 @@ export default function AIFeaturesPage() {
 
                             {/* Recommendations */}
                             <div className="bg-primary/5 border border-primary/10 rounded-xl p-4 space-y-2.5">
-                              <span className="text-[10px] text-primary block font-bold uppercase tracking-wider flex items-center gap-1.5">
+                              <span className="text-xs text-primary block font-semibold flex items-center gap-1.5">
                                 <Shield className="w-3.5 h-3.5" /> Recommended Early Actions
                               </span>
                               <ul className="space-y-1.5 text-foreground font-medium pl-1">
@@ -750,28 +750,28 @@ export default function AIFeaturesPage() {
                         /* Forecast Output */
                         <Card className="bg-card border border-border shadow-sm rounded-xl overflow-hidden">
                           <CardHeader className="border-b border-border bg-secondary/30 py-4 px-5">
-                            <CardTitle className="text-sm font-semibold uppercase tracking-wide text-foreground flex items-center gap-2.5">
+                            <CardTitle className="text-sm font-semibold text-foreground flex items-center gap-2.5">
                               <BarChart3 className="w-4 h-4 text-primary" /> District Health Forecast
                             </CardTitle>
                           </CardHeader>
                           <CardContent className="p-5 space-y-4 text-xs">
                             <div className="p-4 bg-secondary/30 border border-border/60 rounded-xl">
-                              <span className="text-[9px] text-muted-foreground block font-bold uppercase mb-1">Forecast Synthesis</span>
+                              <span className="text-xs text-muted-foreground block font-semibold mb-1">Forecast Synthesis</span>
                               <p className="text-foreground leading-relaxed font-semibold">{results.data.forecastSummary}</p>
                             </div>
 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                               {/* High Risk Communities */}
                               <div className="bg-rose-500/5 border border-rose-500/10 rounded-xl p-4">
-                                <span className="text-[9px] text-rose-500 block font-bold uppercase mb-2 flex items-center gap-1.5">
+                                <span className="text-xs text-rose-500 block font-semibold mb-2 flex items-center gap-1.5">
                                   <AlertTriangle className="w-3.5 h-3.5 text-rose-500" /> High-Risk Areas
                                 </span>
                                 {results.data.highRiskAreas.length === 0 ? (
-                                  <span className="italic text-muted-foreground">No critical risk sectors flagged.</span>
+                                  <span className=" text-muted-foreground">No critical risk sectors flagged.</span>
                                 ) : (
                                   <div className="flex flex-wrap gap-1.5">
                                     {results.data.highRiskAreas.map((area: string, idx: number) => (
-                                      <Badge key={idx} className="bg-rose-500/10 border border-rose-500/30 text-rose-400 rounded px-2 text-[9px] font-bold">
+                                      <Badge key={idx} className="bg-rose-500/10 border border-rose-500/30 text-rose-400 rounded px-2 text-xs font-semibold">
                                         {area}
                                       </Badge>
                                     ))}
@@ -781,8 +781,8 @@ export default function AIFeaturesPage() {
 
                               {/* Predicted Trend Numbers */}
                               <div className="bg-secondary/30 border border-border/60 rounded-xl p-4">
-                                <span className="text-[9px] text-muted-foreground block font-bold uppercase mb-2">Projected Trend</span>
-                                <div className="space-y-1.5 font-mono text-[9px] font-bold">
+                                <span className="text-xs text-muted-foreground block font-semibold mb-2">Projected Trend</span>
+                                <div className="space-y-1.5 font-mono text-xs font-semibold">
                                   {results.data.trends.map((t: any, idx: number) => (
                                     <div key={idx} className="flex justify-between items-center py-0.5 border-b border-border/20">
                                       <span className="text-muted-foreground">Month of {t.month}</span>
@@ -800,8 +800,8 @@ export default function AIFeaturesPage() {
                     /* Default Placeholder */
                     <div className="border border-dashed border-border rounded-xl h-[300px] flex flex-col items-center justify-center text-muted-foreground text-xs p-6 bg-secondary/10">
                       <Brain className="w-8 h-8 text-muted-foreground/50 mb-3" />
-                      <p className="font-semibold uppercase tracking-wider text-[10px] text-muted-foreground">Outbreak Simulator</p>
-                      <p className="text-[9px] text-muted-foreground/60 text-center max-w-[280px] mt-1">Adjust the sliders and run the outbreak predictor or forecast engine to see simulated risk alerts.</p>
+                      <p className="font-semibold text-xs text-muted-foreground">Outbreak Simulator</p>
+                      <p className="text-xs text-muted-foreground/60 text-center max-w-[280px] mt-1">Adjust the sliders and run the outbreak predictor or forecast engine to see simulated risk alerts.</p>
                     </div>
                   )}
                 </AnimatePresence>

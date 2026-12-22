@@ -76,10 +76,10 @@ const ProtocolExplorer = () => {
               setIsHovering(false); // Disable auto-cycle on manual click
             }}
             className={`p-6 rounded-3xl border text-left transition-all duration-300 relative overflow-hidden ${
-              activeTab === key 
-                ? 'bg-[var(--surface-1)] border-primary shadow-xl scale-105' 
-                : 'border-transparent opacity-40 hover:opacity-100 hover:bg-[var(--surface-2)]'
-            }`}
+ activeTab === key 
+ ? 'bg-[var(--surface-1)] border-primary shadow-xl scale-105' 
+ : 'border-transparent opacity-40 hover:opacity-100 hover:bg-[var(--surface-2)]'
+ }`}
           >
             {activeTab === key && isHovering && (
               <motion.div 
@@ -95,7 +95,7 @@ const ProtocolExplorer = () => {
                   {key === 'distributed' && <Network className="w-6 h-6" />}
                   {key === 'security' && <Shield className="w-6 h-6" />}
                </div>
-               <span className="font-bold tracking-tight text-sm">{layer.title}</span>
+               <span className="font-semibold tracking-tight text-sm">{layer.title}</span>
             </div>
           </button>
         ))}
@@ -113,7 +113,7 @@ const ProtocolExplorer = () => {
             className="relative z-10 space-y-10"
           >
              <div className="space-y-4">
-                <h3 className="text-3xl font-bold tracking-tight">{layers[activeTab as keyof typeof layers].title}</h3>
+                <h3 className="text-3xl font-semibold tracking-tight">{layers[activeTab as keyof typeof layers].title}</h3>
                 <p className="text-muted-foreground text-lg leading-relaxed max-w-2xl">{layers[activeTab as keyof typeof layers].desc}</p>
              </div>
              
@@ -121,7 +121,7 @@ const ProtocolExplorer = () => {
                 {layers[activeTab as keyof typeof layers].features.map((f, i) => (
                   <div key={i} className="flex items-center gap-4 p-5 rounded-2xl bg-[var(--surface-2)] border border-[var(--border-soft)] hover:border-primary/30 transition-colors">
                      <CheckCircle2 className={`w-5 h-5 ${layers[activeTab as keyof typeof layers].color}`} />
-                     <span className="font-bold text-sm tracking-tight">{f}</span>
+                     <span className="font-semibold text-sm tracking-tight">{f}</span>
                   </div>
                 ))}
              </div>
@@ -130,7 +130,7 @@ const ProtocolExplorer = () => {
                 <div className="flex gap-2">
                    {[1, 2, 3].map(i => <div key={i} className={`w-2 h-2 rounded-full ${activeTab === keys[i-1] ? 'bg-primary' : 'bg-primary/20'}`} />)}
                 </div>
-                <span className="text-[10px] font-bold text-primary uppercase tracking-[0.3em]">Active</span>
+                <span className="text-xs font-semibold text-primary ">Active</span>
              </div>
           </motion.div>
         </AnimatePresence>
@@ -151,11 +151,11 @@ export default function DocumentationPage() {
             animate={{ opacity: 1, y: 0 }}
             className="max-w-4xl mx-auto text-center space-y-8 mb-20"
           >
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-bold uppercase tracking-widest">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold ">
               <Terminal className="w-3.5 h-3.5" />
               Technical Documentation
             </div>
-            <h1 className="text-4xl md:text-6xl font-bold tracking-tight leading-tight">
+            <h1 className="text-4xl md:text-6xl font-semibold tracking-tight leading-tight">
               Platform <br />
               <span className="text-primary">& Standards</span>
             </h1>
@@ -173,12 +173,12 @@ export default function DocumentationPage() {
                       <Layers className="w-7 h-7" />
                    </div>
                    <div className="space-y-4">
-                      <h3 className="text-2xl font-bold tracking-tight">Deployment Guide</h3>
+                      <h3 className="text-2xl font-semibold tracking-tight">Deployment Guide</h3>
                       <p className="text-muted-foreground leading-relaxed">Guidelines for health organizations to set up regional visibility and coordinate rollout.</p>
                    </div>
                    <ul className="space-y-4">
                       {['Network coverage mapping', 'Organization verification', 'Field worker onboarding'].map(item => (
-                        <li key={item} className="flex items-center gap-3 text-sm font-bold opacity-80">
+                        <li key={item} className="flex items-center gap-3 text-sm font-semibold opacity-80">
                            <div className="w-1.5 h-1.5 rounded-full bg-primary" />
                            {item}
                         </li>
@@ -191,12 +191,12 @@ export default function DocumentationPage() {
                       <Globe className="w-7 h-7" />
                    </div>
                    <div className="space-y-4">
-                      <h3 className="text-2xl font-bold tracking-tight">Operational Alerts</h3>
+                      <h3 className="text-2xl font-semibold tracking-tight">Operational Alerts</h3>
                       <p className="text-muted-foreground leading-relaxed">Guidance for responding to predictive warnings and system-generated health anomalies.</p>
                    </div>
                    <ul className="space-y-4">
                       {['Regional alert thresholds', 'Priority triage guidelines', 'Verification workflows'].map(item => (
-                        <li key={item} className="flex items-center gap-3 text-sm font-bold opacity-80">
+                        <li key={item} className="flex items-center gap-3 text-sm font-semibold opacity-80">
                            <div className="w-1.5 h-1.5 rounded-full bg-primary" />
                            {item}
                         </li>
@@ -213,8 +213,8 @@ export default function DocumentationPage() {
           >
              <div className="relative z-10 space-y-8">
                 <div className="space-y-4">
-                   <h2 className="text-3xl md:text-4xl font-bold tracking-tight">Need Assistance?</h2>
-                   <p className="text-muted-foreground uppercase text-[10px] font-bold tracking-[0.3em]">Our team is ready to support your organization</p>
+                   <h2 className="text-3xl md:text-4xl font-semibold tracking-tight">Need Assistance?</h2>
+                   <p className="text-muted-foreground text-xs font-semibold ">Our team is ready to support your organization</p>
                 </div>
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-6">
                    <Button asChild className="h-12 px-8 rounded-xl font-semibold bg-primary text-primary-foreground shadow-sm hover:bg-primary/90 transition-colors">

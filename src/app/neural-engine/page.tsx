@@ -34,10 +34,10 @@ const NeuralCard = ({ title, desc, icon: Icon, color, bg, delay }: any) => {
       />
       
       <div className="relative z-10 flex flex-col h-full">
-        <div className={`w-12 h-12 rounded-xl ${bg} ${color} flex items-center justify-center mb-5 group-hover:scale-110 transition-all duration-300`}>
+        <div className={`w-12 h-12 rounded-xl ${bg} ${color} flex items-center justify-center mb-5 transition-all duration-300`}>
           <Icon className="w-6 h-6" />
         </div>
-        <h3 className="text-lg font-bold mb-3">{title}</h3>
+        <h3 className="text-lg font-semibold mb-3">{title}</h3>
         <p className="text-sm text-muted-foreground leading-relaxed mb-6 flex-1">{desc}</p>
         <div className="flex items-center gap-2 text-violet-500 text-xs font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-300">
           <span>Learn more</span>
@@ -112,7 +112,7 @@ export default function NeuralEnginePage() {
               <Brain className="w-3.5 h-3.5" />
               AI-Powered Analysis
             </div>
-            <h1 className="text-4xl md:text-6xl font-bold tracking-tight leading-tight">
+            <h1 className="text-4xl md:text-6xl font-semibold tracking-tight leading-tight">
               AI Health <br />
               <span className="text-violet-500">Insights</span>
             </h1>
@@ -125,7 +125,7 @@ export default function NeuralEnginePage() {
              <SynapseProcessor />
              <div className="space-y-8">
                 <div className="space-y-3">
-                   <h2 className="text-3xl font-bold tracking-tight">How It Works</h2>
+                   <h2 className="text-3xl font-semibold tracking-tight">How It Works</h2>
                    <p className="text-muted-foreground leading-relaxed">Our AI processes community reports to identify patterns and provide actionable insights for health workers.</p>
                 </div>
                 <div className="grid gap-3">
@@ -147,7 +147,7 @@ export default function NeuralEnginePage() {
                            </div>
                            <span className="text-sm text-muted-foreground">{item.label}</span>
                         </div>
-                        <span className="text-lg font-bold text-violet-500">{item.value}</span>
+                        <span className="text-lg font-semibold text-violet-500">{item.value}</span>
                      </motion.div>
                    ))}
                 </div>

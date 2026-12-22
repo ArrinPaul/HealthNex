@@ -44,11 +44,11 @@ export default function HealthReportsList() {
       <CardHeader className="border-b border-border/40 bg-muted/20 pb-6">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
-             <CardTitle className="text-xl font-bold uppercase tracking-tight flex items-center gap-2">
+             <CardTitle className="text-xl font-semibold tracking-tight flex items-center gap-2">
                <FileText className="w-5 h-5 text-primary" />
                {t('healthReports', 'Clinical Health Reports')}
              </CardTitle>
-             <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mt-1">Verified Clinical Records</p>
+             <p className="text-xs font-semibold text-muted-foreground mt-1">Verified Clinical Records</p>
           </div>
           <div className="flex flex-wrap items-center gap-2 relative z-10 w-full sm:w-auto">
             <div className="relative flex-1 sm:w-56">
@@ -81,20 +81,20 @@ export default function HealthReportsList() {
           <Table>
             <TableHeader className="bg-muted/10">
               <TableRow className="border-border/40 hover:bg-transparent">
-                <TableHead className="uppercase text-[10px] font-bold tracking-widest pl-6 h-12">{t('patient', 'Patient')}</TableHead>
-                <TableHead className="uppercase text-[10px] font-bold tracking-widest h-12">{t('symptoms')}</TableHead>
-                <TableHead className="uppercase text-[10px] font-bold tracking-widest h-12">{t('location')}</TableHead>
-                <TableHead className="uppercase text-[10px] font-bold tracking-widest h-12">{t('date')}</TableHead>
-                <TableHead className="uppercase text-[10px] font-bold tracking-widest h-12">{t('severity', 'Severity')}</TableHead>
+                <TableHead className=" text-xs font-semibold pl-6 h-12">{t('patient', 'Patient')}</TableHead>
+                <TableHead className=" text-xs font-semibold h-12">{t('symptoms')}</TableHead>
+                <TableHead className=" text-xs font-semibold h-12">{t('location')}</TableHead>
+                <TableHead className=" text-xs font-semibold h-12">{t('date')}</TableHead>
+                <TableHead className=" text-xs font-semibold h-12">{t('severity', 'Severity')}</TableHead>
                 <TableHead className="w-16 h-12 pr-6"></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {filteredReports?.map((report: any) => (
                 <TableRow key={report._id} className="border-border/40 hover:bg-primary/5 transition-colors group">
-                  <TableCell className="font-bold pl-6">
+                  <TableCell className="font-semibold pl-6">
                     <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-xs">
+                      <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-semibold text-xs">
                         {(report.data?.patientName || 'A').charAt(0)}
                       </div>
                       {report.data?.patientName || 'Anonymous'}
@@ -126,7 +126,7 @@ export default function HealthReportsList() {
               ))}
               {filteredReports?.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={6} className="text-center py-24 text-muted-foreground italic font-medium">
+                  <TableCell colSpan={6} className="text-center py-24 text-muted-foreground font-medium">
                     <div className="flex flex-col items-center justify-center gap-3">
                       <FileText className="w-12 h-12 text-muted-foreground/30" />
                       <p>No health reports found matching your criteria.</p>

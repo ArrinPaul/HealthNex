@@ -35,18 +35,18 @@ const FacilityCard = ({ facility }: { facility: Facility }) => (
   <div className="p-5 rounded-xl bg-card border border-border hover:border-primary/40 transition-all group">
     <div className="flex items-start justify-between mb-4">
       <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${
-        facility.type === 'hospital' ? 'bg-primary/10 text-primary' :
-        facility.type === 'pharmacy' ? 'bg-emerald-500/10 text-emerald-500' :
-        'bg-blue-500/10 text-blue-500'
-      }`}>
+ facility.type === 'hospital' ? 'bg-primary/10 text-primary' :
+ facility.type === 'pharmacy' ? 'bg-emerald-500/10 text-emerald-500' :
+ 'bg-blue-500/10 text-blue-500'
+ }`}>
         {facility.type === 'pharmacy' ? <Pill className="w-5 h-5" /> : <Hospital className="w-5 h-5" />}
       </div>
       <div className="text-right">
         <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${
-          facility.isOpen === true ? 'bg-emerald-500/10 text-emerald-500' :
-          facility.isOpen === false ? 'bg-rose-500/10 text-rose-500' :
-          'bg-gray-500/10 text-gray-500'
-        }`}>
+ facility.isOpen === true ? 'bg-emerald-500/10 text-emerald-500' :
+ facility.isOpen === false ? 'bg-rose-500/10 text-rose-500' :
+ 'bg-gray-500/10 text-gray-500'
+ }`}>
           {facility.isOpen === true ? 'Open' : facility.isOpen === false ? 'Closed' : 'Hours N/A'}
         </span>
         <p className="text-xs text-muted-foreground mt-1">{facility.distance} km</p>
@@ -64,7 +64,7 @@ const FacilityCard = ({ facility }: { facility: Facility }) => (
       {facility.specialties.length > 0 && (
         <div className="flex flex-wrap gap-1 mt-2">
           {facility.specialties.slice(0, 3).map((s, i) => (
-            <span key={i} className="text-[10px] px-1.5 py-0.5 rounded bg-secondary text-muted-foreground">
+            <span key={i} className="text-xs px-1.5 py-0.5 rounded bg-secondary text-muted-foreground">
               {s}
             </span>
           ))}
@@ -242,7 +242,7 @@ export default function ResourcesPage() {
       <div className="space-y-6 pb-6">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight">Health Resources</h1>
+            <h1 className="text-2xl font-semibold tracking-tight">Health Resources</h1>
             <p className="text-muted-foreground text-sm mt-1">
               Real hospitals & pharmacies near your location.
             </p>
@@ -277,7 +277,7 @@ export default function ResourcesPage() {
           </div>
           <button 
             onClick={handleManualLocation}
-            className="text-[10px] uppercase font-bold text-primary hover:text-primary-foreground hover:bg-primary px-2 py-1 rounded transition-colors"
+            className="text-xs font-semibold text-primary hover:text-primary-foreground hover:bg-primary px-2 py-1 rounded transition-colors"
           >
             Change
           </button>
@@ -290,10 +290,10 @@ export default function ResourcesPage() {
               key={t}
               onClick={() => setFilterType(t)}
               className={`text-xs px-3 py-1.5 rounded-lg font-medium transition-all border ${
-                filterType === t
-                  ? 'bg-primary text-primary-foreground border-primary'
-                  : 'bg-card text-muted-foreground border-border hover:bg-secondary'
-              }`}
+ filterType === t
+ ? 'bg-primary text-primary-foreground border-primary'
+ : 'bg-card text-muted-foreground border-border hover:bg-secondary'
+ }`}
             >
               {t === 'all' ? 'All' : t === 'hospital' ? 'Hospitals' : 'Pharmacies'}
             </button>
@@ -304,21 +304,21 @@ export default function ResourcesPage() {
         <div className="grid md:grid-cols-3 gap-4">
           <div className="p-5 rounded-xl bg-primary/10 border border-primary/20">
             <p className="text-xs text-primary font-medium mb-1">Nearby Facilities</p>
-            <h3 className="text-2xl font-bold">{loading ? '—' : filtered.length}</h3>
+            <h3 className="text-2xl font-semibold">{loading ? '—' : filtered.length}</h3>
           </div>
           <div className="p-5 rounded-xl bg-card border border-border">
             <div className="flex items-center gap-2 mb-1">
-              <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              <div className="w-2 h-2 rounded-full bg-emerald-500 " />
               <p className="text-xs text-muted-foreground">Open Now</p>
             </div>
-            <h3 className="text-2xl font-bold">{loading ? '—' : openCount}</h3>
+            <h3 className="text-2xl font-semibold">{loading ? '—' : openCount}</h3>
           </div>
           <div className="p-5 rounded-xl bg-card border border-border">
             <div className="flex items-center gap-2 mb-1">
               <MapPin className="w-3.5 h-3.5 text-primary" />
               <p className="text-xs text-muted-foreground">Search Radius</p>
             </div>
-            <h3 className="text-2xl font-bold">10 km</h3>
+            <h3 className="text-2xl font-semibold">10 km</h3>
           </div>
         </div>
 

@@ -124,7 +124,7 @@ export default function AlertBroadcastPage() {
     { id: 'low', label: 'Low Impact', color: 'border-emerald-500/20 text-emerald-400 bg-emerald-500/5 hover:bg-emerald-500/10 active:bg-emerald-500/20' },
     { id: 'medium', label: 'Medium Priority', color: 'border-amber-500/20 text-amber-400 bg-amber-500/5 hover:bg-amber-500/10 active:bg-amber-500/20' },
     { id: 'high', label: 'High Alert', color: 'border-orange-500/20 text-orange-400 bg-orange-500/5 hover:bg-orange-500/10 active:bg-orange-500/20' },
-    { id: 'critical', label: 'Critical Emergency', color: 'border-rose-500/20 text-rose-400 bg-rose-500/5 hover:bg-rose-500/10 active:bg-rose-500/20 animate-pulse' }
+    { id: 'critical', label: 'Critical Emergency', color: 'border-rose-500/20 text-rose-400 bg-rose-500/5 hover:bg-rose-500/10 active:bg-rose-500/20 ' }
   ];
 
   return (
@@ -134,12 +134,12 @@ export default function AlertBroadcastPage() {
         <div>
           <div className="flex items-center gap-2 mb-1.5">
             <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
+              <span className=" absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
               <span className="relative inline-flex rounded-full h-2 w-2 bg-rose-500"></span>
             </span>
-            <span className="text-[10px] text-rose-500 font-semibold uppercase tracking-wider">Emergency Broadcast System</span>
+            <span className="text-xs text-rose-500 font-semibold ">Emergency Broadcast System</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground flex items-center gap-3">
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground flex items-center gap-3">
             <Radio className="w-7 h-7 text-rose-500" /> Alert Broadcast Center
           </h1>
           <p className="text-xs text-muted-foreground mt-1">
@@ -153,7 +153,7 @@ export default function AlertBroadcastPage() {
           <div className="lg:col-span-7">
             <Card className="bg-card border border-border shadow-sm rounded-xl overflow-hidden">
               <CardHeader className="border-b border-border bg-rose-500/5 py-4 px-5">
-                <CardTitle className="text-sm font-semibold uppercase tracking-wide text-rose-500 flex items-center gap-2.5">
+                <CardTitle className="text-sm font-semibold text-rose-500 flex items-center gap-2.5">
                   <Zap className="w-4 h-4" /> Compose Alert
                 </CardTitle>
               </CardHeader>
@@ -161,7 +161,7 @@ export default function AlertBroadcastPage() {
                 <form onSubmit={handleSubmit} className="space-y-5">
                   {/* Alert Type Choice Chips */}
                   <div className="space-y-2">
-                    <Label className="text-[10px] font-bold uppercase text-muted-foreground ml-1">Alert Type</Label>
+                    <Label className="text-xs font-semibold text-muted-foreground ml-1">Alert Type</Label>
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                       {alertTypes.map(t => {
                         const isSelected = formData.type === t.id;
@@ -172,13 +172,13 @@ export default function AlertBroadcastPage() {
                             type="button"
                             onClick={() => setFormData({ ...formData, type: t.id as any })}
                             className={`p-3 rounded-xl border text-center flex flex-col items-center justify-center gap-2 transition-all ${
-                              isSelected 
-                                ? 'border-rose-500 bg-rose-500/10 text-rose-400 shadow-md shadow-rose-500/5 scale-[1.01]' 
-                                : t.color
-                            }`}
+ isSelected 
+ ? 'border-rose-500 bg-rose-500/10 text-rose-400 shadow-md shadow-rose-500/5 scale-[1.01]' 
+ : t.color
+ }`}
                           >
                             <Icon className="w-4.5 h-4.5 shrink-0" />
-                            <span className="text-[10px] font-bold uppercase tracking-wider">{t.label}</span>
+                            <span className="text-xs font-semibold ">{t.label}</span>
                           </button>
                         );
                       })}
@@ -187,7 +187,7 @@ export default function AlertBroadcastPage() {
 
                   {/* Severity Level Choice Chips */}
                   <div className="space-y-2">
-                    <Label className="text-[10px] font-bold uppercase text-muted-foreground ml-1">Severity Priority</Label>
+                    <Label className="text-xs font-semibold text-muted-foreground ml-1">Severity Priority</Label>
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                       {severityLevels.map(s => {
                         const isSelected = formData.severity === s.id;
@@ -196,11 +196,11 @@ export default function AlertBroadcastPage() {
                             key={s.id}
                             type="button"
                             onClick={() => setFormData({ ...formData, severity: s.id as any })}
-                            className={`p-2.5 rounded-xl border text-center font-bold text-[10px] uppercase transition-all ${
-                              isSelected 
-                                ? 'border-rose-500 bg-rose-500/10 text-rose-400 shadow-md scale-[1.01]' 
-                                : s.color
-                            }`}
+                            className={`p-2.5 rounded-xl border text-center font-semibold text-xs transition-all ${
+ isSelected 
+ ? 'border-rose-500 bg-rose-500/10 text-rose-400 shadow-md scale-[1.01]' 
+ : s.color
+ }`}
                           >
                             {s.label}
                           </button>
@@ -211,7 +211,7 @@ export default function AlertBroadcastPage() {
 
                   {/* Alert Title */}
                   <div className="space-y-1.5">
-                    <Label htmlFor="title" className="text-[10px] font-bold uppercase text-muted-foreground ml-1">Alert Headline</Label>
+                    <Label htmlFor="title" className="text-xs font-semibold text-muted-foreground ml-1">Alert Headline</Label>
                     <Input
                       id="title"
                       placeholder="e.g., Waterborne Illness Spike in District"
@@ -224,7 +224,7 @@ export default function AlertBroadcastPage() {
 
                   {/* Message */}
                   <div className="space-y-1.5">
-                    <Label htmlFor="message" className="text-[10px] font-bold uppercase text-muted-foreground ml-1">Instructions & Message</Label>
+                    <Label htmlFor="message" className="text-xs font-semibold text-muted-foreground ml-1">Instructions & Message</Label>
                     <Textarea
                       id="message"
                       placeholder="Detail instructions for local health workers, sanitation teams, and affected residents..."
@@ -237,7 +237,7 @@ export default function AlertBroadcastPage() {
 
                   {/* Broadcast Radius Range Input */}
                   <div className="space-y-2">
-                    <div className="flex justify-between items-center text-[10px] font-bold text-muted-foreground uppercase ml-1">
+                    <div className="flex justify-between items-center text-xs font-semibold text-muted-foreground ml-1">
                       <span>Broadcast Radius</span>
                       <span className="font-mono text-rose-400">{formData.radius} km</span>
                     </div>
@@ -250,7 +250,7 @@ export default function AlertBroadcastPage() {
                       onChange={(e) => setFormData({...formData, radius: Number(e.target.value)})}
                       className="w-full accent-rose-500 h-1 bg-secondary rounded-lg appearance-none cursor-pointer"
                     />
-                    <span className="text-[9px] font-mono text-muted-foreground block text-left ml-1 italic">{getRadiusDescription(formData.radius)}</span>
+                    <span className="text-xs font-mono text-muted-foreground block text-left ml-1 ">{getRadiusDescription(formData.radius)}</span>
                   </div>
 
                   {/* Submit Button */}
@@ -283,8 +283,8 @@ export default function AlertBroadcastPage() {
           <div className="lg:col-span-5 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-2">
               <div className="flex flex-col">
-                <h3 className="font-bold uppercase tracking-wider text-[10px] text-muted-foreground">Broadcast History</h3>
-                <span className="text-[8px] font-semibold text-muted-foreground/60 tracking-wider">
+                <h3 className="font-semibold text-xs text-muted-foreground">Broadcast History</h3>
+                <span className="text-[8px] font-semibold text-muted-foreground/60 ">
                   {showAllAlerts ? "SHOWING ALL ALERTS" : "SHOWING ACTIVE ALERTS"}
                 </span>
               </div>
@@ -292,22 +292,22 @@ export default function AlertBroadcastPage() {
                 <button
                   type="button"
                   onClick={() => setShowAllAlerts(false)}
-                  className={`px-2 py-1 text-[9px] font-extrabold uppercase tracking-wide rounded-md transition-all ${
-                    !showAllAlerts
-                      ? 'bg-rose-600 text-white shadow-sm'
-                      : 'text-muted-foreground hover:text-foreground'
-                  }`}
+                  className={`px-2 py-1 text-xs font-semibold rounded-md transition-all ${
+ !showAllAlerts
+ ? 'bg-rose-600 text-white shadow-sm'
+ : 'text-muted-foreground hover:text-foreground'
+ }`}
                 >
                   Active Only
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowAllAlerts(true)}
-                  className={`px-2 py-1 text-[9px] font-extrabold uppercase tracking-wide rounded-md transition-all ${
-                    showAllAlerts
-                      ? 'bg-rose-600 text-white shadow-sm'
-                      : 'text-muted-foreground hover:text-foreground'
-                  }`}
+                  className={`px-2 py-1 text-xs font-semibold rounded-md transition-all ${
+ showAllAlerts
+ ? 'bg-rose-600 text-white shadow-sm'
+ : 'text-muted-foreground hover:text-foreground'
+ }`}
                 >
                   All History
                 </button>
@@ -324,38 +324,38 @@ export default function AlertBroadcastPage() {
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, scale: 0.95 }}
                     className={`p-4 rounded-xl border text-left cursor-default transition-all relative overflow-hidden group ${
-                      !alert.isActive
-                        ? 'bg-secondary/15 border-border/40 opacity-70'
-                        : alert.severity === 'critical' ? 'bg-rose-500/5 border-rose-500/40 shadow-sm' :
-                        alert.severity === 'high' ? 'bg-orange-500/5 border-orange-500/40 shadow-sm' :
-                        alert.severity === 'medium' ? 'bg-amber-500/5 border-amber-500/30' : 'bg-secondary/20 border-border/75'
-                    }`}
+ !alert.isActive
+ ? 'bg-secondary/15 border-border/40 opacity-70'
+ : alert.severity === 'critical' ? 'bg-rose-500/5 border-rose-500/40 shadow-sm' :
+ alert.severity === 'high' ? 'bg-orange-500/5 border-orange-500/40 shadow-sm' :
+ alert.severity === 'medium' ? 'bg-amber-500/5 border-amber-500/30' : 'bg-secondary/20 border-border/75'
+ }`}
                   >
                     {/* Left Accent Color bar */}
                     <div className={`absolute left-0 top-0 bottom-0 w-1 ${
-                      !alert.isActive ? 'bg-muted-foreground/30' :
-                      alert.severity === 'critical' ? 'bg-rose-500' :
-                      alert.severity === 'high' ? 'bg-orange-500' :
-                      alert.severity === 'medium' ? 'bg-amber-500' : 'bg-emerald-500'
-                    }`} />
+ !alert.isActive ? 'bg-muted-foreground/30' :
+ alert.severity === 'critical' ? 'bg-rose-500' :
+ alert.severity === 'high' ? 'bg-orange-500' :
+ alert.severity === 'medium' ? 'bg-amber-500' : 'bg-emerald-500'
+ }`} />
 
                     <div className="flex items-start justify-between gap-4 mb-2 pl-1.5">
                       <div className="flex items-center gap-2">
-                        <span className={`text-[8px] font-extrabold px-1.5 py-0.25 rounded uppercase leading-normal ${
-                          !alert.isActive ? 'bg-secondary text-muted-foreground' :
-                          alert.severity === 'critical' ? 'bg-rose-500/15 text-rose-500' :
-                          alert.severity === 'high' ? 'bg-orange-500/15 text-orange-500' :
-                          alert.severity === 'medium' ? 'bg-amber-500/15 text-amber-500' :
-                          'bg-emerald-500/15 text-emerald-500'
-                        }`}>
+                        <span className={`text-[8px] font-semibold px-1.5 py-0.25 rounded leading-normal ${
+ !alert.isActive ? 'bg-secondary text-muted-foreground' :
+ alert.severity === 'critical' ? 'bg-rose-500/15 text-rose-500' :
+ alert.severity === 'high' ? 'bg-orange-500/15 text-orange-500' :
+ alert.severity === 'medium' ? 'bg-amber-500/15 text-amber-500' :
+ 'bg-emerald-500/15 text-emerald-500'
+ }`}>
                           {alert.severity}
                         </span>
                         {!alert.isActive && (
-                          <span className="text-[8px] font-extrabold px-1.5 py-0.25 rounded uppercase bg-emerald-500/10 text-emerald-400">
+                          <span className="text-[8px] font-semibold px-1.5 py-0.25 rounded bg-emerald-500/10 text-emerald-400">
                             RESOLVED
                           </span>
                         )}
-                        <h4 className="font-bold text-xs text-foreground tracking-tight">{alert.title}</h4>
+                        <h4 className="font-semibold text-xs text-foreground tracking-tight">{alert.title}</h4>
                       </div>
                       
                       {/* Action buttons (Edit / Resolve Alert) */}
@@ -399,13 +399,13 @@ export default function AlertBroadcastPage() {
                     <p className="text-xs text-muted-foreground leading-relaxed mb-3.5 pl-1.5 font-medium">{alert.message}</p>
                     
                     <div className="flex items-center justify-between pt-3 border-t border-border/30 pl-1.5">
-                      <div className="flex items-center gap-1.5 text-[9px] text-muted-foreground font-mono">
+                      <div className="flex items-center gap-1.5 text-xs text-muted-foreground font-mono">
                         <MapPin className="w-3 h-3 text-muted-foreground" />
                         <span>{alert.location?.radius || 0} km Broadcast</span>
                       </div>
                       <div className="flex items-center gap-2">
                         <span className="text-[8px] font-mono text-muted-foreground/60">{format(alert.createdAt, 'HH:mm:ss')}</span>
-                        <Badge className="text-[8px] font-bold uppercase bg-secondary/80 text-foreground border-0">{alert.type.replace('_', ' ')}</Badge>
+                        <Badge className="text-[8px] font-semibold bg-secondary/80 text-foreground border-0">{alert.type.replace('_', ' ')}</Badge>
                       </div>
                     </div>
                   </motion.div>
@@ -415,7 +415,7 @@ export default function AlertBroadcastPage() {
               {alertsToDisplay?.length === 0 && (
                 <div className="text-center py-16 border-2 border-dashed border-border/60 rounded-xl bg-secondary/10 flex flex-col items-center justify-center">
                   <Globe className="w-8 h-8 mx-auto mb-3 text-muted-foreground/50" />
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                  <p className="text-xs font-semibold text-muted-foreground">
                     {showAllAlerts ? "No broadcasts found" : "No active alerts"}
                   </p>
                 </div>

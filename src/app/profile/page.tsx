@@ -95,13 +95,13 @@ export default function ProfilePage() {
   const getRoleBadge = () => {
     switch (user?.role) {
       case 'admin':
-        return <Badge className="bg-violet-500/15 text-violet-400 border border-violet-500/25 text-[10px] font-bold uppercase tracking-wider">Admin</Badge>;
+        return <Badge className="bg-violet-500/15 text-violet-400 border border-violet-500/25 text-xs font-semibold ">Admin</Badge>;
       case 'health-worker':
-        return <Badge className="bg-sky-500/15 text-sky-400 border border-sky-500/25 text-[10px] font-bold uppercase tracking-wider">Health Worker</Badge>;
+        return <Badge className="bg-sky-500/15 text-sky-400 border border-sky-500/25 text-xs font-semibold ">Health Worker</Badge>;
       case 'public-user':
-        return <Badge className="bg-emerald-500/15 text-emerald-400 border border-emerald-500/25 text-[10px] font-bold uppercase tracking-wider">Public User</Badge>;
+        return <Badge className="bg-emerald-500/15 text-emerald-400 border border-emerald-500/25 text-xs font-semibold ">Public User</Badge>;
       default:
-        return <Badge className="bg-muted text-muted-foreground border border-border text-[10px] font-bold uppercase tracking-wider">User</Badge>;
+        return <Badge className="bg-muted text-muted-foreground border border-border text-xs font-semibold ">User</Badge>;
     }
   };
 
@@ -114,9 +114,9 @@ export default function ProfilePage() {
           <div>
             <div className="flex items-center gap-2 mb-1.5">
               <span className="w-2 h-2 rounded-full bg-primary" />
-              <span className="text-[10px] text-primary font-bold uppercase tracking-wider">Account Settings</span>
+              <span className="text-xs text-primary font-semibold ">Account Settings</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">Profile</h1>
+            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">Profile</h1>
             <p className="text-xs text-muted-foreground mt-1">Manage your account information and preferences</p>
           </div>
           
@@ -124,7 +124,7 @@ export default function ProfilePage() {
             {!editing ? (
               <Button 
                 onClick={() => setEditing(true)}
-                className="h-9 px-4 rounded-lg text-[11px] font-semibold bg-primary text-primary-foreground hover:bg-primary/90 transition-colors flex items-center gap-1.5 shadow-sm"
+                className="h-9 px-4 rounded-lg text-xs font-semibold bg-primary text-primary-foreground hover:bg-primary/90 transition-colors flex items-center gap-1.5 shadow-sm"
               >
                 <Edit3 className="w-3.5 h-3.5" />
                 Edit Profile
@@ -134,7 +134,7 @@ export default function ProfilePage() {
                 <Button 
                   onClick={() => { setEditing(false); setFormData(prev => ({ ...prev, currentPassword: '', newPassword: '', confirmPassword: '' })); }}
                   variant="outline"
-                  className="h-9 px-3 rounded-xl text-[11px] font-semibold border-border/60 hover:bg-secondary/80 flex items-center gap-1.5"
+                  className="h-9 px-3 rounded-xl text-xs font-semibold border-border/60 hover:bg-secondary/80 flex items-center gap-1.5"
                 >
                   <X className="w-3.5 h-3.5" />
                   Cancel
@@ -142,7 +142,7 @@ export default function ProfilePage() {
                 <Button 
                   onClick={handleSave} 
                   disabled={loading}
-                  className="h-9 px-4 rounded-lg text-[11px] font-semibold bg-primary text-primary-foreground hover:bg-primary/90 transition-colors flex items-center gap-1.5 shadow-sm"
+                  className="h-9 px-4 rounded-lg text-xs font-semibold bg-primary text-primary-foreground hover:bg-primary/90 transition-colors flex items-center gap-1.5 shadow-sm"
                 >
                   {loading ? (
                     <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
@@ -167,13 +167,13 @@ export default function ProfilePage() {
               <div className="px-6 pb-5">
                 <div className="flex items-end gap-4 -mt-8">
                   <div className="relative">
-                    <div className="w-20 h-20 bg-primary text-primary-foreground flex items-center justify-center rounded-2xl font-bold text-2xl shadow-sm border-4 border-card">
+                    <div className="w-20 h-20 bg-primary text-primary-foreground flex items-center justify-center rounded-2xl font-semibold text-2xl shadow-sm border-4 border-card">
                       {user?.name?.charAt(0).toUpperCase()}
                     </div>
                     <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-emerald-400 border-2 border-card rounded-full shadow-sm" />
                   </div>
                   <div className="flex-1 pb-1">
-                    <h2 className="text-xl font-bold text-foreground">{user?.name}</h2>
+                    <h2 className="text-xl font-semibold text-foreground">{user?.name}</h2>
                     <div className="flex items-center gap-2 mt-1">
                       <span className="text-xs text-muted-foreground">{user?.email}</span>
                       <span className="text-border">•</span>
@@ -196,13 +196,13 @@ export default function ProfilePage() {
             <CardHeader className="border-b border-border/60 bg-secondary/20 py-4 px-6">
               <div className="flex items-center gap-2">
                 <User className="w-4 h-4 text-primary" />
-                <CardTitle className="text-sm font-bold text-foreground">Personal Information</CardTitle>
+                <CardTitle className="text-sm font-semibold text-foreground">Personal Information</CardTitle>
               </div>
             </CardHeader>
             <CardContent className="p-6 space-y-5">
               <div className="grid md:grid-cols-2 gap-5">
                 <div className="space-y-2">
-                  <Label htmlFor="name" className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                  <Label htmlFor="name" className="text-xs font-semibold text-muted-foreground flex items-center gap-1.5">
                     <User className="w-3 h-3" /> Full Name
                   </Label>
                   <Input
@@ -215,8 +215,8 @@ export default function ProfilePage() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="email" className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                    <Mail className="w-3 h-3" /> Email Address <span className="text-[9px] text-muted-foreground font-normal lowercase">(read-only)</span>
+                  <Label htmlFor="email" className="text-xs font-semibold text-muted-foreground flex items-center gap-1.5">
+                    <Mail className="w-3 h-3" /> Email Address <span className="text-xs text-muted-foreground font-normal lowercase">(read-only)</span>
                   </Label>
                   <Input
                     id="email"
@@ -228,7 +228,7 @@ export default function ProfilePage() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="location" className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                  <Label htmlFor="location" className="text-xs font-semibold text-muted-foreground flex items-center gap-1.5">
                     <MapPin className="w-3 h-3" /> Location
                   </Label>
                   <Input
@@ -241,7 +241,7 @@ export default function ProfilePage() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="phone" className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                  <Label htmlFor="phone" className="text-xs font-semibold text-muted-foreground flex items-center gap-1.5">
                     <Phone className="w-3 h-3" /> Phone Number
                   </Label>
                   <Input
@@ -256,7 +256,7 @@ export default function ProfilePage() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                  <Label className="text-xs font-semibold text-muted-foreground flex items-center gap-1.5">
                     <Shield className="w-3 h-3" /> Role
                   </Label>
                   <div className="h-10 bg-secondary/30 border border-border/40 rounded-md px-3 flex items-center text-sm font-medium text-muted-foreground">
@@ -265,7 +265,7 @@ export default function ProfilePage() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                  <Label className="text-xs font-semibold text-muted-foreground flex items-center gap-1.5">
                     <Calendar className="w-3 h-3" /> Member Since
                   </Label>
                   <div className="h-10 bg-secondary/30 border border-border/40 rounded-md px-3 flex items-center text-sm font-medium text-muted-foreground">
@@ -288,12 +288,12 @@ export default function ProfilePage() {
               <CardHeader className="border-b border-border/60 bg-secondary/20 py-4 px-6">
                 <div className="flex items-center gap-2">
                   <Shield className="w-4 h-4 text-amber-400" />
-                  <CardTitle className="text-sm font-bold text-foreground">Change Password</CardTitle>
+                  <CardTitle className="text-sm font-semibold text-foreground">Change Password</CardTitle>
                 </div>
               </CardHeader>
               <CardContent className="p-6 space-y-5">
                 <div className="space-y-2 max-w-sm">
-                  <Label htmlFor="currentPassword" className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Current Password</Label>
+                  <Label htmlFor="currentPassword" className="text-xs font-semibold text-muted-foreground">Current Password</Label>
                   <Input
                     id="currentPassword"
                     type="password"
@@ -306,7 +306,7 @@ export default function ProfilePage() {
                 </div>
                 <div className="grid md:grid-cols-2 gap-5">
                   <div className="space-y-2">
-                    <Label htmlFor="newPassword" className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">New Password</Label>
+                    <Label htmlFor="newPassword" className="text-xs font-semibold text-muted-foreground">New Password</Label>
                     <Input
                       id="newPassword"
                       type="password"
@@ -319,7 +319,7 @@ export default function ProfilePage() {
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="confirmPassword" className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Confirm Password</Label>
+                    <Label htmlFor="confirmPassword" className="text-xs font-semibold text-muted-foreground">Confirm Password</Label>
                     <Input
                       id="confirmPassword"
                       type="password"
@@ -349,8 +349,8 @@ export default function ProfilePage() {
                     <FileText className="w-5 h-5 text-blue-400" />
                   </div>
                   <div>
-                    <div className="text-2xl font-bold text-foreground">12</div>
-                    <div className="text-[11px] text-muted-foreground font-medium">Reports Submitted</div>
+                    <div className="text-2xl font-semibold text-foreground">12</div>
+                    <div className="text-xs text-muted-foreground font-medium">Reports Submitted</div>
                   </div>
                 </div>
               </CardContent>
@@ -363,8 +363,8 @@ export default function ProfilePage() {
                     <Bell className="w-5 h-5 text-amber-400" />
                   </div>
                   <div>
-                    <div className="text-2xl font-bold text-foreground">5</div>
-                    <div className="text-[11px] text-muted-foreground font-medium">Active Alerts</div>
+                    <div className="text-2xl font-semibold text-foreground">5</div>
+                    <div className="text-xs text-muted-foreground font-medium">Active Alerts</div>
                   </div>
                 </div>
               </CardContent>
@@ -377,8 +377,8 @@ export default function ProfilePage() {
                     <Activity className="w-5 h-5 text-emerald-400" />
                   </div>
                   <div>
-                    <div className="text-2xl font-bold text-foreground">3</div>
-                    <div className="text-[11px] text-muted-foreground font-medium">Months Active</div>
+                    <div className="text-2xl font-semibold text-foreground">3</div>
+                    <div className="text-xs text-muted-foreground font-medium">Months Active</div>
                   </div>
                 </div>
               </CardContent>

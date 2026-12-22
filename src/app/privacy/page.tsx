@@ -23,7 +23,7 @@ export default function PrivacyPage() {
               <Shield className="w-3.5 h-3.5" />
               <span>Official Privacy Policy</span>
             </div>
-            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
+            <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-foreground">
               HealthNex Privacy Policy
             </h1>
             <p className="text-sm text-muted-foreground flex flex-wrap gap-x-6 gap-y-2">
@@ -76,7 +76,7 @@ export default function PrivacyPage() {
           <div className="space-y-10 text-sm leading-relaxed text-muted-foreground">
             {/* Section 1 */}
             <section className="space-y-3">
-              <h2 className="text-xl font-bold text-foreground">1. Introduction & Mission</h2>
+              <h2 className="text-xl font-semibold text-foreground">1. Introduction & Mission</h2>
               <p>
                 HealthNex is an open-source, community-driven disease surveillance and environmental health monitoring platform. 
                 Our mission is to help local communities, verified healthcare professionals, and public health authorities detect 
@@ -86,7 +86,7 @@ export default function PrivacyPage() {
 
             {/* Section 2 */}
             <section className="space-y-3">
-              <h2 className="text-xl font-bold text-foreground">2. Legal Framework & Indian Law</h2>
+              <h2 className="text-xl font-semibold text-foreground">2. Legal Framework & Indian Law</h2>
               <p>
                 HealthNex operates in accordance with the <strong>Digital Personal Data Protection Act, 2023 (DPDP Act, 2023)</strong> and the 
                 <strong>Information Technology Act, 2000</strong> (including the SPDI Rules, 2011). We adhere strictly to the core principles of 
@@ -106,7 +106,7 @@ export default function PrivacyPage() {
 
             {/* Section 3 */}
             <section className="space-y-3">
-              <h2 className="text-xl font-bold text-foreground">3. Information We Collect</h2>
+              <h2 className="text-xl font-semibold text-foreground">3. Information We Collect</h2>
               <ul className="list-disc pl-5 space-y-2">
                 <li>
                   <strong className="text-foreground">Account Credentials:</strong> Full name, verified email, and salted bcrypt password hashes. 
@@ -133,7 +133,7 @@ export default function PrivacyPage() {
 
             {/* Section 4 */}
             <section className="space-y-3">
-              <h2 className="text-xl font-bold text-foreground">4. AI Features & Diagnostic Safety</h2>
+              <h2 className="text-xl font-semibold text-foreground">4. AI Features & Diagnostic Safety</h2>
               <p>
                 HealthNex integrates AI models (via Google Gemini and Groq) to provide contextual symptom analysis, outbreak forecasting, and health guidance.
               </p>
@@ -152,7 +152,7 @@ export default function PrivacyPage() {
 
             {/* Section 5 */}
             <section className="space-y-3">
-              <h2 className="text-xl font-bold text-foreground">5. Third-Party Infrastructure</h2>
+              <h2 className="text-xl font-semibold text-foreground">5. Third-Party Infrastructure</h2>
               <p>
                 We do not sell, rent, monetize, or trade your data with advertising networks. Data processing is supported by:
               </p>
@@ -174,7 +174,7 @@ export default function PrivacyPage() {
 
             {/* Section 6 */}
             <section className="space-y-3">
-              <h2 className="text-xl font-bold text-foreground">6. Security Safeguards</h2>
+              <h2 className="text-xl font-semibold text-foreground">6. Security Safeguards</h2>
               <ul className="list-disc pl-5 space-y-2">
                 <li><strong>Cryptographic Tokens:</strong> Verified HS256 JWT tokens with HMAC-SHA256 signature enforcement.</li>
                 <li><strong>Role-Based Access Control:</strong> Strict database-level isolation ensuring users access only their own records.</li>
@@ -185,7 +185,7 @@ export default function PrivacyPage() {
 
             {/* Section 7 */}
             <section className="space-y-3">
-              <h2 className="text-xl font-bold text-foreground">7. Data Retention & Deletion</h2>
+              <h2 className="text-xl font-semibold text-foreground">7. Data Retention & Deletion</h2>
               <p>
                 Personal health vault data and community reports may be deleted directly by the user. Deletion triggers unlinking and 
                 durable storage cleanup. Approved health-worker credentials remain retained for the active professional affiliation.
@@ -200,7 +200,7 @@ export default function PrivacyPage() {
 
             {/* Section 8 */}
             <section className="space-y-3">
-              <h2 className="text-xl font-bold text-foreground">8. Your Privacy Rights</h2>
+              <h2 className="text-xl font-semibold text-foreground">8. Your Privacy Rights</h2>
               <p>
                 Under Indian data protection laws, you have the right to request access to your personal data, seek correction of inaccurate 
                 records, request account erasure, and register privacy grievances with our desk.
@@ -209,7 +209,7 @@ export default function PrivacyPage() {
 
             {/* Section 9 */}
             <section className="space-y-3 border-t border-border/60 pt-6">
-              <h2 className="text-xl font-bold text-foreground">9. Contact & Grievance Redressal</h2>
+              <h2 className="text-xl font-semibold text-foreground">9. Contact & Grievance Redressal</h2>
               <p>
                 For questions, rights requests, or feedback regarding data privacy in HealthNex:
               </p>

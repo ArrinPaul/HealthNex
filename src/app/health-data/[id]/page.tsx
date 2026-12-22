@@ -24,7 +24,7 @@ export default function HealthDataDetailPage() {
   if (record === null) {
     return (
       <div className="p-12 text-center space-y-4">
-        <h2 className="text-2xl font-bold">Record Not Found</h2>
+        <h2 className="text-2xl font-semibold">Record Not Found</h2>
         <Button onClick={() => router.back()}>Go Back</Button>
       </div>
     );
@@ -45,7 +45,7 @@ export default function HealthDataDetailPage() {
                     <Stethoscope className="w-7 h-7" />
                  </div>
                  <div>
-                    <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">Health Record</h1>
+                    <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">Health Record</h1>
                     <p className="text-muted-foreground font-mono text-xs mt-1">Record ID: {record._id.slice(-8).toUpperCase()}</p>
                  </div>
               </div>
@@ -77,11 +77,11 @@ export default function HealthDataDetailPage() {
              </div>
 
              <div className="space-y-4">
-                <div className="flex items-center gap-2 text-primary font-semibold text-xs uppercase tracking-wide">
+                <div className="flex items-center gap-2 text-primary font-semibold text-xs ">
                    <Activity className="w-4 h-4" /> Reported Symptoms
                 </div>
                 <div className="p-6 rounded-xl bg-secondary/30 border border-border">
-                   <p className="text-base leading-relaxed text-foreground italic">"{record.notes}"</p>
+                   <p className="text-base leading-relaxed text-foreground ">"{record.notes}"</p>
                 </div>
              </div>
 

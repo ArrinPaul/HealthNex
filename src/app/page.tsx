@@ -28,11 +28,11 @@ const FeatureCard = ({ title, desc, icon: Icon, color, delay }: any) => (
     className="group relative p-6 md:p-8 bg-transparent hover:bg-secondary/40 rounded-3xl transition-all duration-500 flex flex-col text-left h-full"
   >
     <div className={`w-14 h-14 shrink-0 rounded-2xl flex items-center justify-center mb-6 bg-secondary ${color} group-hover:bg-primary group-hover:text-primary-foreground transition-all duration-300`}>
-      <Icon className="w-7 h-7 transition-transform duration-300 group-hover:scale-110" />
+      <Icon className="w-7 h-7 transition-transform duration-300 " />
     </div>
 
     <div className="space-y-3 mb-6 flex-1">
-      <h3 className="text-lg font-bold tracking-tight group-hover:text-primary transition-colors duration-300">
+      <h3 className="text-lg font-semibold tracking-tight group-hover:text-primary transition-colors duration-300">
         {title}
       </h3>
       <p className="text-muted-foreground leading-relaxed text-sm">
@@ -95,8 +95,8 @@ const InteractiveDashboardMockup = ({ stats }: { stats?: any }) => {
         <aside className="w-14 md:w-52 border-r border-border/80 bg-secondary/20 flex flex-col justify-between p-3 shrink-0">
           <div className="space-y-6">
             <div className="px-2 pt-2 flex items-center gap-2">
-              <div className="w-6 h-6 rounded-lg bg-primary flex items-center justify-center text-primary-foreground font-bold text-xs shrink-0">H</div>
-              <span className="font-extrabold text-xs tracking-tight hidden md:inline-block">HEALTHNEX</span>
+              <div className="w-6 h-6 rounded-lg bg-primary flex items-center justify-center text-primary-foreground font-semibold text-xs shrink-0">H</div>
+              <span className="font-semibold text-xs tracking-tight hidden md:inline-block">HEALTHNEX</span>
             </div>
             
             <nav className="space-y-1.5 text-xs font-semibold">
@@ -120,10 +120,10 @@ const InteractiveDashboardMockup = ({ stats }: { stats?: any }) => {
           </div>
 
           <div className="p-1 border-t border-border/55 pt-3 flex items-center gap-2">
-            <div className="w-6 h-6 rounded-md bg-violet-500/25 text-violet-500 flex items-center justify-center text-xs font-bold shrink-0">A</div>
+            <div className="w-6 h-6 rounded-md bg-violet-500/25 text-violet-500 flex items-center justify-center text-xs font-semibold shrink-0">A</div>
             <div className="hidden md:block truncate">
-              <p className="text-[10px] font-bold leading-tight">Admin Demo</p>
-              <p className="text-[8px] text-muted-foreground leading-tight uppercase font-extrabold">Public Scope</p>
+              <p className="text-xs font-semibold leading-tight">Admin Demo</p>
+              <p className="text-[8px] text-muted-foreground leading-tight font-semibold">Public Scope</p>
             </div>
           </div>
         </aside>
@@ -135,15 +135,15 @@ const InteractiveDashboardMockup = ({ stats }: { stats?: any }) => {
             <div>
               <div className="flex items-center gap-1.5 mb-0.5">
                 <span className="relative flex h-1.5 w-1.5">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                  <span className=" absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                   <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span>
                 </span>
-                <span className="text-[9px] text-emerald-500 font-extrabold tracking-wider uppercase">Live Feed</span>
+                <span className="text-xs text-emerald-500 font-semibold ">Live Feed</span>
               </div>
-              <h4 className="text-lg font-bold text-foreground">Health Surveillance Dashboard</h4>
+              <h4 className="text-lg font-semibold text-foreground">Health Surveillance Dashboard</h4>
             </div>
 
-            <div className="text-[9px] font-mono text-muted-foreground px-2 py-0.5 border border-border/60 bg-secondary/40 rounded-lg">
+            <div className="text-xs font-mono text-muted-foreground px-2 py-0.5 border border-border/60 bg-secondary/40 rounded-lg">
               Public preview
             </div>
           </div>
@@ -158,8 +158,8 @@ const InteractiveDashboardMockup = ({ stats }: { stats?: any }) => {
             ].map((card, i) => (
               <div key={i} className="p-3 bg-secondary/35 border border-border/70 rounded-xl flex items-center justify-between shadow-sm">
                 <div>
-                  <div className="text-[9px] font-semibold text-muted-foreground uppercase">{card.label}</div>
-                  <div className="text-base font-bold text-foreground mt-0.5">{card.val}</div>
+                  <div className="text-xs font-semibold text-muted-foreground ">{card.label}</div>
+                  <div className="text-base font-semibold text-foreground mt-0.5">{card.val}</div>
                 </div>
                 <div className="w-8 h-8 rounded-lg bg-secondary border border-border/40 flex items-center justify-center shrink-0">
                   <card.icon className={`w-4 h-4 ${card.color}`} />
@@ -172,9 +172,9 @@ const InteractiveDashboardMockup = ({ stats }: { stats?: any }) => {
           <div className="grid md:grid-cols-12 gap-4 flex-1 min-h-[220px]">
             {/* Mock Map panel */}
             <div className="md:col-span-8 bg-card border border-border rounded-2xl overflow-hidden flex flex-col shadow-sm relative h-full">
-              <div className="p-3 border-b border-border/60 flex items-center justify-between shrink-0 bg-secondary/30 text-[10px] font-bold text-foreground">
+              <div className="p-3 border-b border-border/60 flex items-center justify-between shrink-0 bg-secondary/30 text-xs font-semibold text-foreground">
                 <span className="flex items-center gap-1.5"><MapIcon className="w-3.5 h-3.5 text-primary" /> Outbreak Map</span>
-                <span className="text-[8px] text-muted-foreground uppercase font-bold tracking-wider">National Coverage</span>
+                <span className="text-[8px] text-muted-foreground font-semibold ">National Coverage</span>
               </div>
               <div className="flex-1 relative bg-secondary/10 overflow-hidden">
                 {/* SVG mock map */}
@@ -201,7 +201,7 @@ const InteractiveDashboardMockup = ({ stats }: { stats?: any }) => {
                           r={8 + hotspot.cases / 8} 
                           fill={color} 
                           opacity={isSelected ? "0.25" : "0.12"} 
-                          className="animate-ping" 
+                          className="" 
                           style={{ transformOrigin: `${hotspot.x}px ${hotspot.y}px`, animationDuration: isSelected ? '1.5s' : '3s' }} 
                         />
                         <circle 
@@ -233,14 +233,14 @@ const InteractiveDashboardMockup = ({ stats }: { stats?: any }) => {
 
             {/* Mock Incident Directory List */}
             <div className="md:col-span-4 bg-card border border-border rounded-2xl p-4 flex flex-col shadow-sm h-full max-h-[240px]">
-              <div className="text-[10px] font-bold text-foreground uppercase border-b border-border/40 pb-2 mb-2 flex justify-between items-center">
+              <div className="text-xs font-semibold text-foreground border-b border-border/40 pb-2 mb-2 flex justify-between items-center">
                 <span>Incident Directory</span>
                 <span className="text-[8px] font-mono text-muted-foreground">{mockOutbreaks.length} active</span>
               </div>
               
-              <div className="space-y-2 overflow-y-auto flex-1 pr-1 text-[11px] scrollbar-thin">
+              <div className="space-y-2 overflow-y-auto flex-1 pr-1 text-xs scrollbar-thin">
                 {mockOutbreaks.length === 0 ? (
-                  <div className="text-center text-muted-foreground/60 italic py-6">No active outbreaks reported</div>
+                  <div className="text-center text-muted-foreground/60 py-6">No active outbreaks reported</div>
                 ) : (
                   mockOutbreaks.map((hotspot) => {
                     const isSelected = selectedId === hotspot.id;
@@ -250,26 +250,26 @@ const InteractiveDashboardMockup = ({ stats }: { stats?: any }) => {
                         key={hotspot.id}
                         onClick={() => setSelectedId(hotspot.id)}
                         className={`p-2 rounded-lg border text-left cursor-pointer transition-all ${
-                          isSelected 
-                            ? "border-primary bg-primary/5" 
+ isSelected 
+ ? "border-primary bg-primary/5" 
                             : "border-border/50 bg-secondary/10 hover:bg-secondary/40"
                         }`}
                       >
                         <div className="flex justify-between items-center mb-1">
-                          <span className="font-bold text-foreground leading-none">{hotspot.location}</span>
-                          <span className={`text-[7.5px] font-extrabold px-1.5 py-0.5 rounded uppercase leading-none ${
-                            hotspot.severity === 'critical' ? 'bg-red-500/15 text-red-500' :
-                            hotspot.severity === 'high' ? 'bg-amber-500/15 text-amber-500' :
-                            'bg-emerald-500/15 text-emerald-500'
-                          }`}>
+                          <span className="font-semibold text-foreground leading-none">{hotspot.location}</span>
+                          <span className={`text-[7.5px] font-semibold px-1.5 py-0.5 rounded leading-none ${
+ hotspot.severity === 'critical' ? 'bg-red-500/15 text-red-500' :
+ hotspot.severity === 'high' ? 'bg-amber-500/15 text-amber-500' :
+ 'bg-emerald-500/15 text-emerald-500'
+ }`}>
                             {hotspot.severity}
                           </span>
                         </div>
-                        <div className="flex justify-between items-center text-[10px] text-muted-foreground">
+                        <div className="flex justify-between items-center text-xs text-muted-foreground">
                           <span>{hotspot.disease} ({hotspot.cases} cases)</span>
                           <button
                             onClick={(e) => handleSelectHotspot(hotspot.id, e)}
-                            className="px-2 py-0.5 rounded bg-primary/15 hover:bg-primary text-primary hover:text-primary-foreground font-bold transition-all border border-primary/20 text-[9px]"
+                            className="px-2 py-0.5 rounded bg-primary/15 hover:bg-primary text-primary hover:text-primary-foreground font-semibold transition-all border border-primary/20 text-xs"
                             title="Inspect incident in live surveillance"
                           >
                             {isSelected ? 'Selected' : 'Inspect'}
@@ -330,17 +330,17 @@ const ModuleShowcase = () => {
               onMouseEnter={() => setActive(i)}
               whileHover={{ x: 8 }}
               className={`cursor-pointer p-8 rounded-3xl border transition-all duration-300 mb-4 ${
-                active === i 
-                  ? 'bg-card border-primary shadow-lg shadow-primary/5 scale-[1.02]' 
-                  : 'border-transparent opacity-50 hover:opacity-100'
-              }`}
+ active === i 
+ ? 'bg-card border-primary shadow-lg shadow-primary/5 scale-[1.02]' 
+ : 'border-transparent opacity-50 hover:opacity-100'
+ }`}
             >
               <div className="flex items-center gap-6">
                 <div className={`w-16 h-16 shrink-0 rounded-2xl bg-secondary flex items-center justify-center ${active === i ? m.color : 'text-muted-foreground'}`}>
                   <m.icon className="w-8 h-8" />
                 </div>
                 <div className="space-y-1">
-                  <h3 className="font-bold text-lg tracking-tight">{m.title}</h3>
+                  <h3 className="font-semibold text-lg tracking-tight">{m.title}</h3>
                   <p className="text-sm text-muted-foreground leading-relaxed">{m.desc}</p>
                 </div>
               </div>
@@ -360,7 +360,7 @@ const ModuleShowcase = () => {
             className="w-full flex-1 p-10 lg:p-14 flex flex-col justify-start"
           >
              <div className="mb-10">
-                <h4 className="text-2xl font-bold tracking-tight mb-3">{modules[active].title}</h4>
+                <h4 className="text-2xl font-semibold tracking-tight mb-3">{modules[active].title}</h4>
                 <p className="text-muted-foreground leading-relaxed text-sm">{modules[active].desc}</p>
              </div>
              
@@ -419,7 +419,7 @@ const ComparisonSection = () => (
                 <span className="text-sm opacity-40 line-through">{row.legacy}</span>
               </td>
               <td className="p-6 text-right">
-                <span className="text-sm font-bold text-primary">{row.next}</span>
+                <span className="text-sm font-semibold text-primary">{row.next}</span>
               </td>
             </motion.tr>
           ))}
@@ -492,7 +492,7 @@ export default function Home() {
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
               <span>National Public Health Surveillance Network</span>
             </div>
-            <h1 className="text-4xl md:text-6xl font-bold tracking-tight mb-6 text-foreground leading-[1.15]">
+            <h1 className="text-4xl md:text-6xl font-semibold tracking-tight mb-6 text-foreground leading-[1.15]">
                Epidemiological Intelligence &<br />
                <span className="text-primary">Community Health Defense</span>
             </h1>
@@ -517,7 +517,7 @@ export default function Home() {
       <section id="how-it-works" className="py-24 md:py-32 bg-background border-b border-border relative overflow-hidden">
         <div className="container mx-auto px-6 relative z-10">
           <div className="mb-20 text-center">
-            <h2 className="text-3xl md:text-5xl font-bold tracking-tight mb-6">How It Works</h2>
+            <h2 className="text-3xl md:text-5xl font-semibold tracking-tight mb-6">How It Works</h2>
             <p className="text-muted-foreground text-lg max-w-2xl mx-auto">A simple pipeline from community reporting to actionable insights.</p>
           </div>
           <div className="grid lg:grid-cols-3 gap-8 relative">
@@ -537,7 +537,7 @@ export default function Home() {
                 <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mb-6">
                   <step.icon className="w-6 h-6" />
                 </div>
-                <h3 className="text-xl font-bold mb-3">{step.title}</h3>
+                <h3 className="text-xl font-semibold mb-3">{step.title}</h3>
                 <p className="text-base text-muted-foreground leading-relaxed">{step.desc}</p>
               </motion.div>
             ))}
@@ -547,7 +547,7 @@ export default function Home() {
 
       <section id="modules" className="py-24 border-t border-border bg-secondary/30">
         <div className="container mx-auto px-6">
-          <h2 className="text-3xl md:text-5xl font-bold tracking-tight mb-16 leading-tight">Built for <br /><span className="text-muted-foreground">real-world use.</span></h2>
+          <h2 className="text-3xl md:text-5xl font-semibold tracking-tight mb-16 leading-tight">Built for <br /><span className="text-muted-foreground">real-world use.</span></h2>
           <ModuleShowcase />
         </div>
       </section>
@@ -555,7 +555,7 @@ export default function Home() {
       <section id="features" className="py-24 bg-background border-b border-border overflow-hidden">
         <div className="container mx-auto px-6">
           <div className="text-center mb-20">
-            <h2 className="text-3xl md:text-5xl font-bold tracking-tight mb-6">Features</h2>
+            <h2 className="text-3xl md:text-5xl font-semibold tracking-tight mb-6">Features</h2>
             <p className="text-muted-foreground text-lg max-w-xl mx-auto">Everything you need for effective health monitoring.</p>
           </div>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -567,7 +567,7 @@ export default function Home() {
       <section id="performance" className="py-24 border-t border-border">
         <div className="container mx-auto px-6 text-center">
           <div className="mb-20">
-            <h2 className="text-3xl md:text-5xl font-bold tracking-tight">Why HealthNex?</h2>
+            <h2 className="text-3xl md:text-5xl font-semibold tracking-tight">Why HealthNex?</h2>
           </div>
           <ComparisonSection />
         </div>
@@ -576,7 +576,7 @@ export default function Home() {
       <section id="faq" className="py-24 bg-secondary/50">
         <div className="container mx-auto px-6 max-w-3xl">
           <div className="mb-12 text-center">
-            <h2 className="text-3xl md:text-4xl font-bold tracking-tight">Frequently Asked Questions</h2>
+            <h2 className="text-3xl md:text-4xl font-semibold tracking-tight">Frequently Asked Questions</h2>
           </div>
           <div className="bg-card border border-border rounded-3xl p-8 md:p-10 shadow-sm">
             <FAQItem question="How does HealthNex identify health issues?" answer="Our platform uses AI to analyze community symptom reports and correlate them with regional data, helping identify potential health concerns in real-time." />

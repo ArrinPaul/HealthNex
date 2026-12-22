@@ -72,10 +72,10 @@ export default function StatsGrid({ statsData }: StatsGridProps) {
         >
           <div className="flex items-start justify-between">
             <div className="space-y-1">
-              <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+              <div className="text-xs font-semibold text-muted-foreground ">
                 {stat.title}
               </div>
-              <div className="text-2xl font-bold text-foreground tracking-tight flex items-center">
+              <div className="text-2xl font-semibold text-foreground tracking-tight flex items-center">
                 {currentStats ? (
                   <NumberFlow 
                     value={Number(stat.value)} 
@@ -87,13 +87,13 @@ export default function StatsGrid({ statsData }: StatsGridProps) {
               </div>
             </div>
             
-            <div className={`w-10 h-10 flex items-center justify-center rounded-xl border ${stat.bg} shadow-sm group-hover:scale-105 transition-transform duration-300`}>
+            <div className={`w-10 h-10 flex items-center justify-center rounded-xl border ${stat.bg} shadow-sm transition-transform duration-300`}>
               <stat.icon className={`w-4.5 h-4.5 ${stat.color}`} />
             </div>
           </div>
 
           {/* Dynamic Footer with trend */}
-          <div className="mt-3 flex items-center justify-between text-[11px] font-semibold">
+          <div className="mt-3 flex items-center justify-between text-xs font-semibold">
             <div className="flex items-center gap-1">
               {stat.trend !== "Stable" && (
                 stat.isPositive ? (
@@ -106,7 +106,7 @@ export default function StatsGrid({ statsData }: StatsGridProps) {
                 {stat.trend}
               </span>
             </div>
-            <span className="text-muted-foreground font-mono text-[9px] uppercase">Live</span>
+            <span className="text-muted-foreground font-mono text-xs ">Live</span>
           </div>
         </motion.div>
       ))}

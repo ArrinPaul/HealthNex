@@ -24,7 +24,7 @@ export default function HealthDataPage() {
             <ActivitySquare className="w-64 h-64" />
           </div>
           <div className="relative z-10 max-w-2xl">
-            <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-foreground flex items-center gap-3">
+            <h1 className="text-3xl md:text-4xl font-semibold tracking-tight text-foreground flex items-center gap-3">
               {t('healthData')}
               <span className="inline-flex items-center justify-center rounded-full bg-primary/10 px-2.5 py-0.5 text-sm font-medium text-primary">
                 Secure

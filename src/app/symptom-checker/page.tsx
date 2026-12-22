@@ -25,7 +25,7 @@ export default function SymptomCheckerPage() {
       <div className="max-w-4xl mx-auto space-y-6">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
             <div>
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground flex items-center gap-2">
+              <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground flex items-center gap-2">
                 <Activity className="w-6 h-6 text-primary" />
                 AI Symptom Checker
               </h1>
@@ -41,7 +41,7 @@ export default function SymptomCheckerPage() {
 
           {/* Clinical Disclaimer Callout */}
           <div className="p-3.5 bg-amber-500/10 border border-amber-500/20 rounded-xl text-xs text-amber-600 dark:text-amber-400 flex items-start gap-3">
-            <span className="font-bold uppercase tracking-wider text-[10px] bg-amber-500/20 px-2 py-0.5 rounded border border-amber-500/30 shrink-0">
+            <span className="font-semibold text-xs bg-amber-500/20 px-2 py-0.5 rounded border border-amber-500/30 shrink-0">
               Notice
             </span>
             <span>
@@ -50,7 +50,7 @@ export default function SymptomCheckerPage() {
           </div>
 
           <div className="bg-card border border-border rounded-2xl p-6 shadow-sm">
-            <h2 className="text-sm font-bold flex items-center gap-2 border-b border-border/50 pb-3 mb-4">
+            <h2 className="text-sm font-semibold flex items-center gap-2 border-b border-border/50 pb-3 mb-4">
               <History className="w-4 h-4 text-primary" />
               Assessment History
             </h2>
@@ -62,9 +62,9 @@ export default function SymptomCheckerPage() {
                 <div className="w-12 h-12 bg-primary/10 text-primary rounded-full flex items-center justify-center mx-auto mb-3">
                   <Activity className="w-6 h-6" />
                 </div>
-                <h3 className="text-sm font-bold text-foreground">No assessments yet</h3>
+                <h3 className="text-sm font-semibold text-foreground">No assessments yet</h3>
                 <p className="text-xs text-muted-foreground mt-1 mb-4">Take your first symptom assessment to keep track of your health.</p>
-                <Button onClick={() => setIsModalOpen(true)} variant="outline" className="text-xs font-bold">
+                <Button onClick={() => setIsModalOpen(true)} variant="outline" className="text-xs font-semibold">
                   Start Assessment
                 </Button>
               </div>
@@ -74,20 +74,20 @@ export default function SymptomCheckerPage() {
                   <div key={record._id} className="p-4 rounded-xl border border-border bg-secondary/10 flex flex-col md:flex-row gap-4 items-start md:items-center justify-between">
                     <div>
                       <div className="flex items-center gap-2 mb-1">
-                        <span className="text-sm font-bold text-primary">{record.predictedDisease}</span>
-                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 font-bold border border-emerald-500/20">
+                        <span className="text-sm font-semibold text-primary">{record.predictedDisease}</span>
+                        <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 font-semibold border border-emerald-500/20">
                           {record.predictionScore}% Match
                         </span>
                       </div>
                       <div className="text-xs text-muted-foreground flex items-center gap-1 mb-2">
                         <span>Reported symptoms: {record.symptomsProvided.join(", ") || "None"}</span>
                       </div>
-                      <div className="text-[10px] text-muted-foreground/80">
+                      <div className="text-xs text-muted-foreground/80">
                         {new Date(record.timestamp).toLocaleString()}
                       </div>
                     </div>
                     {record.notes && (
-                      <div className="text-xs bg-secondary/50 p-2.5 rounded-lg max-w-sm italic border border-border/50">
+                      <div className="text-xs bg-secondary/50 p-2.5 rounded-lg max-w-sm border border-border/50">
                         "{record.notes}"
                       </div>
                     )}

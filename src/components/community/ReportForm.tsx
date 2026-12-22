@@ -193,7 +193,7 @@ export default function ReportForm() {
                   type="button"
                   onClick={handleDetectGPS}
                   disabled={locating || submitting}
-                  className="text-[11px] font-medium text-primary hover:text-primary/80 flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                  className="text-xs font-medium text-primary hover:text-primary/80 flex items-center gap-1 cursor-pointer disabled:opacity-50"
                 >
                   {locating ? <Loader2 className="w-3 h-3 animate-spin" /> : <MapPin className="w-3 h-3" />}
                   <span>{coords ? "GPS Tagged" : "Detect GPS"}</span>
@@ -209,7 +209,7 @@ export default function ReportForm() {
                 placeholder="Village/Town, District"
               />
               {coords && (
-                <p className="text-[10px] text-emerald-600 dark:text-emerald-400 mt-1 flex items-center gap-1 font-mono">
+                <p className="text-xs text-emerald-600 dark:text-emerald-400 mt-1 flex items-center gap-1 font-mono">
                   ✓ Lat: {coords.lat.toFixed(4)}, Lng: {coords.lng.toFixed(4)}
                 </p>
               )}

@@ -17,9 +17,9 @@ const PartnerCard = ({ name, type, desc, icon: Icon, delay }: any) => (
         <div className="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
            <Icon className="w-6 h-6" />
         </div>
-        <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">{type}</span>
+        <span className="text-xs font-semibold text-muted-foreground ">{type}</span>
      </div>
-     <h4 className="text-lg font-bold mb-2 tracking-tight">{name}</h4>
+     <h4 className="text-lg font-semibold mb-2 tracking-tight">{name}</h4>
      <p className="text-sm text-muted-foreground leading-relaxed">{desc}</p>
   </motion.div>
 );
@@ -31,7 +31,7 @@ const GlobalNetworkVisualizer = () => (
     
     <div className="absolute inset-0 flex items-center justify-center">
        <div className="relative">
-          <Globe className="w-64 h-64 text-primary/10 animate-pulse" />
+          <Globe className="w-64 h-64 text-primary/10 " />
           <motion.div 
             animate={{ rotate: 360 }}
             transition={{ duration: 60, repeat: Infinity, ease: 'linear' }}
@@ -48,7 +48,7 @@ const GlobalNetworkVisualizer = () => (
               initial={{ scale: 0 }}
               animate={{ scale: [0, 1.2, 1], opacity: [0, 1, 0.5] }}
               transition={{ delay: i * 0.5, duration: 2, repeat: Infinity, repeatDelay: 3 }}
-              className="absolute w-3 h-3 rounded-full bg-primary shadow-[0_0_15px_var(--primary)]"
+              className="absolute w-3 h-3 rounded-full bg-primary "
               style={{ top: `${pos.t}%`, left: `${pos.l}%` }}
             />
           ))}
@@ -57,17 +57,17 @@ const GlobalNetworkVisualizer = () => (
 
     <div className="absolute bottom-12 left-12 p-8 bg-background/60 backdrop-blur-xl border border-white/10 rounded-3xl shadow-2xl space-y-4">
        <div className="flex items-center gap-3">
-          <div className="w-3 h-3 rounded-full bg-emerald-500 animate-pulse" />
-          <span className="text-xs font-bold uppercase tracking-widest text-white">Global Network Active</span>
+          <div className="w-3 h-3 rounded-full bg-emerald-500 " />
+          <span className="text-xs font-semibold text-white">Global Network Active</span>
        </div>
        <div className="grid grid-cols-2 gap-8">
           <div>
-             <div className="text-2xl font-bold text-white tracking-tight">42</div>
-             <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Partner Nations</div>
+             <div className="text-2xl font-semibold text-white tracking-tight">42</div>
+             <div className="text-xs font-semibold text-muted-foreground ">Partner Nations</div>
           </div>
           <div>
-             <div className="text-2xl font-bold text-white tracking-tight">850+</div>
-             <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Health Orgs</div>
+             <div className="text-2xl font-semibold text-white tracking-tight">850+</div>
+             <div className="text-xs font-semibold text-muted-foreground ">Health Orgs</div>
           </div>
        </div>
     </div>
@@ -86,11 +86,11 @@ export default function OrganizationPage() {
             animate={{ opacity: 1, y: 0 }}
             className="max-w-4xl mx-auto text-center space-y-8 mb-32"
           >
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-bold uppercase tracking-widest">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold ">
               <Building2 className="w-3.5 h-3.5" />
               Institutional Hub
             </div>
-            <h1 className="text-4xl md:text-6xl font-bold tracking-tight leading-tight">
+            <h1 className="text-4xl md:text-6xl font-semibold tracking-tight leading-tight">
               Organization <br />
               <span className="text-primary">& Partnerships</span>
             </h1>
@@ -101,8 +101,8 @@ export default function OrganizationPage() {
 
           <div className="mb-48 space-y-12">
              <div className="text-center space-y-4">
-                <h2 className="text-3xl font-bold tracking-tight">Global Infrastructure</h2>
-                <p className="text-muted-foreground uppercase text-[10px] font-bold tracking-[0.3em]">The physical layer of our data network</p>
+                <h2 className="text-3xl font-semibold tracking-tight">Global Infrastructure</h2>
+                <p className="text-muted-foreground text-xs font-semibold ">The physical layer of our data network</p>
              </div>
              <GlobalNetworkVisualizer />
              
@@ -114,9 +114,9 @@ export default function OrganizationPage() {
                   { label: 'Cloud Clusters', value: '12', desc: 'Distributed data synchronization' }
                 ].map((stat, i) => (
                   <div key={i} className="p-8 rounded-3xl bg-[var(--surface-2)] border border-[var(--border-soft)] text-center space-y-2">
-                     <div className="text-3xl font-bold text-primary font-mono">{stat.value}</div>
-                     <p className="text-[10px] font-bold uppercase tracking-widest text-foreground">{stat.label}</p>
-                     <p className="text-[10px] text-muted-foreground leading-tight">{stat.desc}</p>
+                     <div className="text-3xl font-semibold text-primary font-mono">{stat.value}</div>
+                     <p className="text-xs font-semibold text-foreground">{stat.label}</p>
+                     <p className="text-xs text-muted-foreground leading-tight">{stat.desc}</p>
                   </div>
                 ))}
              </div>
@@ -124,8 +124,8 @@ export default function OrganizationPage() {
 
           <div className="space-y-24 mb-48">
              <div className="text-center space-y-4">
-                <h2 className="text-3xl font-bold tracking-tight">Our Ecosystem</h2>
-                <p className="text-muted-foreground uppercase text-[10px] font-bold tracking-[0.3em]">Strategic collaboration for global impact</p>
+                <h2 className="text-3xl font-semibold tracking-tight">Our Ecosystem</h2>
+                <p className="text-muted-foreground text-xs font-semibold ">Strategic collaboration for global impact</p>
              </div>
              
              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -182,7 +182,7 @@ export default function OrganizationPage() {
              <div className="absolute top-0 right-0 w-full h-full bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.15),transparent)] pointer-events-none" />
              <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-12">
                 <div className="space-y-6 max-w-xl">
-                   <h2 className="text-3xl md:text-4xl font-bold tracking-tight leading-tight">Partner with <br />HealthNex.</h2>
+                   <h2 className="text-3xl md:text-4xl font-semibold tracking-tight leading-tight">Partner with <br />HealthNex.</h2>
                    <p className="text-primary-foreground/80 text-lg">Join the world's most advanced health monitoring network. Establish visibility in your region today.</p>
                 </div>
                 <Link href="/register" className="h-14 px-8 rounded-xl bg-white text-primary font-semibold text-base hover:bg-white/90 transition-colors shadow-sm flex items-center gap-3">

@@ -148,11 +148,11 @@ export default function ChartsSection({ compact, trendsData, distributionData }:
         <CardHeader className="border-b border-border/60 bg-secondary/20 py-4 px-5 flex flex-row items-center justify-between">
           <div className="flex items-center gap-2">
             <Activity className="w-4.5 h-4.5 text-primary" />
-            <CardTitle className="text-sm font-bold text-foreground">{t('casesTrend', 'Case Trends')}</CardTitle>
+            <CardTitle className="text-sm font-semibold text-foreground">{t('casesTrend', 'Case Trends')}</CardTitle>
           </div>
           
           {/* Interactive Chart Type Toggle */}
-          <div className="flex bg-secondary p-0.5 rounded-lg border border-border/85 text-[10px] font-bold">
+          <div className="flex bg-secondary p-0.5 rounded-lg border border-border/85 text-xs font-semibold">
             <button 
               onClick={() => setChartType("line")}
               className={`px-2 py-1 rounded-md transition-all ${chartType === "line" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
@@ -176,7 +176,7 @@ export default function ChartsSection({ compact, trendsData, distributionData }:
       <Card className="bg-card border border-border/80 rounded-2xl overflow-hidden shadow-lg hover:border-primary/20 transition-all duration-300">
         <CardHeader className="border-b border-border/60 bg-secondary/20 py-4 px-5 flex flex-row items-center gap-2">
           <BarChart2 className="w-4.5 h-4.5 text-primary" />
-          <CardTitle className="text-sm font-bold text-foreground">{t('waterQualityTrend', 'Cases by Category')}</CardTitle>
+          <CardTitle className="text-sm font-semibold text-foreground">{t('waterQualityTrend', 'Cases by Category')}</CardTitle>
         </CardHeader>
         <CardContent className="h-[300px] p-4">
           <div className="flex-1 min-h-0 w-full p-2 h-full bg-secondary/20 rounded-xl">

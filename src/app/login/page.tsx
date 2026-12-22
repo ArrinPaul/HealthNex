@@ -40,10 +40,10 @@ export default function LoginPage() {
       {/* Swiss Editorial Institutional Side */}
       <div className="hidden md:flex flex-1 relative flex-col justify-between p-12 lg:p-16 bg-zinc-950 border-r border-border/40 text-zinc-100">
         <div className="space-y-12 max-w-lg">
-          <Logo size="xl" className="text-white" />
+          <Logo size="lg" onDark />
 
           <div className="space-y-4">
-            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-zinc-900 border border-zinc-800 text-[11px] font-medium text-zinc-400">
+            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-zinc-900 border border-zinc-800 text-xs font-medium text-zinc-400">
               Institutional Epidemiological Architecture
             </div>
             <h2 className="text-3xl lg:text-4xl font-semibold tracking-tight text-white leading-tight">
@@ -61,7 +61,7 @@ export default function LoginPage() {
               </div>
               <div>
                 <h4 className="text-xs font-semibold text-zinc-200">Edge Role-Based Access Control</h4>
-                <p className="text-[11px] text-zinc-400 leading-normal">
+                <p className="text-xs text-zinc-400 leading-normal">
                   Strictly partitioned privilege tiers for citizens, certified clinical field staff, and public health directors.
                 </p>
               </div>
@@ -73,7 +73,7 @@ export default function LoginPage() {
               </div>
               <div>
                 <h4 className="text-xs font-semibold text-zinc-200">Convex Real-Time Synchronized State</h4>
-                <p className="text-[11px] text-zinc-400 leading-normal">
+                <p className="text-xs text-zinc-400 leading-normal">
                   Covering indexing across 13 schemas with verifiable audit chains and zero sensitive blob leakage.
                 </p>
               </div>
@@ -85,7 +85,7 @@ export default function LoginPage() {
               </div>
               <div>
                 <h4 className="text-xs font-semibold text-zinc-200">Serwist Offline Resilience</h4>
-                <p className="text-[11px] text-zinc-400 leading-normal">
+                <p className="text-xs text-zinc-400 leading-normal">
                   Precached application shells and deterministic offline fallbacks engineered for low-connectivity field operations.
                 </p>
               </div>
@@ -93,7 +93,7 @@ export default function LoginPage() {
           </div>
         </div>
 
-        <div className="pt-8 border-t border-zinc-900 flex items-center justify-between text-[11px] text-zinc-500 font-mono">
+        <div className="pt-8 border-t border-zinc-900 flex items-center justify-between text-xs text-zinc-500 font-mono">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-emerald-500" />
             <span>HealthNex Security Gateway · Online</span>
@@ -118,7 +118,7 @@ export default function LoginPage() {
           className="w-full max-w-md space-y-6"
         >
           <div className="space-y-1.5">
-            <h1 className="text-2xl font-bold tracking-tight text-foreground">Sign In</h1>
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground">Sign In</h1>
             <p className="text-xs text-muted-foreground">Access your health surveillance and response portal.</p>
           </div>
 
@@ -143,7 +143,7 @@ export default function LoginPage() {
               <div className="space-y-1.5">
                 <div className="flex justify-between items-center">
                   <Label htmlFor="password" className="text-xs font-medium text-foreground">Password</Label>
-                  <Link href="#" className="text-[11px] text-primary hover:underline">Forgot password?</Link>
+                  <Link href="#" className="text-xs text-primary hover:underline">Forgot password?</Link>
                 </div>
                 <div className="relative">
                   <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />

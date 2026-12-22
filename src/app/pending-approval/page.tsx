@@ -24,7 +24,7 @@ export default function PendingApprovalPage() {
           </div>
 
           <div className="space-y-2">
-            <h1 className="text-xl font-bold">Account Pending Approval</h1>
+            <h1 className="text-xl font-semibold">Account Pending Approval</h1>
             <p className="text-sm text-muted-foreground">
               Hi <span className="font-medium text-foreground">{user?.name}</span>, your account has been created and onboarding is complete.
             </p>

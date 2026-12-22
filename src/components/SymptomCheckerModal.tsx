@@ -106,7 +106,7 @@ export default function SymptomCheckerModal({ isOpen, onClose, onComplete, force
         <div className="flex items-center justify-between p-4 border-b border-border bg-secondary/30">
           <div className="flex items-center gap-2">
             <Activity className="w-5 h-5 text-primary" />
-            <h2 className="font-bold">AI Symptom Assessor</h2>
+            <h2 className="font-semibold">AI Symptom Assessor</h2>
           </div>
           <button
             onClick={onClose}
@@ -133,18 +133,18 @@ export default function SymptomCheckerModal({ isOpen, onClose, onComplete, force
             <div className="w-16 h-16 bg-emerald-500/20 text-emerald-500 rounded-full flex items-center justify-center mb-2">
               <CheckCircle2 className="w-8 h-8" />
             </div>
-            <h3 className="text-xl font-bold">Assessment Complete</h3>
+            <h3 className="text-xl font-semibold">Assessment Complete</h3>
             <div className="p-4 bg-secondary/40 rounded-xl border border-border/50 w-full text-left">
-              <div className="text-xs text-muted-foreground uppercase font-bold tracking-wide mb-1">Possible Condition (For Discussion with Doctor)</div>
-              <div className="text-lg font-bold text-primary mb-3">{result.prediction}</div>
+              <div className="text-xs text-muted-foreground font-semibold mb-1">Possible Condition (For Discussion with Doctor)</div>
+              <div className="text-lg font-semibold text-primary mb-3">{result.prediction}</div>
               
               <div className="flex items-center justify-between text-sm border-t border-border/50 pt-3 mt-3">
                 <span className="text-muted-foreground">Symptom Correlation</span>
-                <span className="font-bold text-emerald-500">{result.score}%</span>
+                <span className="font-semibold text-emerald-500">{result.score}%</span>
               </div>
             </div>
             {result.reasoning && (
-              <p className="text-xs text-muted-foreground italic text-left w-full">
+              <p className="text-xs text-muted-foreground text-left w-full">
                 {result.reasoning}
               </p>
             )}
@@ -160,7 +160,7 @@ export default function SymptomCheckerModal({ isOpen, onClose, onComplete, force
               </div>
             </div>
 
-            <Button onClick={() => { onClose(); onComplete(); }} className="w-full mt-4 bg-primary text-primary-foreground font-bold">
+            <Button onClick={() => { onClose(); onComplete(); }} className="w-full mt-4 bg-primary text-primary-foreground font-semibold">
               {forceOnboarding ? "Continue to Dashboard" : "Close"}
             </Button>
           </div>
@@ -170,12 +170,12 @@ export default function SymptomCheckerModal({ isOpen, onClose, onComplete, force
               {messages.map((msg, i) => (
                 <div key={i} className={`flex gap-3 max-w-[85%] ${msg.role === "user" ? "ml-auto flex-row-reverse" : ""}`}>
                   <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
-                    msg.role === "assistant" ? "bg-primary/20 text-primary" : "bg-secondary text-foreground"
+ msg.role === "assistant" ? "bg-primary/20 text-primary" : "bg-secondary text-foreground"
                   }`}>
                     {msg.role === "assistant" ? <Bot className="w-4 h-4" /> : <User className="w-4 h-4" />}
                   </div>
                   <div className={`p-3 rounded-xl text-sm shadow-sm ${
-                    msg.role === "assistant" ? "bg-secondary/40 border border-border/40 text-foreground" : "bg-primary text-primary-foreground"
+ msg.role === "assistant" ? "bg-secondary/40 border border-border/40 text-foreground" : "bg-primary text-primary-foreground"
                   }`}>
                     {msg.content}
                   </div>
@@ -187,9 +187,9 @@ export default function SymptomCheckerModal({ isOpen, onClose, onComplete, force
                     <Bot className="w-4 h-4" />
                   </div>
                   <div className="p-3 rounded-xl bg-secondary/40 border border-border/40 flex gap-1.5 items-center">
-                    <span className="w-1.5 h-1.5 rounded-full bg-primary/70 animate-pulse" style={{ animationDelay: '0ms', animationDuration: '1s' }} />
-                    <span className="w-1.5 h-1.5 rounded-full bg-primary/70 animate-pulse" style={{ animationDelay: '200ms', animationDuration: '1s' }} />
-                    <span className="w-1.5 h-1.5 rounded-full bg-primary/70 animate-pulse" style={{ animationDelay: '400ms', animationDuration: '1s' }} />
+                    <span className="w-1.5 h-1.5 rounded-full bg-primary/70 " style={{ animationDelay: '0ms', animationDuration: '1s' }} />
+                    <span className="w-1.5 h-1.5 rounded-full bg-primary/70 " style={{ animationDelay: '200ms', animationDuration: '1s' }} />
+                    <span className="w-1.5 h-1.5 rounded-full bg-primary/70 " style={{ animationDelay: '400ms', animationDuration: '1s' }} />
                   </div>
                 </div>
               )}

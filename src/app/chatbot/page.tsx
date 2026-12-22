@@ -222,8 +222,8 @@ export default function DedicatedChatbotPage() {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-xl font-bold tracking-tight text-foreground">Public Health Guidance Assistant</h1>
-                <Badge className="bg-emerald-500/10 text-emerald-400 border-emerald-500/20 text-[8px] font-bold uppercase tracking-wider">
+                <h1 className="text-xl font-semibold tracking-tight text-foreground">Public Health Guidance Assistant</h1>
+                <Badge className="bg-emerald-500/10 text-emerald-400 border-emerald-500/20 text-[8px] font-semibold ">
                   AI Powered
                 </Badge>
               </div>
@@ -238,7 +238,7 @@ export default function DedicatedChatbotPage() {
               variant="outline"
               size="sm"
               onClick={clearChatHistory}
-              className="h-9 px-3 rounded-xl border-border text-[10px] font-bold uppercase gap-1.5 hover:bg-secondary"
+              className="h-9 px-3 rounded-xl border-border text-xs font-semibold gap-1.5 hover:bg-secondary"
             >
               <RefreshCw className="w-3.5 h-3.5 text-muted-foreground" />
               Clear History
@@ -262,25 +262,25 @@ export default function DedicatedChatbotPage() {
                   >
                     {/* Profile avatar */}
                     <div className={`w-8 h-8 rounded-lg border flex items-center justify-center shrink-0 mt-0.5 ${
-                      isUser ? 'bg-primary/10 border-primary/20 text-primary' : 'bg-secondary border-border text-muted-foreground'
-                    }`}>
+ isUser ? 'bg-primary/10 border-primary/20 text-primary' : 'bg-secondary border-border text-muted-foreground'
+ }`}>
                       {isUser ? <UserIcon className="w-4 h-4" /> : <Bot className="w-4 h-4" />}
                     </div>
 
                     <div className="space-y-1">
                       {/* Message speech bubble */}
                       <div className={`p-3.5 rounded-2xl border text-xs leading-relaxed font-semibold transition-all shadow-sm ${
-                        isUser 
-                          ? 'bg-primary text-primary-foreground border-primary' 
-                          : 'bg-secondary/40 text-foreground border-border/80'
-                      }`}>
+ isUser 
+ ? 'bg-primary text-primary-foreground border-primary' 
+ : 'bg-secondary/40 text-foreground border-border/80'
+ }`}>
                         {msg.text ? (
                           <div className="whitespace-pre-wrap font-medium">{msg.text}</div>
                         ) : (
                           <div className="flex items-center gap-1.5 py-1 text-muted-foreground">
-                            <span className="w-1.5 h-1.5 rounded-full bg-primary/70 animate-pulse" style={{ animationDelay: '0ms', animationDuration: '1s' }} />
-                            <span className="w-1.5 h-1.5 rounded-full bg-primary/70 animate-pulse" style={{ animationDelay: '200ms', animationDuration: '1s' }} />
-                            <span className="w-1.5 h-1.5 rounded-full bg-primary/70 animate-pulse" style={{ animationDelay: '400ms', animationDuration: '1s' }} />
+                            <span className="w-1.5 h-1.5 rounded-full bg-primary/70 " style={{ animationDelay: '0ms', animationDuration: '1s' }} />
+                            <span className="w-1.5 h-1.5 rounded-full bg-primary/70 " style={{ animationDelay: '200ms', animationDuration: '1s' }} />
+                            <span className="w-1.5 h-1.5 rounded-full bg-primary/70 " style={{ animationDelay: '400ms', animationDuration: '1s' }} />
                           </div>
                         )}
                       </div>
@@ -300,7 +300,7 @@ export default function DedicatedChatbotPage() {
 
           {/* Quick Suggestions Chips Drawer */}
           <div className="px-5 py-2.5 border-t border-border/40 bg-secondary/10 shrink-0 flex flex-col gap-1.5">
-            <span className="text-[8px] text-muted-foreground uppercase font-bold tracking-wider flex items-center gap-1">
+            <span className="text-[8px] text-muted-foreground font-semibold flex items-center gap-1">
               <HelpCircle className="w-3 h-3 text-primary" /> Suggested Inquiries
             </span>
             <div className="flex flex-wrap gap-1.5">
@@ -309,7 +309,7 @@ export default function DedicatedChatbotPage() {
                   key={idx}
                   onClick={() => handleSendMessage(chip.text)}
                   disabled={loading}
-                  className="px-2.5 py-1 text-[9px] font-bold text-primary hover:text-primary-foreground border border-primary/20 hover:border-primary bg-primary/5 hover:bg-primary rounded-lg transition-all truncate max-w-full"
+                  className="px-2.5 py-1 text-xs font-semibold text-primary hover:text-primary-foreground border border-primary/20 hover:border-primary bg-primary/5 hover:bg-primary rounded-lg transition-all truncate max-w-full"
                 >
                   {chip.label}
                 </button>
@@ -333,8 +333,8 @@ export default function DedicatedChatbotPage() {
                 disabled={loading || isListening}
                 variant="outline"
                 className={`h-11 w-11 rounded-xl shrink-0 border-border hover:bg-secondary ${
-                  isListening ? 'border-rose-500 text-rose-400 bg-rose-500/5 animate-pulse' : 'text-muted-foreground'
-                }`}
+ isListening ? 'border-rose-500 text-rose-400 bg-rose-500/5 ' : 'text-muted-foreground'
+ }`}
                 title="Voice Input"
               >
                 {isListening ? <MicOff className="w-4 h-4 text-rose-500" /> : <Mic className="w-4 h-4 text-primary" />}
@@ -351,19 +351,19 @@ export default function DedicatedChatbotPage() {
               <Button
                 type="submit"
                 disabled={loading || !input.trim()}
-                className="h-11 px-4 rounded-xl bg-primary text-primary-foreground font-bold text-xs flex items-center gap-2 hover:scale-[1.01] transition-all shadow-md shrink-0"
+                className="h-11 px-4 rounded-xl bg-primary text-primary-foreground font-semibold text-xs flex items-center gap-2 transition-all shadow-md shrink-0"
               >
                 <span>Send</span>
                 <Send className="w-3.5 h-3.5" />
               </Button>
             </form>
             
-            <div className="flex items-center gap-3.5 mt-3 justify-center text-[9px] text-muted-foreground/80 font-mono">
-              <span className="flex items-center gap-1 text-emerald-500/90 font-bold uppercase">
+            <div className="flex items-center gap-3.5 mt-3 justify-center text-xs text-muted-foreground/80 font-mono">
+              <span className="flex items-center gap-1 text-emerald-500/90 font-semibold ">
                 <ShieldCheck className="w-3 h-3" /> Secure SSL Connection
               </span>
               <span>•</span>
-              <span className="flex items-center gap-1 font-bold uppercase">
+              <span className="flex items-center gap-1 font-semibold ">
                 <Heart className="w-3 h-3 text-rose-400" /> For informational purposes
               </span>
             </div>

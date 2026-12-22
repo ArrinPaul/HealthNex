@@ -179,16 +179,16 @@ const AISuggestions: React.FC = () => {
   }
 
   return (
-    <Card className="bg-card border border-[var(--border-soft)] shadow-[0_30px_70px_-50px_rgba(0,0,0,0.7)] overflow-hidden theme-transition">
+    <Card className="bg-card border border-[var(--border-soft)] overflow-hidden theme-transition">
       <CardHeader className="pb-6 bg-[var(--surface-3)] border-b border-[var(--border-soft)]">
         <div className="flex items-center gap-6">
-          <div className="w-12 h-12 bg-[var(--surface-1)] text-primary flex items-center justify-center rounded-xl border border-primary/40 shadow-[0_0_22px_rgba(0,217,255,0.35)]">
+          <div className="w-12 h-12 bg-[var(--surface-1)] text-primary flex items-center justify-center rounded-xl border border-primary/40 ">
             <Sparkles className="w-6 h-6" />
           </div>
           <div className="flex-1">
-            <CardTitle className="text-xl font-semibold text-foreground flex items-center gap-4 uppercase">
+            <CardTitle className="text-xl font-semibold text-foreground flex items-center gap-4 ">
               Intelligent Insights
-              <span className="text-[10px] font-semibold bg-primary text-primary-foreground px-3 py-1 rounded-full border border-primary/60">
+              <span className="text-xs font-semibold bg-primary text-primary-foreground px-3 py-1 rounded-full border border-primary/60">
                 {activeSuggestions.length} Active
               </span>
             </CardTitle>
@@ -203,7 +203,7 @@ const AISuggestions: React.FC = () => {
             return (
               <div
                 key={suggestion.id}
-                className={`p-8 rounded-2xl border flex flex-col justify-between shadow-[0_20px_40px_-30px_rgba(0,0,0,0.6)] theme-transition ${styles}`}
+                className={`p-8 rounded-2xl border flex flex-col justify-between theme-transition ${styles}`}
               >
                 <div>
                   <div className="flex items-start justify-between mb-6">
@@ -220,14 +220,14 @@ const AISuggestions: React.FC = () => {
                     </Button>
                   </div>
                   
-                  <h3 className="font-semibold text-lg mb-4 uppercase leading-tight tracking-tight">{suggestion.title}</h3>
+                  <h3 className="font-semibold text-lg mb-4 leading-tight tracking-tight">{suggestion.title}</h3>
                   <p className="text-sm font-semibold opacity-90 mb-8 leading-relaxed">
                     {suggestion.description}
                   </p>
                 </div>
                 
                 <div className="space-y-6">
-                  <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-widest opacity-80 border-t border-current pt-4">
+                  <div className="flex items-center justify-between text-xs font-semibold opacity-80 border-t border-current pt-4">
                     <div className="flex items-center gap-2">
                       <Clock className="w-3 h-3" />
                       {(suggestion.timestamp instanceof Date ? suggestion.timestamp : new Date(suggestion.timestamp)).toLocaleTimeString([], { 
@@ -247,7 +247,7 @@ const AISuggestions: React.FC = () => {
                     <Button
                       size="sm"
                       onClick={() => handleAction(suggestion.actionUrl)}
-                      className="w-full h-10 bg-black/10 text-current border border-black/20 font-semibold uppercase text-[10px] tracking-widest hover:bg-black/20 theme-transition"
+                      className="w-full h-10 bg-black/10 text-current border border-black/20 font-semibold text-xs hover:bg-black/20 theme-transition"
                     >
                       {suggestion.action}
                     </Button>
@@ -259,7 +259,7 @@ const AISuggestions: React.FC = () => {
         </div>
 
         <div className="mt-10 p-6 bg-[var(--surface-2)] text-foreground border border-[var(--border-soft)] rounded-2xl theme-transition">
-          <div className="flex items-center gap-4 text-xs font-semibold uppercase tracking-widest">
+          <div className="flex items-center gap-4 text-xs font-semibold ">
             <Lightbulb className="w-5 h-5" />
             <span>Recommendations refresh every 30 minutes based on local health data and regional trends.</span>
           </div>

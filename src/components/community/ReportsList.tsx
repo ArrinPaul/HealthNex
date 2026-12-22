@@ -22,7 +22,7 @@ export default function ReportsList({ personalOnly = false }: { personalOnly?: b
   return (
     <Card className="backdrop-blur-xl bg-card/60 border border-[var(--border-soft)]">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-7">
-        <CardTitle className="text-xl font-bold uppercase tracking-tight">{personalOnly ? 'My Submissions' : 'Global Intelligence Feed'}</CardTitle>
+        <CardTitle className="text-xl font-semibold tracking-tight">{personalOnly ? 'My Submissions' : 'Global Intelligence Feed'}</CardTitle>
         <Badge variant="outline" className="px-4 py-1.5 rounded-full border-primary/30 text-primary font-mono text-sm">
           {reports?.length ?? 0} {personalOnly ? 'Contributions' : 'Reports Found'}
         </Badge>
@@ -35,8 +35,8 @@ export default function ReportsList({ personalOnly = false }: { personalOnly?: b
                 <CardContent className="pt-6">
                   <div className="flex items-start gap-4">
                     <div className={`p-3 rounded-lg transition-colors ${
-                      report.category === 'water' ? 'bg-sky-500/15 group-hover:bg-sky-500/25' : 'bg-amber-500/15 group-hover:bg-amber-500/25'
-                    }`}>
+ report.category === 'water' ? 'bg-sky-500/15 group-hover:bg-sky-500/25' : 'bg-amber-500/15 group-hover:bg-amber-500/25'
+ }`}>
                       {report.category === 'water' ? (
                         <Droplet className="w-6 h-6 text-sky-400" />
                       ) : (
@@ -68,10 +68,10 @@ export default function ReportsList({ personalOnly = false }: { personalOnly?: b
                       <p className="text-muted-foreground mb-3 line-clamp-2">{report.description}</p>
 
                       <div className="flex items-center justify-between">
-                         <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                         <div className="text-xs font-semibold text-muted-foreground">
                            {new Date(report.createdAt).toLocaleDateString()}
                          </div>
-                         <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-primary opacity-0 group-hover:opacity-100 transition-opacity">
+                         <div className="flex items-center gap-1 text-xs font-semibold text-primary opacity-0 group-hover:opacity-100 transition-opacity">
                             View Payload <ChevronRight className="w-3 h-3" />
                          </div>
                       </div>

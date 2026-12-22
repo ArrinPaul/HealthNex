@@ -34,12 +34,12 @@ export default function WaterQualityPage() {
           <div>
             <div className="flex items-center gap-2 mb-1.5">
               <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary/60 opacity-75"></span>
+                <span className=" absolute inline-flex h-full w-full rounded-full bg-primary/60 opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
               </span>
-              <span className="text-[10px] text-primary font-semibold uppercase tracking-wider">Environmental Monitoring</span>
+              <span className="text-xs text-primary font-semibold ">Environmental Monitoring</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">Water Quality</h1>
+            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">Water Quality</h1>
             <p className="text-xs text-muted-foreground mt-1">Monitor water quality parameters using environmental data</p>
           </div>
         </div>

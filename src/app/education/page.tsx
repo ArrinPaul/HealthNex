@@ -49,7 +49,7 @@ const parseBoldText = (text: string) => {
   const parts = text.split('**');
   return parts.map((part, index) => {
     if (index % 2 === 1) {
-      return <strong key={index} className="text-foreground font-bold">{part}</strong>;
+      return <strong key={index} className="text-foreground font-semibold">{part}</strong>;
     }
     return part;
   });
@@ -83,14 +83,14 @@ const renderManualText = (text: string) => {
     if (trimmedLine.startsWith('### ')) {
       pushCurrentList();
       renderedElements.push(
-        <h3 key={index} className="text-sm font-bold text-primary pt-3.5 pb-1 uppercase tracking-wide border-b border-border/30 mb-2">
+        <h3 key={index} className="text-sm font-semibold text-primary pt-3.5 pb-1 border-b border-border/30 mb-2">
           {trimmedLine.replace('### ', '')}
         </h3>
       );
     } else if (trimmedLine.startsWith('#### ')) {
       pushCurrentList();
       renderedElements.push(
-        <h4 key={index} className="text-xs font-bold text-foreground pt-3 pb-1 uppercase tracking-wider">
+        <h4 key={index} className="text-xs font-semibold text-foreground pt-3 pb-1 ">
           {trimmedLine.replace('#### ', '')}
         </h4>
       );
@@ -337,7 +337,7 @@ When a vector-borne or waterborne outbreak is confirmed in your district, execut
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-border/40">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground flex items-center gap-3">
+            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground flex items-center gap-3">
               <BookOpen className="w-8 h-8 text-primary" /> Learning Center
             </h1>
             <p className="text-xs text-muted-foreground mt-1">
@@ -345,9 +345,9 @@ When a vector-borne or waterborne outbreak is confirmed in your district, execut
             </p>
           </div>
           
-          <div className="flex items-center gap-2 bg-secondary/50 border border-border/80 px-3.5 py-1.5 rounded-xl font-mono text-[10px] text-muted-foreground">
-            <Award className="w-4 h-4 text-primary animate-pulse" />
-            <span>Badges Unlocked: <span className="font-bold text-foreground">{completedModules.length} / {modules.length}</span></span>
+          <div className="flex items-center gap-2 bg-secondary/50 border border-border/80 px-3.5 py-1.5 rounded-xl font-mono text-xs text-muted-foreground">
+            <Award className="w-4 h-4 text-primary " />
+            <span>Badges Unlocked: <span className="font-semibold text-foreground">{completedModules.length} / {modules.length}</span></span>
           </div>
         </div>
 
@@ -360,8 +360,8 @@ When a vector-borne or waterborne outbreak is confirmed in your district, execut
                   <cat.icon className="w-5 h-5" />
                 </div>
                 <div>
-                  <h4 className="font-bold text-foreground leading-normal">{cat.title}</h4>
-                  <p className="text-[10px] text-muted-foreground/90 mt-0.5 leading-snug">{cat.label}</p>
+                  <h4 className="font-semibold text-foreground leading-normal">{cat.title}</h4>
+                  <p className="text-xs text-muted-foreground/90 mt-0.5 leading-snug">{cat.label}</p>
                 </div>
               </CardContent>
             </Card>
@@ -370,7 +370,7 @@ When a vector-borne or waterborne outbreak is confirmed in your district, execut
 
         {/* Course Modules Grid */}
         <div className="space-y-4">
-          <h3 className="font-bold uppercase tracking-wider text-[10px] text-muted-foreground ml-1">Available Training Modules</h3>
+          <h3 className="font-semibold text-xs text-muted-foreground ml-1">Available Training Modules</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {modules.map((m, i) => {
               const isCompleted = completedModules.includes(m.id);
@@ -382,11 +382,11 @@ When a vector-borne or waterborne outbreak is confirmed in your district, execut
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.08 }}
                   className={`p-5 rounded-2xl border text-left flex flex-col justify-between transition-all bg-card/60 relative group ${
-                    isCompleted ? 'border-emerald-500/30' : 'border-border/80 hover:border-primary/40'
-                  }`}
+ isCompleted ? 'border-emerald-500/30' : 'border-border/80 hover:border-primary/40'
+ }`}
                 >
                   {isCompleted && (
-                    <div className="absolute right-4 top-4 flex items-center gap-1 bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 rounded-full px-2 py-0.5 text-[8px] font-bold uppercase tracking-wider">
+                    <div className="absolute right-4 top-4 flex items-center gap-1 bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 rounded-full px-2 py-0.5 text-[8px] font-semibold ">
                       <CheckCircle2 className="w-3 h-3 text-emerald-400" /> Completed
                     </div>
                   )}
@@ -397,12 +397,12 @@ When a vector-borne or waterborne outbreak is confirmed in your district, execut
                         <Icon className="w-4.5 h-4.5" />
                       </div>
                       <div>
-                        <span className="text-[9px] font-bold text-muted-foreground uppercase">{m.type}</span>
-                        <span className="text-[9px] font-mono text-muted-foreground/60 ml-2 border-l border-border/60 pl-2">{m.duration}</span>
+                        <span className="text-xs font-semibold text-muted-foreground ">{m.type}</span>
+                        <span className="text-xs font-mono text-muted-foreground/60 ml-2 border-l border-border/60 pl-2">{m.duration}</span>
                       </div>
                     </div>
 
-                    <h4 className="font-bold text-sm text-foreground tracking-tight group-hover:text-primary transition-colors">{m.title}</h4>
+                    <h4 className="font-semibold text-sm text-foreground tracking-tight group-hover:text-primary transition-colors">{m.title}</h4>
                     <p className="text-xs text-muted-foreground leading-relaxed mt-1.5 font-medium">{m.desc}</p>
                   </div>
 
@@ -410,9 +410,9 @@ When a vector-borne or waterborne outbreak is confirmed in your district, execut
                     <Button 
                       onClick={() => handleStartModule(m)}
                       variant="outline" 
-                      className={`h-8 rounded-lg text-[10px] font-bold border-border gap-1.5 ${
-                        isCompleted ? 'hover:bg-emerald-500/5 text-emerald-400 border-emerald-500/20' : 'hover:bg-secondary text-foreground'
-                      }`}
+                      className={`h-8 rounded-lg text-xs font-semibold border-border gap-1.5 ${
+ isCompleted ? 'hover:bg-emerald-500/5 text-emerald-400 border-emerald-500/20' : 'hover:bg-secondary text-foreground'
+ }`}
                     >
                       <PlayCircle className="w-3.5 h-3.5" />
                       {isCompleted ? 'Review Lesson' : 'Launch Course'}
@@ -454,8 +454,8 @@ When a vector-borne or waterborne outbreak is confirmed in your district, execut
                     <selectedModule.icon className="w-5 h-5" />
                   </div>
                   <div>
-                    <h3 className="text-base font-extrabold text-foreground leading-none">{selectedModule.title}</h3>
-                    <p className="text-[10px] text-muted-foreground font-mono mt-1 uppercase tracking-wider">{selectedModule.type} • {selectedModule.duration} Duration</p>
+                    <h3 className="text-base font-semibold text-foreground leading-none">{selectedModule.title}</h3>
+                    <p className="text-xs text-muted-foreground font-mono mt-1 ">{selectedModule.type} • {selectedModule.duration} Duration</p>
                   </div>
                 </div>
 
@@ -467,18 +467,18 @@ When a vector-borne or waterborne outbreak is confirmed in your district, execut
                     <div className="flex bg-secondary/50 border border-border p-1 rounded-xl w-fit gap-1">
                       <button
                         onClick={() => setActiveTab('video')}
-                        className={`px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase transition-all flex items-center gap-1.5 ${
-                          activeTab === 'video' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
-                        }`}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 ${
+ activeTab === 'video' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
+ }`}
                       >
                         <Video className="w-3.5 h-3.5" />
                         Video Training
                       </button>
                       <button
                         onClick={() => setActiveTab('text')}
-                        className={`px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase transition-all flex items-center gap-1.5 ${
-                          activeTab === 'text' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
-                        }`}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 ${
+ activeTab === 'text' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
+ }`}
                       >
                         <FileText className="w-3.5 h-3.5" />
                         Training Manual
@@ -491,13 +491,13 @@ When a vector-borne or waterborne outbreak is confirmed in your district, execut
                         videoError ? (
                           <div className="w-full h-full flex flex-col items-center justify-center gap-3 text-center p-6">
                             <Video className="w-10 h-10 text-muted-foreground/50" />
-                            <p className="text-sm font-bold text-foreground">Video Unavailable</p>
+                            <p className="text-sm font-semibold text-foreground">Video Unavailable</p>
                             <p className="text-xs text-muted-foreground max-w-xs">This video could not be loaded. You can watch related content on YouTube or switch to the Training Manual.</p>
                             <div className="flex gap-2 mt-2">
                               <Button
                                 onClick={() => window.open(`https://www.youtube.com/results?search_query=${encodeURIComponent(selectedModule.title + ' public health training')}`, '_blank')}
                                 variant="outline"
-                                className="h-8 rounded-lg text-[10px] font-bold border-border gap-1.5"
+                                className="h-8 rounded-lg text-xs font-semibold border-border gap-1.5"
                               >
                                 <Video className="w-3.5 h-3.5" />
                                 Watch on YouTube
@@ -505,7 +505,7 @@ When a vector-borne or waterborne outbreak is confirmed in your district, execut
                               <Button
                                 onClick={() => setActiveTab('text')}
                                 variant="outline"
-                                className="h-8 rounded-lg text-[10px] font-bold border-border gap-1.5"
+                                className="h-8 rounded-lg text-xs font-semibold border-border gap-1.5"
                               >
                                 <FileText className="w-3.5 h-3.5" />
                                 Training Manual
@@ -539,10 +539,10 @@ When a vector-borne or waterborne outbreak is confirmed in your district, execut
                       <div>
                         <div className="flex items-center gap-2 mb-3 pb-2 border-b border-border/40">
                           <HelpCircle className="w-4 h-4 text-primary shrink-0" />
-                          <h4 className="font-bold text-xs uppercase tracking-wider text-foreground">Checkpoint Validation</h4>
+                          <h4 className="font-semibold text-xs text-foreground">Checkpoint Validation</h4>
                         </div>
 
-                        <p className="font-bold text-foreground leading-normal mb-4">{selectedModule.quiz.question}</p>
+                        <p className="font-semibold text-foreground leading-normal mb-4">{selectedModule.quiz.question}</p>
 
                         <form onSubmit={handleQuizSubmit} className="space-y-2.5">
                           {selectedModule.quiz.options.map((option, oIdx) => {
@@ -551,10 +551,10 @@ When a vector-borne or waterborne outbreak is confirmed in your district, execut
                               <label
                                 key={oIdx}
                                 className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all ${
-                                  isSelected 
-                                    ? 'border-primary bg-primary/5 text-foreground font-bold shadow-sm' 
-                                    : 'border-border/60 bg-card hover:bg-secondary/40 text-muted-foreground'
-                                }`}
+ isSelected 
+ ? 'border-primary bg-primary/5 text-foreground font-semibold shadow-sm' 
+ : 'border-border/60 bg-card hover:bg-secondary/40 text-muted-foreground'
+ }`}
                               >
                                 <input
                                   type="radio"
@@ -582,7 +582,7 @@ When a vector-borne or waterborne outbreak is confirmed in your district, execut
                         {quizSubmitted ? (
                           <div className="flex items-center gap-2 text-emerald-400 bg-emerald-500/5 border border-emerald-500/20 p-3 rounded-xl">
                             <CheckCircle2 className="w-5 h-5 shrink-0" />
-                            <span className="font-bold">Checkpoint Cleared! You unlocked the course badge.</span>
+                            <span className="font-semibold">Checkpoint Cleared! You unlocked the course badge.</span>
                           </div>
                         ) : (
                           <div className="space-y-3">
@@ -595,7 +595,7 @@ When a vector-borne or waterborne outbreak is confirmed in your district, execut
                             <Button
                               onClick={handleQuizSubmit}
                               disabled={!quizAnswer}
-                              className="w-full h-10 rounded-xl text-xs font-bold bg-primary text-primary-foreground shadow"
+                              className="w-full h-10 rounded-xl text-xs font-semibold bg-primary text-primary-foreground shadow"
                             >
                               Submit Checkpoint Response
                             </Button>
@@ -618,7 +618,7 @@ When a vector-borne or waterborne outbreak is confirmed in your district, execut
                           onClick={() => navigateModule('prev')}
                           disabled={!hasPrev}
                           variant="outline"
-                          className="h-9 px-3 rounded-xl text-xs font-bold border-border gap-1.5 disabled:opacity-30"
+                          className="h-9 px-3 rounded-xl text-xs font-semibold border-border gap-1.5 disabled:opacity-30"
                         >
                           <ArrowRight className="w-3.5 h-3.5 rotate-180" />
                           Previous
@@ -627,7 +627,7 @@ When a vector-borne or waterborne outbreak is confirmed in your district, execut
                           onClick={() => navigateModule('next')}
                           disabled={!hasNext}
                           variant="outline"
-                          className="h-9 px-3 rounded-xl text-xs font-bold border-border gap-1.5 disabled:opacity-30"
+                          className="h-9 px-3 rounded-xl text-xs font-semibold border-border gap-1.5 disabled:opacity-30"
                         >
                           Next
                           <ArrowRight className="w-3.5 h-3.5" />
@@ -636,7 +636,7 @@ When a vector-borne or waterborne outbreak is confirmed in your district, execut
                       <Button
                         onClick={() => setSelectedModule(null)}
                         variant="outline"
-                        className="h-9 px-5 rounded-xl text-xs font-bold border-border"
+                        className="h-9 px-5 rounded-xl text-xs font-semibold border-border"
                       >
                         Close Course Hub
                       </Button>
