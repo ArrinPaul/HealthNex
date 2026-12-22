@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Instrument_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
-import Script from "next/script";
+import { headers } from "next/headers";
 import ClientProviders from "@/components/providers/ClientProviders";
 import { validateEnv } from "@/lib/env-config";
 
@@ -42,11 +42,13 @@ export const viewport: Viewport = {
   themeColor: "#0E7490",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: any;
 }>) {
+  // Reading the request headers makes every page render per request, which is what lets Next stamp the CSP nonce on its scripts.
+  await headers();
   return (
     <html lang="en" suppressHydrationWarning>
       <head>

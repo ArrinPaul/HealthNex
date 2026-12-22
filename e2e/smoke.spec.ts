@@ -42,6 +42,8 @@ test('pages carry the security headers', async ({ request }) => {
   const h = res.headers();
   expect(h['content-security-policy']).toContain("frame-ancestors 'none'");
   expect(h['content-security-policy']).toContain("object-src 'none'");
+  expect(h['content-security-policy']).toMatch(/script-src [^;]*'nonce-/);
+  expect(h['content-security-policy']).not.toMatch(/script-src [^;]*'unsafe-inline'/);
   expect(h['x-frame-options']).toBe('DENY');
   expect(h['x-content-type-options']).toBe('nosniff');
   expect(h['permissions-policy']).toContain('camera=()');
