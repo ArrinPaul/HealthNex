@@ -253,7 +253,7 @@ HealthNex incorporates machine learning models to analyze climate data and histo
     { 
       id: 'emergency_response',
       title: 'Responding to an outbreak', 
-      type: 'Clinical Manual', 
+      type: 'Reading guide', 
       duration: '10 min', 
       desc: 'What to do first: keep people apart, clean water sources, and alert the district.', 
       icon: AlertTriangle, 

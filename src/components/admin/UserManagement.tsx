@@ -200,7 +200,7 @@ export default function UserManagement() {
 
       <dl className="grid grid-cols-2 lg:grid-cols-4 divide-x divide-y lg:divide-y-0 border-y">
         {[['Registered users', totalUsers], ['Administrators', adminCount], ['Health workers', workerCount], ['Community members', communityCount]].map(([label, n]) => (
-          <div key={label as string} className="py-4 px-4 first:pl-0">
+          <div key={label as string} className="py-4 px-4">
             <dt className="text-sm text-muted-foreground">{label}</dt>
             <dd className="text-2xl font-semibold tabular-nums mt-1">{n}</dd>
           </div>
@@ -254,7 +254,7 @@ export default function UserManagement() {
                         onChange={(e) => handleRoleChange(u._id, e.target.value)}
                         className="h-10 rounded-md border bg-background px-3 text-sm capitalize"
                       >
-                        <option value={u.role} disabled>{u.role.replace('-', ' ')} (current)</option>
+                        <option value={u.role} disabled>{u.role.replace('-', ' ')}</option>
                         {availableRoles.map(r => <option key={r} value={r}>{r.replace('-', ' ')}</option>)}
                       </select>
                       {loadingId === u._id && <Loader2 className="w-4 h-4 animate-spin" />}

@@ -213,7 +213,7 @@ export default function ResourcesPage() {
           <Button variant="destructive" size="sm" asChild><a href="tel:108"><Phone className="w-4 h-4" /> Call 108</a></Button>
         </div>
 
-        <div className="flex flex-col sm:flex-row gap-3 sm:items-center justify-between">
+        {!error && <div className="flex flex-col sm:flex-row gap-3 sm:items-center justify-between">
           <div className="flex gap-2" role="group" aria-label="Facility type">
             {(['all', 'hospital', 'pharmacy'] as const).map(t => (
               <Button key={t} size="sm" variant={filterType === t ? 'default' : 'outline'} aria-pressed={filterType === t} onClick={() => setFilterType(t)}>
@@ -225,7 +225,7 @@ export default function ResourcesPage() {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input aria-label="Search facilities" placeholder="Search by name or place" value={search} onChange={(e) => setSearch(e.target.value)} className="h-10 pl-9" />
           </div>
-        </div>
+        </div>}
 
         {!loading && !error && (
           <p className="text-sm text-muted-foreground tabular-nums">{filtered.length} found{openCount > 0 ? `, ${openCount} open now` : ''}</p>

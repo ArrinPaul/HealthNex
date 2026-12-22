@@ -6,7 +6,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { MapPin, Search, Loader2 } from 'lucide-react';
+import { MapPin, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 
 interface WaterSearchProps {
@@ -94,43 +94,21 @@ export default function WaterSearch({ onResults, loading, setLoading }: WaterSea
   };
 
   return (
-    <Card className="bg-card border border-border rounded-xl">
-      <CardContent className="p-5">
-        <div className="flex items-center gap-2 mb-4">
-          <div className="w-8 h-8 rounded-lg bg-primary/15 flex items-center justify-center">
-            <Search className="w-4 h-4 text-primary" />
-          </div>
-          <div>
-            <h3 className="text-sm font-semibold text-foreground">{t('searchLocation')}</h3>
-            <p className="text-sm text-muted-foreground">Type a city name or coordinates</p>
-          </div>
+    <div className="rounded-xl border p-5 space-y-3 max-w-2xl">
+      <div>
+        <h2 className="text-base font-semibold">Check a place</h2>
+        <p className="text-sm text-muted-foreground">Type a city name or coordinates.</p>
+      </div>
+      <div className="flex flex-col sm:flex-row gap-3 sm:items-end">
+        <div className="flex-1 space-y-1.5">
+          <Label htmlFor="location" className="text-sm font-medium">Place</Label>
+          <Input id="location" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Mumbai, or 28.61, 77.20" className="h-11" onKeyDown={(e) => e.key === 'Enter' && handleSearch()} />
         </div>
-        <div className="flex gap-3">
-          <div className="flex-1">
-            <Label htmlFor="location" className="text-sm font-medium">Location</Label>
-            <Input
-              id="location"
-              value={location}
-              onChange={(e) => setLocation(e.target.value)}
-              placeholder="e.g. Mumbai, Delhi, or 28.6139, 77.2090"
-              className="h-10 bg-secondary/50 border-border/60 text-sm font-medium mt-1.5 focus:ring-primary/30"
-              onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-            />
-          </div>
-          <Button 
-            onClick={handleSearch} 
-            disabled={loading}
-            className="mt-auto h-10 px-5 rounded-xl text-xs font-semibold bg-primary text-primary-foreground hover:bg-primary/90 transition-colors flex items-center gap-1.5 disabled:opacity-50 disabled:hover:scale-100"
-          >
-            {loading ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-            ) : (
-              <MapPin className="w-3.5 h-3.5" />
-            )}
-            {loading ? 'Analyzing...' : t('checkWaterQuality')}
-          </Button>
-        </div>
-      </CardContent>
-    </Card>
+        <Button onClick={handleSearch} disabled={loading} className="h-11">
+          {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <MapPin className="w-4 h-4" />}
+          {loading ? 'Checking…' : 'Check water risk'}
+        </Button>
+      </div>
+    </div>
   );
 }

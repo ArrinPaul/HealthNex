@@ -7,6 +7,15 @@ import { useAuth } from '@/contexts/AuthContext';
 import { format } from 'date-fns';
 import { Loader2 } from 'lucide-react';
 
+const ACTIONS: Record<string, string> = {
+  ALERT_BROADCAST: 'Alert sent',
+  ALERT_DEACTIVATE: 'Alert turned off',
+  ROLE_CHANGE: 'Role changed',
+  USER_VERIFICATION: 'Account checked',
+};
+// Hide raw database IDs and empty notes from officials.
+const clean = (t: string) => t.replace(/\b[a-z0-9]{32}\b/g, '').replace(/\s*[,;(]?\s*Notes?:\s*None\.?/gi, '').replace(/\s{2,}/g, ' ').trim();
+
 export default function AuditLogPage() {
   const { token } = useAuth();
   const logs = useQuery(api.users.getAuditLogs, token ? { token } : "skip");
@@ -37,8 +46,8 @@ export default function AuditLogPage() {
               <li key={log._id} className="py-3 grid sm:grid-cols-[11rem_1fr] gap-x-6 gap-y-1">
                 <p className="text-sm text-muted-foreground tabular-nums">{format(log.timestamp, 'd MMM yyyy, h:mm a')}</p>
                 <div className="min-w-0">
-                  <p className="text-sm font-medium">{log.action.replace(/_/g, ' ').toLowerCase().replace(/^./, (c) => c.toUpperCase())} <span className="font-normal text-muted-foreground">by {log.adminName ?? 'an admin'}</span></p>
-                  <p className="text-sm text-muted-foreground break-words">{log.details}</p>
+                  <p className="text-sm font-medium">{ACTIONS[log.action] ?? log.action.replace(/_/g, ' ').toLowerCase().replace(/^./, (c) => c.toUpperCase())} <span className="font-normal text-muted-foreground">by {log.adminName ?? 'a removed account'}</span></p>
+                  <p className="text-sm text-muted-foreground break-words">{clean(log.details)}</p>
                 </div>
               </li>
             ))}

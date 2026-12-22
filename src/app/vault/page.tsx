@@ -278,12 +278,12 @@ export default function HealthVaultPage() {
           <Button onClick={handleOpenAddDialog}><Plus className="w-4 h-4" /> Add a record</Button>
         </header>
 
-        <dl className="grid grid-cols-2 lg:grid-cols-4 divide-x divide-y lg:divide-y-0 border-y">
+        {latestVitals && <dl className="grid grid-cols-2 lg:grid-cols-4 divide-x divide-y lg:divide-y-0 border-y">
           <MetricCard label="Blood pressure" value={latestVitalsData.bloodPressure || "—"} unit="mmHg" subtext={latestVitals ? format(latestVitals.timestamp, 'd MMM yyyy') : 'Not logged yet'} />
           <MetricCard label="Heart rate" value={latestVitalsData.heartRate !== undefined ? String(latestVitalsData.heartRate) : "—"} unit="bpm" subtext={latestVitals ? format(latestVitals.timestamp, 'd MMM yyyy') : 'Not logged yet'} />
           <MetricCard label="Blood sugar" value={latestVitalsData.bloodSugar !== undefined ? String(latestVitalsData.bloodSugar) : "—"} unit="mg/dL" subtext={latestVitals ? format(latestVitals.timestamp, 'd MMM yyyy') : 'Not logged yet'} />
           <MetricCard label="Water intake" value={latestVitalsData.hydration !== undefined ? String(latestVitalsData.hydration) : "—"} unit="L" subtext={latestVitals ? format(latestVitals.timestamp, 'd MMM yyyy') : 'Not logged yet'} />
-        </dl>
+        </dl>}
 
         <section>
           <div className="flex items-baseline justify-between gap-3 mb-2">

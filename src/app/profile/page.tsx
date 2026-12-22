@@ -93,11 +93,11 @@ export default function ProfilePage() {
   const getRoleBadge = () => {
     switch (user?.role) {
       case 'admin':
-        return <Badge className="bg-violet-500/15 text-violet-400 border border-violet-500/25 text-xs font-semibold ">Admin</Badge>;
+        return <Badge className="bg-secondary text-foreground border border-border text-xs font-medium ">Admin</Badge>;
       case 'health-worker':
-        return <Badge className="bg-sky-500/15 text-sky-400 border border-sky-500/25 text-xs font-semibold ">Health Worker</Badge>;
+        return <Badge className="bg-secondary text-foreground border border-border text-xs font-medium ">Health worker</Badge>;
       case 'public-user':
-        return <Badge className="bg-emerald-500/15 text-emerald-400 border border-emerald-500/25 text-xs font-semibold ">Public User</Badge>;
+        return <Badge className="bg-secondary text-foreground border border-border text-xs font-medium ">Community member</Badge>;
       default:
         return <Badge className="bg-muted text-muted-foreground border border-border text-xs font-semibold ">User</Badge>;
     }
@@ -125,6 +125,7 @@ export default function ProfilePage() {
 
         <section className="space-y-4">
           <h2 className="text-base font-semibold">Your details</h2>
+          {!editing && <p className="text-sm text-muted-foreground">Press “Edit profile” to change these.</p>}
           <div className="grid md:grid-cols-2 gap-4">
             <div className="space-y-1.5"><Label htmlFor="name" className="text-sm font-medium">Full name</Label><Input id="name"  value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} disabled={!editing} className="h-11"  /></div>
             <div className="space-y-1.5"><Label htmlFor="email" className="text-sm font-medium">Email (cannot be changed)</Label><Input id="email" type="email" value={formData.email} disabled className="h-11" /></div>
