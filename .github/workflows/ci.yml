@@ -86,9 +86,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       # Reads package-lock.json only, so no install is needed.
-      # Blocking at critical. Tighten to high once the Serwist/zod upgrade lands (tracked in AUDIT.md).
+      # Blocking at high. Moderate findings are listed in AUDIT.md.
       - name: npm audit (production deps, critical fails the build)
-        run: npm audit --package-lock-only --omit=dev --audit-level=critical
+        run: npm audit --package-lock-only --omit=dev --audit-level=high
 
   codeql:
     name: CodeQL (JavaScript/TypeScript)

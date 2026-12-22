@@ -91,7 +91,6 @@ export default function DedicatedChatbotPage() {
         // Handle streaming response
         const reader = response.body.getReader();
         const decoder = new TextDecoder();
-        let done = false;
         let accumText = "";
 
         // Add initial empty message from assistant
@@ -101,22 +100,18 @@ export default function DedicatedChatbotPage() {
           timestamp: new Date()
         }]);
 
-        while (!done) {
-          const { value, done: readerDone } = await reader.read();
-          done = readerDone;
-          const chunk = decoder.decode(value, { stream: !done });
-          accumText += chunk;
-
+        for (;;) {
+          const { value, done } = await reader.read();
+          accumText += decoder.decode(value, { stream: !done });
+          const text = accumText; // snapshot: the updater below runs later, after accumText may have grown
           setMessages(prev => {
             const updated = [...prev];
             if (updated.length > 0) {
-              updated[updated.length - 1] = {
-                ...updated[updated.length - 1],
-                text: accumText
-              };
+              updated[updated.length - 1] = { ...updated[updated.length - 1], text };
             }
             return updated;
           });
+          if (done) break;
         }
         if (token) trackUsage({ token, feature: 'chatbot', status: 'success' }).catch(() => {});
       } else {

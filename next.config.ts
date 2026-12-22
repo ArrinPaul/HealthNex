@@ -21,9 +21,6 @@ const nextConfig: NextConfig = {
     ],
     formats: ['image/webp', 'image/avif'],
   },
-  eslint: {
-    ignoreDuringBuilds: false,
-  },
   
   // Performance optimizations for Vercel
   compiler: {
