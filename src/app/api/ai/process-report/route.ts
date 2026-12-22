@@ -2,6 +2,7 @@ import { NextRequest } from 'next/server';
 import { privateJsonResponse } from '@/lib/apiResponse';
 import { GoogleGenerativeAI, SchemaType } from '@google/generative-ai';
 import { checkAiLimit } from '@/lib/aiLimit';
+import { bodyTooLarge } from '@/lib/attachmentValidation';
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
@@ -11,6 +12,10 @@ export async function POST(request: NextRequest) {
     const rateLimit = await checkAiLimit(request, 'ai-report', 5);
     if (!rateLimit.allowed) {
       return privateJsonResponse({ error: 'Too many requests. Please try again later.' }, { status: 429 });
+    }
+
+    if (bodyTooLarge(request, MAX_FILE_SIZE)) {
+      return privateJsonResponse({ error: 'File too large. Maximum size: 10MB' }, { status: 413 });
     }
 
     const formData = await request.formData();

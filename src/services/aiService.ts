@@ -155,63 +155,6 @@ class SuggestionsService {
     }
   }
 
-  async getHealthTrends(area: string = 'general', timeframe: string = 'weekly'): Promise<any> {
-    try {
-      const response = await fetch(`${API_BASE_URL}/suggestions/health-trends?area=${area}&timeframe=${timeframe}`);
-      
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
-
-      return await response.json();
-    } catch (error) {
-      console.error('Health trends error:', error);
-      return null;
-    }
-  }
-
-  async performRiskAssessment(factors: any): Promise<any> {
-    try {
-      const response = await fetch(`${API_BASE_URL}/suggestions/risk-assessment`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ factors }),
-      });
-
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
-
-      return await response.json();
-    } catch (error) {
-      console.error('Risk assessment error:', error);
-      return null;
-    }
-  }
-
-  async getContextualSuggestions(context: {
-    time?: string;
-    weather?: string;
-    season?: string;
-  }): Promise<AISuggestion[]> {
-    try {
-      const params = new URLSearchParams(context as any).toString();
-      const response = await fetch(`${API_BASE_URL}/suggestions/contextual?${params}`);
-      
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
-
-      const data = await response.json();
-      return data.suggestions || [];
-    } catch (error) {
-      console.error('Contextual suggestions error:', error);
-      return [];
-    }
-  }
-
   private getFallbackSuggestions(): AISuggestion[] {
     return [
       {

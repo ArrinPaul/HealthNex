@@ -51,7 +51,7 @@ export async function GET(
       }
 
       // Stream the binary asset server-to-server to avoid exposing signed Convex storage bearer URL (SEC-STOR-01)
-      const fileRes = await fetch(result.url);
+      const fileRes = await fetch(result.url, { signal: AbortSignal.timeout(30000) });
       if (!fileRes.ok) {
         return privateJsonResponse(
           { error: 'Failed to retrieve credential document from storage service.' },
@@ -88,7 +88,7 @@ export async function GET(
   } catch (error: any) {
     console.error('Failed to retrieve credential document URL:', error);
     return privateJsonResponse(
-      { error: error.message || 'Failed to retrieve verification document' },
+      { error: 'Failed to retrieve verification document' },
       { status: 500 }
     );
   }
