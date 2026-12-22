@@ -61,3 +61,26 @@ test('the old admin@test.com / password login does not work', async ({ request }
   expect(res.status()).not.toBe(200);
   expect(res.headers()['set-cookie'] ?? '').not.toContain('auth-token=ey');
 });
+
+test('privacy policy opens as a pop-up by its link, closes with Esc, old address redirects', async ({ page }) => {
+  await page.goto('/?legal=privacy');
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByRole('heading', { name: 'Privacy policy' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(page).not.toHaveURL(/legal=/);
+
+  await page.goto('/privacy');
+  await expect(page).toHaveURL(/\?legal=privacy/);
+  await expect(page.getByRole('dialog').getByRole('heading', { name: 'Privacy policy' })).toBeVisible();
+});
+
+test('cookie notice shows once and stays dismissed', async ({ page }) => {
+  await page.goto('/login');
+  const notice = page.getByRole('region', { name: 'Cookie notice' });
+  await expect(notice).toBeVisible();
+  await notice.getByRole('button', { name: 'OK' }).click();
+  await expect(notice).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole('region', { name: 'Cookie notice' })).toHaveCount(0);
+});

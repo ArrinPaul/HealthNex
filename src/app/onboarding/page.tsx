@@ -144,11 +144,10 @@ export default function OnboardingPage() {
   const handleSubmit = async () => {
     setSubmitting(true);
     try {
-      const token = document.cookie.match(/auth-token=([^;]+)/)?.[1] || '';
       const res = await fetch('/api/user/onboarding', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token, ...form }),
+        body: JSON.stringify(form),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to save');

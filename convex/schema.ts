@@ -107,7 +107,8 @@ export default defineSchema({
     .index("by_status", ["status"])
     .index("by_severity", ["severity"])
     .index("by_timestamp", ["timestamp"])
-    .index("by_status_and_timestamp", ["status", "timestamp"]),
+    .index("by_status_and_timestamp", ["status", "timestamp"])
+    .index("by_reportedBy", ["reportedBy"]),
 
   waterQuality: defineTable({
     location: v.object({

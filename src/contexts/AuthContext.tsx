@@ -64,24 +64,30 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const checkSession = async () => {
-      try {
-        const response = await fetch('/api/auth/me');
-        if (response.ok) {
-          const data = await response.json();
-          const u = data.user;
-          setUser(u);
-          if (data.token) setToken(data.token);
-          setIsAuthenticated(true);
-        } else {
-          setUser(null);
-          setToken(null);
-          setIsAuthenticated(false);
+      // Only a 401/403 means "signed out". A slow or failing backend (5xx, network error) is retried first,
+      // so a brief hiccup does not send people to the login page mid-task.
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          const response = await fetch('/api/auth/me');
+          if (response.ok) {
+            const data = await response.json();
+            setUser(data.user);
+            if (data.token) setToken(data.token);
+            setIsAuthenticated(true);
+            break;
+          }
+          if (response.status === 401 || response.status === 403) {
+            setUser(null);
+            setToken(null);
+            setIsAuthenticated(false);
+            break;
+          }
+        } catch (error) {
+          console.error('Session check failed:', error);
         }
-      } catch (error) {
-        console.error('Session check failed:', error);
-      } finally {
-        setIsLoading(false);
+        if (attempt < 2) await new Promise((r) => setTimeout(r, 1000));
       }
+      setIsLoading(false);
     };
 
     checkSession();

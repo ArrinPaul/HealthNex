@@ -316,24 +316,6 @@ function requireCronSecret(secret: string | undefined) {
   }
 }
 
-// Cron-only mutation to clear historical seed data. Requires CRON_SECRET
-// (set via `npx convex env set CRON_SECRET <value>`) to match the value the
-// scraper route sends, so it can't be called by an arbitrary Convex client.
-export const clearHistoricalData = mutation({
-  args: { secret: v.string() },
-  handler: async (ctx, args) => {
-    requireCronSecret(args.secret);
-    const historicalOutbreaks = await ctx.db
-      .query("diseaseOutbreaks")
-      .filter((q) => q.eq(q.field("reportedBy"), "system") || q.eq(q.field("reportedBy"), "SYSTEM_CRON_AUTO_SYNC"))
-      .collect();
-
-    for (const outbreak of historicalOutbreaks) {
-      await ctx.db.delete(outbreak._id);
-    }
-  }
-});
-
 // Cron-only mutation to safely write the fetched data to the DB
 export const insertAutomatedDailyData = mutation({
   args: {
@@ -350,7 +332,7 @@ export const insertAutomatedDailyData = mutation({
     requireCronSecret(args.secret);
     const existingOutbreak = await ctx.db
       .query("diseaseOutbreaks")
-      .filter((q) => q.eq(q.field("reportedBy"), "SYSTEM_CRON_AUTO_SYNC"))
+      .withIndex("by_reportedBy", (q) => q.eq("reportedBy", "SYSTEM_CRON_AUTO_SYNC"))
       .filter((q) => q.eq(q.field("disease"), args.disease))
       .filter((q) => q.eq(q.field("status"), "active"))
       .first();
