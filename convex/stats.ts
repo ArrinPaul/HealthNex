@@ -1,24 +1,75 @@
-import { query } from "./_generated/server";
+import { query, internalQuery, internalMutation, internalAction } from "./_generated/server";
+import { internal } from "./_generated/api";
 import { v } from "convex/values";
 import { queryWithAuth } from "./lib/withAuth";
 import { ROLES, VERIFICATION_STATUS } from "./roles";
 
+const COUNTED_TABLES = ["users", "communityReports", "healthData", "alerts", "diseaseOutbreaks"] as const;
+
+// Public and reactive, so it must stay cheap: read ONE precomputed row instead of up to 5,000 documents
+// (the old query re-ran for every visitor on each write to any of those tables, and capped counts at 1,000).
 export const getLandingPageStats = query({
   handler: async (ctx) => {
+    const row = await ctx.db.query("siteStats").first();
+    if (row) {
+      return {
+        dataNodes: row.users + row.communityReports + row.healthData + row.diseaseOutbreaks,
+        alertsSent: row.alerts,
+        activeUsers: row.users,
+        communityReports: row.communityReports,
+      };
+    }
+    // Before the first hourly refresh: the old capped live count, so the page is never empty.
     const users = await ctx.db.query("users").take(1000);
     const reports = await ctx.db.query("communityReports").take(1000);
     const healthData = await ctx.db.query("healthData").take(1000);
     const alerts = await ctx.db.query("alerts").take(1000);
     const outbreaks = await ctx.db.query("diseaseOutbreaks").take(1000);
-    
-    const totalDataNodes = users.length + reports.length + healthData.length + outbreaks.length;
-    
     return {
-      dataNodes: totalDataNodes,
+      dataNodes: users.length + reports.length + healthData.length + outbreaks.length,
       alertsSent: alerts.length,
       activeUsers: users.length,
       communityReports: reports.length,
     };
+  },
+});
+
+export const countPage = internalQuery({
+  args: { table: v.string(), cursor: v.union(v.string(), v.null()) },
+  handler: async (ctx, { table, cursor }): Promise<{ count: number; cursor: string; done: boolean }> => {
+    if (!(COUNTED_TABLES as readonly string[]).includes(table)) throw new Error("Table is not countable");
+    const r = await (ctx.db as any).query(table).paginate({ numItems: 2000, cursor });
+    return { count: r.page.length, cursor: r.continueCursor, done: r.isDone };
+  },
+});
+
+export const saveSiteStats = internalMutation({
+  args: { users: v.number(), communityReports: v.number(), healthData: v.number(), alerts: v.number(), diseaseOutbreaks: v.number() },
+  handler: async (ctx, counts) => {
+    const row = await ctx.db.query("siteStats").first();
+    const doc = { ...counts, updatedAt: Date.now() };
+    if (row) await ctx.db.patch(row._id, doc);
+    else await ctx.db.insert("siteStats", doc);
+  },
+});
+
+// Exact counts, 2,000 documents per read. Run hourly by convex/crons.ts; run once by hand after a deploy:
+//   npx convex run stats:refreshSiteStats
+export const refreshSiteStats = internalAction({
+  args: {},
+  handler: async (ctx): Promise<void> => {
+    const counts: Record<string, number> = {};
+    for (const table of COUNTED_TABLES) {
+      let n = 0;
+      let cursor: string | null = null;
+      do {
+        const page: { count: number; cursor: string; done: boolean } = await ctx.runQuery(internal.stats.countPage, { table, cursor });
+        n += page.count;
+        cursor = page.done ? null : page.cursor;
+      } while (cursor);
+      counts[table] = n;
+    }
+    await ctx.runMutation(internal.stats.saveSiteStats, counts as any);
   },
 });
 

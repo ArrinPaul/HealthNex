@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import { verifyJWT } from '../convex/lib/jwt';
 
 // Routes that require authentication
 const PROTECTED_ROUTES = [
@@ -23,69 +24,10 @@ const PROTECTED_ROUTES = [
 const PROTECTED_API_PREFIX = '/api/';
 const PUBLIC_API_ROUTES = ['/api/auth/login', '/api/auth/register', '/api/health', '/api/ready', '/api/cron/scrape-diseases', '/api/ai/symptom-checker'];
 
-const JWT_SECRET = process.env.JWT_SECRET;
-if (!JWT_SECRET) {
-  console.error('FATAL: JWT_SECRET environment variable is not set');
-}
-
-function base64UrlDecodeToString(value: string): string {
-  const base64 = value.replace(/-/g, '+').replace(/_/g, '/');
-  const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
-  return atob(padded);
-}
-
-function base64UrlDecodeToBytes(value: string): ArrayBuffer {
-  const decoded = base64UrlDecodeToString(value);
-  const bytes = new Uint8Array(decoded.length);
-  for (let i = 0; i < decoded.length; i += 1) {
-    bytes[i] = decoded.charCodeAt(i);
-  }
-  return bytes.buffer;
-}
-
+// One implementation of signature, expiry and issued-at checks, shared with Convex (it used to be copied here).
 async function verifyToken(token: string): Promise<{ valid: boolean; payload?: any }> {
-  try {
-    const parts = token.split('.');
-    if (parts.length !== 3) return { valid: false };
-
-    const [headerPart, payloadPart, signaturePart] = parts;
-    
-    // Quick check on header algorithm
-    const header = JSON.parse(base64UrlDecodeToString(headerPart));
-    if (header.alg !== 'HS256') return { valid: false };
-
-    // Verify signature
-    const encoder = new TextEncoder();
-    const key = await crypto.subtle.importKey(
-      'raw',
-      encoder.encode(JWT_SECRET),
-      { name: 'HMAC', hash: 'SHA-256' },
-      false,
-      ['verify']
-    );
-
-    const data = encoder.encode(`${headerPart}.${payloadPart}`);
-    const signature = base64UrlDecodeToBytes(signaturePart);
-    
-    const isValidSignature = await crypto.subtle.verify(
-      'HMAC',
-      key,
-      signature,
-      data
-    );
-    
-    if (!isValidSignature) return { valid: false };
-
-    // Check expiration
-    const payload = JSON.parse(base64UrlDecodeToString(payloadPart));
-    const now = Math.floor(Date.now() / 1000);
-    if (payload.exp && payload.exp < now) return { valid: false };
-
-    return { valid: true, payload };
-  } catch (error) {
-    console.error('Middleware token verification error:', error);
-    return { valid: false };
-  }
+  const payload = await verifyJWT(token);
+  return payload ? { valid: true, payload } : { valid: false };
 }
 
 export async function middleware(request: NextRequest) {
