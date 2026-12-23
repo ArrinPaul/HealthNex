@@ -101,9 +101,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setUser(data.user);
         if (data.token) setToken(data.token);
         setIsAuthenticated(true);
+      } else if (response.status === 401 || response.status === 403) {
+        setUser(null);
+        setToken(null);
+        setIsAuthenticated(false);
       }
     } catch {}
   };
+
+  // The token the page holds lasts 15 minutes; ask for a fresh one every 10 while signed in.
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    const id = setInterval(() => { void refreshUser(); }, 10 * 60 * 1000);
+    return () => clearInterval(id);
+  }, [isAuthenticated]);
 
   const login = async (email: string, password: string): Promise<User> => {
     try {

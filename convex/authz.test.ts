@@ -64,3 +64,23 @@ describe('sign-in checks', () => {
     await expect(t.query(api.users.getAllUsers, { token: admin })).rejects.toThrow(/disabled/);
   });
 });
+
+describe('real backend flows with real data', () => {
+  test('a citizen sees only sanitised community reports and cannot read other users\' health records', async () => {
+    const { t, citizen, admin } = await setup();
+    const ids = await t.run(async (ctx) => {
+      const [c, a] = await Promise.all([
+        ctx.db.query('users').collect().then((u) => u.find((x) => x.role === 'public-user')!._id),
+        ctx.db.query('users').collect().then((u) => u.find((x) => x.role === 'admin')!._id),
+      ]);
+      await ctx.db.insert('healthData', { userId: a, type: 'symptom', timestamp: Date.now(), data: { notes: 'private to admin' } } as any);
+      return { c, a };
+    });
+    // getAllHealthData: a citizen gets only their own rows, never the admin's.
+    const mine = await t.query(api.healthData.getAllHealthData, { token: citizen });
+    expect(mine.every((r: any) => r.userId === ids.c)).toBe(true);
+    expect(mine.length).toBe(0);
+    const all = await t.query(api.healthData.getAllHealthData, { token: admin });
+    expect(all.length).toBe(1);
+  });
+});

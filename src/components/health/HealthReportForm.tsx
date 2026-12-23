@@ -151,7 +151,7 @@ export default function HealthReportForm() {
           
           {/* AI Upload Section - Prominently featured */}
           <div className="bg-secondary/20 rounded-xl p-1 border border-border/50">
-            <div className="relative border-2 border-dashed border-primary/20 rounded-lg p-10 text-center hover:border-primary/50 hover:bg-primary/5 transition-all cursor-pointer group overflow-hidden">
+            <div className="relative border-2 border-dashed border-primary/20 rounded-lg p-4 text-center hover:border-primary/50 hover:bg-primary/5 transition-all cursor-pointer group overflow-hidden">
               <input 
                 id="upload"
                 type="file" 
@@ -168,25 +168,23 @@ export default function HealthReportForm() {
               {processing ? (
                 <div className="flex flex-col items-center justify-center space-y-4">
                   <div className="relative">
-                    <div className="absolute inset-0 bg-primary/20 rounded-full blur-md " />
+                    
                     <Loader2 className="w-12 h-12 animate-spin text-primary relative z-10" />
                   </div>
                   <div className="space-y-1">
-                    <p className="text-base font-semibold text-foreground tracking-tight">Automated clinical OCR is extracting data...</p>
-                    <p className="text-sm text-muted-foreground">Parsing symptoms, patient details, and severity.</p>
+                    <p className="text-base font-semibold text-foreground tracking-tight">Reading the report…</p>
+                    <p className="text-sm text-muted-foreground">This takes a few seconds.</p>
                   </div>
                 </div>
               ) : (
-                <div className="flex flex-col items-center justify-center space-y-3">
-                  <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
-                    <Upload className="w-8 h-8 text-primary" />
-                  </div>
+                <div className="flex flex-col items-center justify-center space-y-2">
+                  <Upload className="w-6 h-6 text-primary" />
                   <div>
                     <p className="text-base font-medium text-foreground">
-                      Auto-fill with Medical Document
+                      Fill in from a photo of the report
                     </p>
                     <p className="text-sm text-muted-foreground mt-1">
-                      Drag & drop or click to upload a photo of the health report
+                      Tap to choose a photo. You can check and change every value before saving.
                     </p>
                   </div>
                 </div>
@@ -196,13 +194,13 @@ export default function HealthReportForm() {
 
           <div className="flex items-center gap-4">
             <div className="h-px bg-border flex-1" />
-            <span className="text-xs font-medium text-muted-foreground ">Or enter manually</span>
+            <span className="text-xs font-medium text-muted-foreground ">Or type it in</span>
             <div className="h-px bg-border flex-1" />
           </div>
 
           <div className="grid md:grid-cols-2 gap-x-6 gap-y-6">
             <div className="space-y-2 group">
-              <Label htmlFor="patientName" className="text-xs font-semibold text-muted-foreground group-focus-within:text-primary transition-colors">
+              <Label htmlFor="patientName" className="text-sm font-medium text-muted-foreground group-focus-within:text-foreground transition-colors">
                 {t('patientName')}
               </Label>
               <Input
@@ -217,7 +215,7 @@ export default function HealthReportForm() {
 
             <div className="space-y-2 group">
               <div className="flex items-center justify-between">
-                <Label htmlFor="location" className="text-xs font-semibold text-muted-foreground group-focus-within:text-primary transition-colors">
+                <Label htmlFor="location" className="text-sm font-medium text-muted-foreground group-focus-within:text-foreground transition-colors">
                   {t('location')}
                 </Label>
                 <button
@@ -242,7 +240,7 @@ export default function HealthReportForm() {
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2 group">
-                <Label htmlFor="age" className="text-xs font-semibold text-muted-foreground group-focus-within:text-primary transition-colors">
+                <Label htmlFor="age" className="text-sm font-medium text-muted-foreground group-focus-within:text-foreground transition-colors">
                   {t('age', 'Age')}
                 </Label>
                 <Input
@@ -257,7 +255,7 @@ export default function HealthReportForm() {
               </div>
 
               <div className="space-y-2 group">
-                <Label htmlFor="gender" className="text-xs font-semibold text-muted-foreground group-focus-within:text-primary transition-colors">
+                <Label htmlFor="gender" className="text-sm font-medium text-muted-foreground group-focus-within:text-foreground transition-colors">
                   {t('gender', 'Gender')}
                 </Label>
                 <Input
@@ -272,7 +270,7 @@ export default function HealthReportForm() {
             </div>
 
             <div className="space-y-2 group">
-              <Label htmlFor="date" className="text-xs font-semibold text-muted-foreground group-focus-within:text-primary transition-colors">
+              <Label htmlFor="date" className="text-sm font-medium text-muted-foreground group-focus-within:text-foreground transition-colors">
                 {t('date')}
               </Label>
               <Input
@@ -287,7 +285,7 @@ export default function HealthReportForm() {
           </div>
 
           <div className="space-y-2 group">
-            <Label htmlFor="symptoms" className="text-xs font-semibold text-muted-foreground group-focus-within:text-primary transition-colors">
+            <Label htmlFor="symptoms" className="text-sm font-medium text-muted-foreground group-focus-within:text-foreground transition-colors">
               {t('symptoms')}
             </Label>
             <Textarea

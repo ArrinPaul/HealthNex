@@ -90,7 +90,7 @@ export async function POST(request: NextRequest) {
 
     const response = privateJsonResponse({
       success: true,
-      token,
+      token: JWTService.generateToken({ userId, email, role: assignedRole }, '15m'),
       user: {
         id: userId,
         email,

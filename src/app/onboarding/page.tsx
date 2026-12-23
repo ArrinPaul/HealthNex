@@ -122,7 +122,7 @@ export default function OnboardingPage() {
     switch (step) {
       case 0: return !!form.state;
       case 1: return !!form.dateOfBirth && !!form.gender;
-      case 2: return !!form.occupation;
+      case 2: return true; // optional, the server stores an empty occupation
       default: return true;
     }
   };
@@ -184,7 +184,7 @@ export default function OnboardingPage() {
 
       <div className="space-y-3">
         <div>
-          <label className="text-xs font-medium text-muted-foreground mb-1 block">State *</label>
+          <label className="text-sm font-medium text-muted-foreground mb-1 block">State *</label>
           <select
             value={form.state}
             onChange={e => setForm(f => ({ ...f, state: e.target.value, district: '' }))}
@@ -199,7 +199,7 @@ export default function OnboardingPage() {
 
         {form.state && (
           <div>
-            <label className="text-xs font-medium text-muted-foreground mb-1 block">District</label>
+            <label className="text-sm font-medium text-muted-foreground mb-1 block">District</label>
             <select
               value={form.district}
               onChange={e => setForm(f => ({ ...f, district: e.target.value }))}
@@ -214,7 +214,7 @@ export default function OnboardingPage() {
         )}
 
         <div>
-          <label className="text-xs font-medium text-muted-foreground mb-1 block">Address (optional)</label>
+          <label className="text-sm font-medium text-muted-foreground mb-1 block">Address (optional)</label>
           <Input
             placeholder="Village/Town, PIN code"
             value={form.address}
@@ -237,7 +237,7 @@ export default function OnboardingPage() {
 
       <div className="space-y-3">
         <div>
-          <label className="text-xs font-medium text-muted-foreground mb-1 block">Date of Birth *</label>
+          <label className="text-sm font-medium text-muted-foreground mb-1 block">Date of Birth *</label>
           <Input
             type="date"
             value={form.dateOfBirth}
@@ -248,7 +248,7 @@ export default function OnboardingPage() {
         </div>
 
         <div>
-          <label className="text-xs font-medium text-muted-foreground mb-1 block">Gender *</label>
+          <label className="text-sm font-medium text-muted-foreground mb-1 block">Gender *</label>
           <div className="grid grid-cols-2 gap-2">
             {GENDERS.map(g => (
               <button
@@ -267,7 +267,7 @@ export default function OnboardingPage() {
         </div>
 
         <div>
-          <label className="text-xs font-medium text-muted-foreground mb-1 block">Blood Group</label>
+          <label className="text-sm font-medium text-muted-foreground mb-1 block">Blood Group</label>
           <div className="grid grid-cols-4 gap-2">
             {BLOOD_GROUPS.map(bg => (
               <button
@@ -299,7 +299,7 @@ export default function OnboardingPage() {
 
       <div className="space-y-3">
         <div>
-          <label className="text-xs font-medium text-muted-foreground mb-1 block">Occupation *</label>
+          <label className="text-sm font-medium text-muted-foreground mb-1 block">Occupation (optional)</label>
           <Input
             placeholder="e.g. Student, Teacher, Farmer, Doctor"
             value={form.occupation}
@@ -309,7 +309,7 @@ export default function OnboardingPage() {
         </div>
 
         <div>
-          <label className="text-xs font-medium text-muted-foreground mb-1 block">Medical Conditions</label>
+          <label className="text-sm font-medium text-muted-foreground mb-1 block">Medical Conditions</label>
           <div className="flex flex-wrap gap-2">
             {COMMON_CONDITIONS.map(cond => (
               <button

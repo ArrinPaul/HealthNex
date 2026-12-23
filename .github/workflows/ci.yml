@@ -117,3 +117,23 @@ jobs:
       - uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # Off until you turn it on: add the CONVEX_DEPLOY_KEY secret (a production deploy key) and the repository
+  # variable AUTO_DEPLOY_BACKEND=true. Runs only on main, after every check above has passed.
+  deploy-backend:
+    name: Deploy Convex backend
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AUTO_DEPLOY_BACKEND == 'true'
+    needs: [validate, security, codeql, gitleaks]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: "npm"
+      - run: npm ci
+      - run: npx convex deploy --yes
+        env:
+          CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY }}

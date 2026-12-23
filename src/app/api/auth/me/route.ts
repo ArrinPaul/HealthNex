@@ -45,7 +45,7 @@ export async function GET(request: NextRequest) {
         medicalConditions: user.medicalConditions || [],
         occupation: user.occupation || null,
       },
-      token: token
+      token: JWTService.generateToken({ userId: user._id, email: user.email, role: user.role }, '15m')
     });
 
   } catch (error) {

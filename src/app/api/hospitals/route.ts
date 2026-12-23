@@ -93,6 +93,9 @@ function parseFacility(element: OverpassElement, userLat: number, userLng: numbe
   };
 }
 
+const CACHE_TTL_MS = 15 * 60 * 1000;
+const hospitalCache = new Map<string, { at: number; body: any }>();
+
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
@@ -105,6 +108,12 @@ export async function GET(request: NextRequest) {
     if (!(Math.abs(lat) <= 90) || !(Math.abs(lng) <= 180) || !(radius > 0) || radius > 50) {
       return NextResponse.json({ error: 'Invalid lat, lng or radius (radius must be 1-50 km)' }, { status: 400 });
     }
+
+    // Overpass is a free shared service and fails now and then. Remember answers for a while, and serve the last
+    // good one if every server is down. shortcut: per-instance memory, max 200 areas; use a shared cache if traffic grows.
+    const cacheKey = `${lat.toFixed(2)},${lng.toFixed(2)},${radius},${type}`;
+    const cached = hospitalCache.get(cacheKey);
+    if (cached && Date.now() - cached.at < CACHE_TTL_MS) return NextResponse.json(cached.body);
 
     const latDelta = radius / 111;
     const lngDelta = radius / (111 * Math.cos((lat * Math.PI) / 180));
@@ -138,7 +147,7 @@ export async function GET(request: NextRequest) {
       try {
         response = await fetch(endpoint, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'HealthNex/1.0 (public health app)' },
           body: `data=${encodeURIComponent(query)}`,
           signal: AbortSignal.timeout(12000),
         });
@@ -152,6 +161,7 @@ export async function GET(request: NextRequest) {
     }
 
     if (!response || !response.ok) {
+      if (cached) return NextResponse.json({ ...cached.body, meta: { ...cached.body.meta, stale: true } });
       throw new Error(`All Overpass endpoints failed: ${lastError}`);
     }
 
@@ -164,7 +174,7 @@ export async function GET(request: NextRequest) {
       .sort((a, b) => a.distance - b.distance)
       .slice(0, 50);
 
-    return NextResponse.json({
+    const body = {
       facilities,
       meta: {
         center: { lat, lng },
@@ -172,7 +182,10 @@ export async function GET(request: NextRequest) {
         count: facilities.length,
         source: 'OpenStreetMap',
       },
-    });
+    };
+    if (hospitalCache.size >= 200) hospitalCache.delete(hospitalCache.keys().next().value as string);
+    hospitalCache.set(cacheKey, { at: Date.now(), body });
+    return NextResponse.json(body);
   } catch (error: any) {
     console.error('Hospital API error:', error);
     return NextResponse.json(

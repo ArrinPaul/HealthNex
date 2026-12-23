@@ -77,7 +77,7 @@ export async function POST(request: NextRequest) {
         verificationStatus: user.verificationStatus || 'none',
         onboardingCompleted: user.onboardingCompleted || false,
       },
-      token: token
+      token: JWTService.generateToken({ userId: user._id, email: user.email, role: user.role }, '15m')
     });
 
     response.cookies.set({
