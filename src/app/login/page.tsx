@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import Link from 'next/link';
-import { MapPinned, ShieldCheck, WifiOff } from 'lucide-react';
+import { Eye, EyeOff, MapPinned, ShieldCheck, WifiOff } from 'lucide-react';
 import AuthShell from '@/components/auth/AuthShell';
 import { toast } from 'sonner';
 
@@ -21,6 +21,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
   const { login } = useAuth();
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -30,7 +31,9 @@ export default function LoginPage() {
     try {
       await login(email, password);
       // ProtectedRoute handles onboarding/pending-approval/dashboard routing
-      window.location.href = '/dashboard';
+      // Go back to the page the user wanted, but only to a path on this site.
+      const wanted = new URLSearchParams(window.location.search).get('callbackUrl');
+      window.location.href = wanted && wanted.startsWith('/') && !wanted.startsWith('//') ? wanted : '/dashboard';
     } catch (error: any) {
       console.error('Login failed:', error);
       setError(error?.message || 'Check your email and password and try again.');
@@ -68,15 +71,26 @@ export default function LoginPage() {
           </div>
           <div className="space-y-2">
             <Label htmlFor="password" className="text-sm font-medium text-foreground">Password</Label>
-            <Input
-              id="password"
-              type="password"
-              autoComplete="current-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              className="h-11 text-base md:text-sm"
-            />
+            <div className="relative">
+              <Input
+                id="password"
+                type={showPassword ? 'text' : 'password'}
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                className="h-11 pr-12 text-base md:text-sm"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                aria-pressed={showPassword}
+                className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-muted-foreground hover:text-foreground"
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
           </div>
           {error && <p role="alert" className="text-sm text-destructive break-words">{error}</p>}
           <Button type="submit" className="w-full h-11 text-sm" disabled={loading}>

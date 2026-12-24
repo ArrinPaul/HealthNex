@@ -173,9 +173,10 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(body);
   } catch (error: any) {
     console.error('Hospital API error:', error);
+    // The map-data service is a free shared one that is sometimes down: say so, without internal text.
     return NextResponse.json(
-      { error: error.message || 'Failed to fetch hospital data', facilities: [] },
-      { status: 500 }
+      { error: 'Facility data is temporarily unavailable. Please try again in a minute.', facilities: [] },
+      { status: 502 }
     );
   }
 }

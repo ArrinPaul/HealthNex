@@ -60,6 +60,11 @@ export async function middleware(request: NextRequest) {
     }
   }
 
+  // A signed-in visitor has no reason to see the sign-in or sign-up forms.
+  if ((pathname === '/login' || pathname === '/register') && token && (await verifyToken(token)).valid) {
+    return NextResponse.redirect(new URL('/dashboard', request.url));
+  }
+
   // 1. Handle Protected Frontend Routes
   if (PROTECTED_ROUTES.some(route => pathname.startsWith(route))) {
     const tokenResult = token ? await verifyToken(token) : { valid: false };

@@ -607,6 +607,7 @@ export default function DashboardPage() {
                     <Button
                       variant="outline"
                       size="sm"
+                      className="max-md:h-11"
                     >
                       <Sliders className="w-3.5 h-3.5" />
                       <span>Admin tools</span>
@@ -669,7 +670,7 @@ export default function DashboardPage() {
                 key={cat}
                 aria-pressed={selectedDiseaseFilter === cat}
                 onClick={() => { setSelectedDiseaseFilter(cat); setSelectedHotspot(null); }}
-                className={`h-8 px-3 rounded-md text-sm capitalize transition-colors ${
+                className={`h-8 max-md:h-11 px-3 rounded-md text-sm capitalize transition-colors ${
                   selectedDiseaseFilter === cat
                     ? "bg-foreground text-background"
                     : "text-muted-foreground hover:bg-accent hover:text-foreground"
@@ -686,7 +687,7 @@ export default function DashboardPage() {
                 key={sev}
                 aria-pressed={selectedSeverityFilter === sev}
                 onClick={() => { setSelectedSeverityFilter(sev); setSelectedHotspot(null); }}
-                className={`h-8 px-3 rounded-md text-sm capitalize transition-colors ${
+                className={`h-8 max-md:h-11 px-3 rounded-md text-sm capitalize transition-colors ${
                   selectedSeverityFilter === sev
                     ? "bg-foreground text-background"
                     : "text-muted-foreground hover:bg-accent hover:text-foreground"

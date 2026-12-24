@@ -210,6 +210,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setUser(null);
       setToken(null);
       setIsAuthenticated(false);
+      // Hard navigation so the signed-out login page opens cleanly, without a callbackUrl for the page just left.
+      if (typeof window !== 'undefined') window.location.assign('/login');
     }
   };
 

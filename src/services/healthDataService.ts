@@ -9,7 +9,8 @@ const EMPTY_ARRAY: any[] = [];
 
 // Convex-based hooks
 export const useHealthData = (token: string | null) => {
-  const data = useQuery(api.healthData.getUserHealthData, token ? { token } : "skip");
+  // Admins get every user's records; everyone else gets their own (rule lives in getAllHealthData).
+  const data = useQuery(api.healthData.getAllHealthData, token ? { token } : "skip");
   return data || EMPTY_ARRAY;
 };
 

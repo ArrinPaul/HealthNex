@@ -72,9 +72,11 @@ export async function POST(request: NextRequest) {
         verificationDocUrl: verificationDoc,
       });
     } catch (dbError: any) {
+      // Never pass backend text through: it carries request ids and internals.
+      const exists = /already exists/i.test(String(dbError?.message));
       return privateJsonResponse(
-        { error: dbError.message || 'Failed to create user' },
-        { status: 400 }
+        { error: exists ? 'An account with this email already exists. Try signing in instead.' : 'Could not create the account. Please try again.' },
+        { status: exists ? 409 : 400 }
       );
     }
 

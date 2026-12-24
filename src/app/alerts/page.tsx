@@ -177,8 +177,8 @@ export default function AlertBroadcastPage() {
           </p>
         </header>
 
-        <div className="grid lg:grid-cols-12 gap-8 items-start">
-          <section className="lg:col-span-7" aria-labelledby="compose-heading">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <section className="lg:col-span-7 min-w-0" aria-labelledby="compose-heading">
             <Card className="gap-0 py-0">
               <CardHeader className="border-b border-border py-4 px-6">
                 <CardTitle id="compose-heading" className="text-base font-medium text-foreground">
@@ -299,7 +299,7 @@ export default function AlertBroadcastPage() {
             </Card>
           </section>
 
-          <section className="lg:col-span-5 space-y-4" aria-labelledby="history-heading">
+          <section className="lg:col-span-5 space-y-4 min-w-0" aria-labelledby="history-heading">
             <div className="flex items-center justify-between gap-3">
               <h2 id="history-heading" className="text-base font-medium text-foreground">Sent alerts</h2>
               <div className="flex gap-1" role="group" aria-label="Show">

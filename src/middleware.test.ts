@@ -163,6 +163,21 @@ describe('Middleware Route Protection & Access Control (ROUTE-01, ROUTE-02)', ()
       expect(json.error).toContain('Forbidden');
     });
   });
+  describe('Sign-in pages for signed-in visitors (F1-08)', () => {
+    it('sends a signed-in user from /login and /register to /dashboard, but lets a signed-out user in', async () => {
+      const token = JWTService.generateToken({ userId: 'u1', email: 'a@example.com', role: 'public-user' });
+      for (const path of ['/login', '/register']) {
+        const res = await middleware(createRequest(path, token));
+        expect(res.status).toBe(307);
+        expect(res.headers.get('location')).toBe('http://localhost:3000/dashboard');
+        expect((await middleware(createRequest(path))).status).toBe(200);
+      }
+    });
+    it('a garbage cookie does not redirect (the form must stay reachable)', async () => {
+      expect((await middleware(createRequest('/login', 'not.a.token'))).status).toBe(200);
+    });
+  });
+
   describe('Staff-only API routes (F8-01, F9-02, F5-02, F9-06)', () => {
     const tok = (role: string) => JWTService.generateToken({ userId: 'u-' + role, email: role + '@example.com', role: role as any });
     const paths = ['/api/water-quality', '/api/water-quality/analyze', '/api/predict', '/api/health-forecast', '/api/ai/analyze-symptoms', '/api/ai/process-report'];

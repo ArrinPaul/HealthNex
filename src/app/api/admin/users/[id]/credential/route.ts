@@ -29,6 +29,11 @@ export async function GET(
       );
     }
 
+    // Convex ids are letters and digits; a short or odd value cannot be a user.
+    if (!/^[A-Za-z0-9_-]{5,64}$/.test(targetUserId)) {
+      return privateJsonResponse({ error: 'User not found' }, { status: 404 });
+    }
+
     const result = await convex.query(api.users.getVerificationDocumentUrl, {
       token,
       targetUserId: targetUserId as any,
