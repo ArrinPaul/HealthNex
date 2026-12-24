@@ -27,6 +27,8 @@ import { useQuery, useMutation } from 'convex/react';
 import { api } from '../../../convex/_generated/api';
 import { useAuth } from '@/contexts/AuthContext';
 import { format } from 'date-fns';
+import { friendlyError } from '@/lib/friendlyError';
+import { cleanHealthData, commonHealthError, MAX_NOTES } from '../../../convex/lib/healthValidation';
 
 const MetricCard = ({ label, value, unit, subtext }: any) => (
   <div className="py-4 sm:px-5 first:sm:pl-0">
@@ -53,7 +55,7 @@ export default function HealthVaultPage() {
       await (deleteHealthData as any)({ token, id: recordId });
       toast.success("Health record deleted successfully");
     } catch (err: any) {
-      toast.error("Delete Failed", { description: err.message || "Failed to delete record" });
+      toast.error("Delete Failed", { description: friendlyError(err, "Could not delete the record, please try again") });
     }
   };
 
@@ -67,13 +69,12 @@ export default function HealthVaultPage() {
       exportedAt: new Date().toISOString(),
       recordCount: healthRecords.length,
       records: healthRecords.map((r: any) => ({
-        id: r._id,
         type: r.type,
-        data: r.data,
-        notes: r.notes,
+        timestamp: r.timestamp ? new Date(r.timestamp).toISOString() : undefined,
+        address: r.location?.address,
         severity: r.severity,
-        address: r.address,
-        createdAt: r.createdAt ? new Date(r.createdAt).toISOString() : undefined,
+        notes: r.notes,
+        data: r.data,
       }))
     };
     const blob = new Blob([JSON.stringify(exportPayload, null, 2)], { type: "application/json" });
@@ -96,6 +97,8 @@ export default function HealthVaultPage() {
   const [notes, setNotes] = useState('');
   const [severity, setSeverity] = useState(5);
   const [address, setAddress] = useState('');
+  const [formError, setFormError] = useState('');
+  const [editingLocation, setEditingLocation] = useState<any>(undefined);
 
   // Type-specific form fields
   const [bp, setBp] = useState('120/80');
@@ -125,6 +128,8 @@ export default function HealthVaultPage() {
     setNotes('');
     setSeverity(5);
     setAddress('');
+    setFormError('');
+    setEditingLocation(undefined);
     
     // reset form fields
     setBp('120/80');
@@ -148,26 +153,28 @@ export default function HealthVaultPage() {
     setEditingRecordId(record._id);
     setFormType(record.type);
     setNotes(record.notes || '');
-    setSeverity(record.severity || 5);
+    setSeverity(Math.min(10, Math.max(1, Math.round(record.severity ?? 5))));
     setAddress(record.location?.address || '');
+    setEditingLocation(record.location);
+    setFormError('');
 
     // Populate type-specific states
     if (record.type === 'vitals') {
-      setBp(record.data?.bloodPressure || '');
-      setHr(record.data?.heartRate || '');
-      setBs(record.data?.bloodSugar || '');
-      setHydration(record.data?.hydration || '');
+      setBp(record.data?.bloodPressure ?? '');
+      setHr(String(record.data?.heartRate ?? ''));
+      setBs(String(record.data?.bloodSugar ?? ''));
+      setHydration(String(record.data?.hydration ?? ''));
     } else if (record.type === 'symptom') {
       setPatientName(record.data?.patientName || '');
-      setAge(record.data?.age || '');
+      setAge(String(record.data?.age ?? ''));
       setGender(record.data?.gender || '');
     } else if (record.type === 'medication') {
       setMedName(record.data?.name || '');
       setDosage(record.data?.dosage || '');
       setFrequency(record.data?.frequency || '');
     } else if (record.type === 'water_test') {
-      setPh(record.data?.pH || '');
-      setTurbidity(record.data?.turbidity || '');
+      setPh(String(record.data?.pH ?? ''));
+      setTurbidity(String(record.data?.turbidity ?? ''));
       setWaterSource(record.data?.source || '');
     }
 
@@ -181,21 +188,19 @@ export default function HealthVaultPage() {
       return;
     }
 
-    setLoading(true);
-    try {
-      let data: any = {};
-      
+    let data: any = {};
+    {
       if (formType === 'vitals') {
         data = {
           bloodPressure: bp,
-          heartRate: parseInt(hr) || 0,
-          bloodSugar: parseInt(bs) || 0,
-          hydration: parseFloat(hydration) || 0
+          heartRate: hr,
+          bloodSugar: bs,
+          hydration
         };
       } else if (formType === 'symptom') {
         data = {
           patientName,
-          age: parseInt(age) || 0,
+          age,
           gender
         };
       } else if (formType === 'medication') {
@@ -206,16 +211,28 @@ export default function HealthVaultPage() {
         };
       } else if (formType === 'water_test') {
         data = {
-          pH: parseFloat(ph) || 0,
-          turbidity: parseFloat(turbidity) || 0,
+          pH: ph,
+          turbidity,
           source: waterSource
         };
       }
 
-      const locationPayload = address ? {
-        latitude: 0,
-        longitude: 0,
-        address
+    }
+    const addr = address.trim();
+    const cleaned = cleanHealthData(formType, data);
+    const problem = cleaned.error || commonHealthError({ severity, notes, location: addr ? { latitude: 0, longitude: 0, address: addr } : undefined });
+    if (problem) {
+      setFormError(problem);
+      return;
+    }
+    setFormError('');
+    data = cleaned.data;
+    setLoading(true);
+    try {
+      const locationPayload = addr ? {
+        latitude: editingLocation?.latitude ?? 0,
+        longitude: editingLocation?.longitude ?? 0,
+        address: addr
       } : undefined;
 
       if (editingRecordId) {
@@ -226,7 +243,8 @@ export default function HealthVaultPage() {
           type: formType,
           data,
           severity,
-          notes
+          notes,
+          ...(locationPayload ? { location: locationPayload } : {})
         });
         toast.success("Health record updated successfully");
       } else {
@@ -244,7 +262,8 @@ export default function HealthVaultPage() {
 
       setIsDialogOpen(false);
     } catch (err: any) {
-      toast.error("Action Failed", { description: err.message || "Failed to process database payload." });
+      setFormError(friendlyError(err));
+      toast.error("Could not save", { description: friendlyError(err) });
     } finally {
       setLoading(false);
     }
@@ -253,7 +272,7 @@ export default function HealthVaultPage() {
   // Helper to get relative record details for rendering
   const getRecordDetails = (record: any) => {
     if (record.type === 'vitals') {
-      return `BP: ${record.data?.bloodPressure || '—'} mmHg | HR: ${record.data?.heartRate || '—'} BPM | Sugar: ${record.data?.bloodSugar || '—'} mg/dL | Hydration: ${record.data?.hydration || '—'} L`;
+      return `BP: ${record.data?.bloodPressure || '—'} mmHg | HR: ${record.data?.heartRate || '—'} BPM | Sugar: ${record.data?.bloodSugar || '—'} mg/dL | Hydration: ${record.data?.hydration || '—'} L${record.notes ? ` | ${record.notes}` : ''}`;
     }
     if (record.type === 'symptom') {
       return `Patient: ${record.data?.patientName || 'Anonymous'} (${record.data?.age || '—'}y, ${record.data?.gender || '—'}) | Notes: ${record.notes || 'No description'}`;
@@ -544,6 +563,7 @@ export default function HealthVaultPage() {
                 id="notes"
                 placeholder="Include additional clinical details or contextual notes..."
                 value={notes}
+                maxLength={MAX_NOTES}
                 onChange={(e) => setNotes(e.target.value)}
                 className="min-h-[70px] rounded-xl bg-secondary/30 border-border text-xs text-foreground placeholder:text-muted-foreground/60 resize-none focus:ring-1 focus:ring-primary"
               />
@@ -565,18 +585,21 @@ export default function HealthVaultPage() {
               />
             </div>
 
-            {!editingRecordId && (
+            {(
               <div className="space-y-1.5">
                 <Label htmlFor="address" className="text-xs font-semibold text-muted-foreground">Report Location (Address)</Label>
                 <Input
                   id="address"
                   placeholder="e.g. District A, Sector-3"
                   value={address}
+                  maxLength={200}
                   onChange={(e) => setAddress(e.target.value)}
                   className="h-10 rounded-xl bg-secondary/30 border-border text-xs text-foreground"
                 />
               </div>
             )}
+
+            {formError && <p role="alert" className="text-sm text-destructive">{formError}</p>}
 
             <DialogFooter className="pt-3 gap-2">
               <Button

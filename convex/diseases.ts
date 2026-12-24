@@ -376,8 +376,9 @@ export const getPendingOutbreaks = queryWithAuth({
   args: {},
   handler: async (ctx: any, args: any) => {
     const user = await ctx.db.get(args.userId);
+    // Citizens have nothing to review: an empty list, not an error on every dashboard load.
     if (!user || (user.role !== ROLES.ADMIN && user.role !== ROLES.HEALTH_WORKER)) {
-      throw new Error("Unauthorized");
+      return [];
     }
     return await ctx.db
       .query("diseaseOutbreaks")

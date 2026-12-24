@@ -12,6 +12,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useMutation } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import { toast } from 'sonner';
+import { friendlyError } from '@/lib/friendlyError';
+import { cleanHealthData, commonHealthError, MAX_NOTES } from '../../../convex/lib/healthValidation';
 
 export default function HealthReportForm() {
   const { t } = useTranslation();
@@ -56,8 +58,11 @@ export default function HealthReportForm() {
     location: '',
     date: '',
     age: '',
-    gender: ''
+    gender: '',
+    severity: ''
   });
+  const [error, setError] = useState('');
+  const today = new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD in local time
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -77,7 +82,7 @@ export default function HealthReportForm() {
         setFormData(prev => ({
           ...prev,
           patientName: result.data.patientName || prev.patientName,
-          age: result.data.age || prev.age,
+          age: result.data.age != null ? String(result.data.age) : prev.age,
           gender: result.data.gender || prev.gender,
           symptoms: result.data.symptoms || prev.symptoms,
         }));
@@ -97,23 +102,38 @@ export default function HealthReportForm() {
     e.preventDefault();
     if (!token) return toast.error("Authentication Required", { description: "Please login to submit a report" });
     
+    const symptoms = formData.symptoms.trim();
+    const place = formData.location.trim();
+    // The date the worker typed is the record date (today keeps the current time).
+    const timestamp = !formData.date ? undefined : formData.date === today ? Date.now() : new Date(`${formData.date}T00:00:00`).getTime();
+    const severity = formData.severity ? Number(formData.severity) : undefined;
+    const cleaned = cleanHealthData('symptom', { patientName: formData.patientName, age: formData.age, gender: formData.gender });
+    const problem =
+      cleaned.error ||
+      (!symptoms ? 'Describe the symptoms' : '') ||
+      (symptoms.length > MAX_NOTES ? `Symptoms are too long (max ${MAX_NOTES} characters)` : '') ||
+      (!place ? 'Enter a location' : '') ||
+      commonHealthError({ severity, timestamp });
+    if (problem) {
+      setError(problem);
+      return;
+    }
+    setError('');
+
     setLoading(true);
     try {
       await (addReport as any)({
         token,
         type: "symptom",
-        data: {
-          patientName: formData.patientName,
-          age: formData.age,
-          gender: formData.gender
-        },
+        data: cleaned.data,
         location: {
           latitude: coords?.lat || 20.5937,
           longitude: coords?.lng || 78.9629,
-          address: formData.location
+          address: place
         },
-        severity: 5,
-        notes: formData.symptoms
+        severity,
+        notes: symptoms,
+        timestamp
       });
       toast.success(t('reportSuccess', 'Health report submitted successfully!'));
       setFormData({
@@ -122,12 +142,13 @@ export default function HealthReportForm() {
         location: '',
         date: '',
         age: '',
-        gender: ''
+        gender: '',
+        severity: ''
       });
       setCoords(null);
     } catch (err) {
       console.error(err);
-      toast.error(t('reportError', 'Failed to submit report.'));
+      setError(friendlyError(err, t('reportError', 'Failed to submit report.')));
     } finally {
       setLoading(false);
     }
@@ -207,6 +228,7 @@ export default function HealthReportForm() {
                 id="patientName"
                 value={formData.patientName}
                 onChange={(e) => setFormData({ ...formData, patientName: e.target.value })}
+                maxLength={100}
                 required
                 className="bg-background/50 focus:bg-background transition-colors h-11"
                 placeholder="Full name of the patient"
@@ -232,6 +254,7 @@ export default function HealthReportForm() {
                 id="location"
                 value={formData.location}
                 onChange={(e) => setFormData({ ...formData, location: e.target.value })}
+                maxLength={200}
                 required
                 className="bg-background/50 focus:bg-background transition-colors h-11"
                 placeholder="District or City"
@@ -246,6 +269,8 @@ export default function HealthReportForm() {
                 <Input
                   id="age"
                   type="number"
+                  min={0}
+                  max={120}
                   value={formData.age}
                   onChange={(e) => setFormData({ ...formData, age: e.target.value })}
                   required
@@ -278,6 +303,7 @@ export default function HealthReportForm() {
                 type="date"
                 value={formData.date}
                 onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+                max={today}
                 required
                 className="bg-background/50 focus:bg-background transition-colors h-11"
               />
@@ -292,11 +318,33 @@ export default function HealthReportForm() {
               id="symptoms"
               value={formData.symptoms}
               onChange={(e) => setFormData({ ...formData, symptoms: e.target.value })}
+              maxLength={MAX_NOTES + 1}
+              aria-describedby="symptoms-count"
               required
               className="bg-background/50 focus:bg-background transition-colors min-h-[120px] resize-none"
               placeholder="Describe symptoms in detail..."
             />
+            <p id="symptoms-count" className={`text-xs ${formData.symptoms.length > MAX_NOTES ? 'text-destructive' : 'text-muted-foreground'}`}>
+              {formData.symptoms.length}/{MAX_NOTES}{formData.symptoms.length > MAX_NOTES ? ` · Symptoms are too long (max ${MAX_NOTES} characters)` : ''}
+            </p>
           </div>
+
+          <div className="space-y-2 group">
+            <Label htmlFor="severity" className="text-sm font-medium text-muted-foreground">Severity (optional)</Label>
+            <select
+              id="severity"
+              value={formData.severity}
+              onChange={(e) => setFormData({ ...formData, severity: e.target.value })}
+              className="w-full h-11 rounded-md border border-input bg-background/50 px-3 text-sm"
+            >
+              <option value="">Not rated</option>
+              {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
+                <option key={n} value={n}>{n} ({n <= 3 ? 'low' : n <= 7 ? 'medium' : 'high'})</option>
+              ))}
+            </select>
+          </div>
+
+          {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
 
           <div className="pt-2">
             <Button 

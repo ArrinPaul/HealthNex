@@ -84,3 +84,88 @@ describe('real backend flows with real data', () => {
     expect(all.length).toBe(1);
   });
 });
+
+describe('signed-out community report list is a safe subset (F4-02)', () => {
+  test('rounds coordinates, hides address and photo info, cuts description; signed-in keeps full', async () => {
+    const { t, citizen } = await setup();
+    await t.run(async (ctx) => {
+      const u = (await ctx.db.query('users').first())!;
+      await ctx.db.insert('communityReports', {
+        userId: u._id, title: 'Dirty well', description: 'x'.repeat(300), category: 'water',
+        location: { latitude: 28.61394, longitude: 77.20902, address: '12 Some Street' },
+        severity: 3, status: 'open', upvotes: 0, downvotes: 0,
+        attachmentName: 'photo.jpg', attachmentMimeType: 'image/jpeg', attachmentSize: 10,
+        createdAt: Date.now(), updatedAt: Date.now(),
+      });
+    });
+    const [pub] = await t.query(api.communityReports.getReports, {});
+    expect(pub!.location).toEqual({ latitude: 28.6, longitude: 77.2 });
+    expect(pub!.description).toHaveLength(140);
+    expect(pub).not.toHaveProperty('attachmentName');
+    expect(pub!.hasAttachment).toBe(false);
+    const [priv] = await t.query(api.communityReports.getReports, { token: citizen });
+    expect(priv!.location.address).toBe('12 Some Street');
+    expect(priv!.description).toHaveLength(300);
+  });
+});
+
+describe('verifyUser and updateUserRole guard the current state (F11-03, F11-04)', () => {
+  async function world() {
+    const { t, admin } = await setup();
+    const ids = await t.run(async (ctx) => {
+      const base = { passwordHash: 'x', createdAt: Date.now(), isActive: true };
+      return {
+        pending: await ctx.db.insert('users', { ...base, email: 'p@example.org', name: 'P', role: 'public-user', requestedRole: 'health-worker', verificationStatus: 'pending' }),
+        approved: await ctx.db.insert('users', { ...base, email: 'h@example.org', name: 'H', role: 'health-worker', requestedRole: 'health-worker', verificationStatus: 'verified' }),
+        none: await ctx.db.insert('users', { ...base, email: 'n@example.org', name: 'N', role: 'public-user' }),
+        admin: (await ctx.db.query('users').collect()).find((u) => u.role === 'admin')!._id,
+      };
+    });
+    const role = (id: any) => t.run(async (ctx) => ((await ctx.db.get(id)) as any).role);
+    return { t, admin, ids, role };
+  }
+
+  test('rejecting an approved health worker sets the role back to public-user', async () => {
+    const { t, admin, ids, role } = await world();
+    await t.mutation(api.users.verifyUser, { token: admin, targetUserId: ids.approved, status: 'rejected' });
+    expect(await role(ids.approved)).toBe('public-user');
+  });
+
+  test('a rejected user cannot be re-approved; a user with no request cannot be approved or rejected', async () => {
+    const { t, admin, ids } = await world();
+    await t.mutation(api.users.verifyUser, { token: admin, targetUserId: ids.pending, status: 'rejected' });
+    await expect(t.mutation(api.users.verifyUser, { token: admin, targetUserId: ids.pending, status: 'verified' })).rejects.toThrow(/no pending request/);
+    await expect(t.mutation(api.users.verifyUser, { token: admin, targetUserId: ids.none, status: 'verified' })).rejects.toThrow(/no pending request/);
+    await expect(t.mutation(api.users.verifyUser, { token: admin, targetUserId: ids.none, status: 'rejected' })).rejects.toThrow(/no pending request/);
+  });
+
+  test('an admin cannot change their own role', async () => {
+    const { t, admin, ids } = await world();
+    await expect(t.mutation(api.users.updateUserRole, { token: admin, targetUserId: ids.admin, newRole: 'public-user' })).rejects.toThrow(/own role/);
+  });
+
+  test('the last active admin can never be demoted', async () => {
+    const { t, ids } = await world();
+    const other = await t.run(async (ctx) => ctx.db.insert('users', { passwordHash: 'x', createdAt: Date.now(), isActive: true, email: 'o@example.org', name: 'O', role: 'health-worker' }));
+    await expect(t.mutation(api.users.updateUserRole, { token: await mint(other, 'health-worker'), targetUserId: ids.admin, newRole: 'public-user' })).rejects.toThrow(/last remaining admin/);
+  });
+});
+
+describe('health records: everyone keeps their own, nobody reads another user\'s by id (F6-02)', () => {
+  test('a citizen saves and lists own records (vault); a health worker reads only own record by id; admin reads any', async () => {
+    const { t, citizen, admin } = await setup();
+    const hw = await t.run(async (ctx) => ctx.db.insert('users', { passwordHash: 'x', createdAt: Date.now(), isActive: true, email: 'w@example.org', name: 'W', role: 'health-worker' }));
+    const hwTok = await mint(hw, 'health-worker');
+    const citizenRec = await t.mutation(api.healthData.addHealthData, { token: citizen, type: 'symptom', data: {} });
+    expect((await t.query(api.healthData.getUserHealthData, { token: citizen })).length).toBe(1);
+    await expect(t.query(api.healthData.getHealthDataById, { token: citizen, id: citizenRec })).resolves.toBeTruthy();
+    const mine = await t.mutation(api.healthData.addHealthData, { token: hwTok, type: 'symptom', data: {} });
+    const other = await t.run(async (ctx) => {
+      const a = (await ctx.db.query('users').collect()).find((u) => u.role === 'admin')!._id;
+      return ctx.db.insert('healthData', { userId: a, type: 'symptom', data: {}, timestamp: Date.now() });
+    });
+    expect((await t.query(api.healthData.getHealthDataById, { token: hwTok, id: mine }))!._id).toBe(mine);
+    await expect(t.query(api.healthData.getHealthDataById, { token: hwTok, id: other })).rejects.toThrow(/Unauthorized/);
+    expect((await t.query(api.healthData.getHealthDataById, { token: admin, id: mine }))!._id).toBe(mine);
+  });
+});

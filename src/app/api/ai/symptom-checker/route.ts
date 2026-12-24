@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { readJsonBody } from '@/lib/safeJson';
 import { checkAiLimit } from "@/lib/aiLimit";
 import { privateJsonResponse } from "@/lib/apiResponse";
 
@@ -16,7 +17,8 @@ export async function POST(req: NextRequest) {
       return privateJsonResponse({ error: 'Too many requests. Please try again later.' }, { status: 429 });
     }
 
-    const body = await req.json().catch(() => null);
+    const parsedBody = await readJsonBody(req);
+    const body = parsedBody.data;
     if (!body || !Array.isArray(body.messages) || body.messages.length === 0) {
       return privateJsonResponse({ error: "Invalid request: messages array is required." }, { status: 400 });
     }

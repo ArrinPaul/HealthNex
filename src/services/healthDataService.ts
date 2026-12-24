@@ -57,8 +57,9 @@ export const useReportDisease = () => {
 };
 
 export const usePendingOutbreaks = () => {
-  const { token } = useAuth();
-  const data = useQuery(api.diseases.getPendingOutbreaks, token ? { token } : "skip");
+  const { token, user } = useAuth();
+  const isStaff = user?.role === 'admin' || user?.role === 'health-worker';
+  const data = useQuery(api.diseases.getPendingOutbreaks, token && isStaff ? { token } : "skip");
   return data || EMPTY_ARRAY;
 };
 

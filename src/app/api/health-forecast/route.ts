@@ -1,9 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { checkRateLimit, getClientIp, retryText } from '@/lib/rateLimit';
+import { readJsonBody } from '@/lib/safeJson';
 import { getGeminiModel, generateJSONResponse } from '@/lib/ai';
 
 export async function POST(request: NextRequest) {
   try {
-    const json = await request.json();
+    const limit = checkRateLimit(`health-forecast:${getClientIp(request)}`, 10, 60000);
+    if (!limit.allowed) {
+      return NextResponse.json({ error: `Too many requests. Please try again in ${retryText(limit.retryAfterMs)}.` }, { status: 429 });
+    }
+    const parsed = await readJsonBody(request);
+    if (parsed.error) return parsed.error;
+    const json = parsed.data;
     const { healthData } = json;
 
     if (!healthData || !Array.isArray(healthData)) {

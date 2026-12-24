@@ -33,6 +33,7 @@ export default defineSchema({
     bloodGroup: v.optional(v.string()),
     medicalConditions: v.optional(v.array(v.string())),
     occupation: v.optional(v.string()),
+    phone: v.optional(v.string()),
   }).index("by_email", ["email"])
     .index("by_verification_status", ["verificationStatus"]),
 
@@ -143,6 +144,7 @@ export default defineSchema({
     expiresAt: v.optional(v.number()),
     isActive: v.boolean(),
     source: v.union(v.literal("system"), v.literal("admin"), v.literal("ai_prediction")),
+    createdBy: v.optional(v.id("users")),
   }).index("by_type", ["type"])
     .index("by_severity", ["severity"])
     .index("by_active", ["isActive"])

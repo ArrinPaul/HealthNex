@@ -1,4 +1,5 @@
 import { NextRequest } from 'next/server';
+import { readJsonBody } from '@/lib/safeJson';
 import { getGeminiModel, generateJSONResponse } from '@/lib/ai';
 import { checkAiLimit } from '@/lib/aiLimit';
 import { privateJsonResponse } from '@/lib/apiResponse';
@@ -18,7 +19,9 @@ export async function POST(request: NextRequest) {
       return privateJsonResponse({ error: 'Too many requests. Please try again later.' }, { status: 429 });
     }
 
-    const body = await request.json();
+    const parsed = await readJsonBody(request);
+    if (parsed.error) return parsed.error;
+    const body = parsed.data;
     const { symptoms, location } = body;
 
     if (!symptoms || !Array.isArray(symptoms) || symptoms.length === 0) {

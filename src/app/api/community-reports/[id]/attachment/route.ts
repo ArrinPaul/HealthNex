@@ -52,7 +52,8 @@ export async function GET(
           { status: 403 }
         );
       }
-      if (msg.includes('Report not found')) {
+      // A malformed or non-report id fails Convex's id validator before the handler runs.
+      if (msg.includes('Report not found') || msg.includes('ArgumentValidationError') || msg.includes('does not match validator')) {
         return privateJsonResponse(
           { error: 'Report not found.' },
           { status: 404 }

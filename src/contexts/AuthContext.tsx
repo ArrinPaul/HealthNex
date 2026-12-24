@@ -26,6 +26,7 @@ export interface User {
   bloodGroup?: string;
   medicalConditions?: string[];
   occupation?: string;
+  phone?: string;
 }
 
 // Public users get immediate access to their (limited) feature set — no admin

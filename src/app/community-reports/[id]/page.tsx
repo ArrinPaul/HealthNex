@@ -16,7 +16,9 @@ export default function CommunityReportDetailPage() {
   const params = useParams();
   const router = useRouter();
   const { token, user } = useAuth();
-  const report = useQuery(api.communityReports.getReportById, { reportId: params.id as any });
+  // A malformed id would fail Convex's validator and crash the page; treat it as not found.
+  const idOk = typeof params.id === 'string' && /^[a-z0-9]{20,40}$/.test(params.id);
+  const report = useQuery(api.communityReports.getReportById, idOk ? { reportId: params.id as any, ...(token ? { token } : {}) } : 'skip');
 
   const [attachmentBlobUrl, setAttachmentBlobUrl] = useState<string | null>(null);
   const [attachmentLoading, setAttachmentLoading] = useState(false);
@@ -74,14 +76,14 @@ export default function CommunityReportDetailPage() {
     };
   }, [report?.hasAttachment, params.id, token]);
 
-  if (report === undefined) {
+  if (idOk && report === undefined) {
     return <div className="p-12 text-center text-muted-foreground">Loading report details...</div>;
   }
 
-  if (report === null) {
+  if (!idOk || !report) {
     return (
       <div className="p-12 text-center space-y-4">
-        <h2 className="text-2xl font-semibold">Report Not Found</h2>
+        <h2 className="text-2xl font-semibold">This report could not be found</h2>
         <Button onClick={() => router.back()}>Go Back</Button>
       </div>
     );

@@ -11,11 +11,13 @@ import ProtectedRoute from '@/components/layout/ProtectedRoute';
 import PasswordStrengthIndicator from '@/components/ui/PasswordStrengthIndicator';
 import { validatePassword } from '@/lib/passwordValidation';
 import { toast } from 'sonner';
+import { phoneError } from '../../../convex/lib/onboardingValidation';
 
 export default function ProfilePage() {
   const { user, refreshUser } = useAuth();
   const editing = true;
   const [loading, setLoading] = useState(false);
+  const [phoneErr, setPhoneErr] = useState('');
   
   const [formData, setFormData] = useState({
     name: user?.name || '',
@@ -34,11 +36,15 @@ export default function ProfilePage() {
         name: user.name || '',
         email: user.email || '',
         location: user.location || '',
+        phone: user.phone || '',
       }));
     }
   }, [user]);
 
   const handleSave = async () => {
+    const phoneProblem = formData.phone.trim() ? phoneError(formData.phone.trim()) : null;
+    setPhoneErr(phoneProblem || '');
+    if (phoneProblem) return;
     setLoading(true);
     
     if (formData.newPassword) {
@@ -64,6 +70,7 @@ export default function ProfilePage() {
         body: JSON.stringify({
           name: formData.name,
           location: formData.location,
+          phone: formData.phone.trim(),
           newPassword: formData.newPassword || undefined,
           currentPassword: formData.newPassword ? formData.currentPassword : undefined,
         })
@@ -122,7 +129,7 @@ export default function ProfilePage() {
             <div className="space-y-1.5"><Label htmlFor="name" className="text-sm font-medium">Full name</Label><Input id="name"  value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} className="h-11"  /></div>
             <div className="space-y-1.5"><Label htmlFor="email" className="text-sm font-medium">Email (cannot be changed)</Label><Input id="email" type="email" value={formData.email} disabled className="h-11" /></div>
             <div className="space-y-1.5"><Label htmlFor="location" className="text-sm font-medium">Location</Label><Input id="location" placeholder="Town or district (optional)" value={formData.location} onChange={(e) => setFormData({ ...formData, location: e.target.value })} className="h-11"  /></div>
-            <div className="space-y-1.5"><Label htmlFor="phone" className="text-sm font-medium">Phone number</Label><Input id="phone" type="tel" value={formData.phone} onChange={(e) => setFormData({ ...formData, phone: e.target.value })} className="h-11" placeholder="Optional" /></div>
+            <div className="space-y-1.5"><Label htmlFor="phone" className="text-sm font-medium">Phone number</Label><Input id="phone" type="tel" value={formData.phone} onChange={(e) => setFormData({ ...formData, phone: e.target.value })} className="h-11" placeholder="Optional" maxLength={20} aria-invalid={!!phoneErr} />{phoneErr && <p role="alert" className="text-sm text-destructive">{phoneErr}</p>}</div>
           </div>
         </section>
 

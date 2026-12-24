@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { checkRateLimit, getClientIp, retryText } from '@/lib/rateLimit';
+import { readJsonBody } from '@/lib/safeJson';
 import { GoogleGenerativeAI, SchemaType } from '@google/generative-ai';
 
 function sanitizeText(input: string, maxLen: number = 100): string {
@@ -11,7 +13,13 @@ function sanitizeText(input: string, maxLen: number = 100): string {
 
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json().catch(() => ({}));
+    const limit = checkRateLimit(`water-analyze:${getClientIp(request)}`, 10, 60000);
+    if (!limit.allowed) {
+      return NextResponse.json({ error: `Too many requests. Please try again in ${retryText(limit.retryAfterMs)}.` }, { status: 429 });
+    }
+    const parsed = await readJsonBody(request);
+    if (parsed.error) return parsed.error;
+    const body = parsed.data;
     const { location, coordinates, waterQuality, weather } = body;
 
     const safeLocation = sanitizeText(location, 100) || 'Unknown Location';

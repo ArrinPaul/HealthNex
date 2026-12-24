@@ -163,4 +163,21 @@ describe('Middleware Route Protection & Access Control (ROUTE-01, ROUTE-02)', ()
       expect(json.error).toContain('Forbidden');
     });
   });
+  describe('Staff-only API routes (F8-01, F9-02, F5-02, F9-06)', () => {
+    const tok = (role: string) => JWTService.generateToken({ userId: 'u-' + role, email: role + '@example.com', role: role as any });
+    const paths = ['/api/water-quality', '/api/water-quality/analyze', '/api/predict', '/api/health-forecast', '/api/ai/analyze-symptoms', '/api/ai/process-report'];
+
+    paths.forEach((path) => {
+      it(`${path}: 403 for public-user, allowed for health-worker and admin`, async () => {
+        expect((await middleware(createRequest(path, tok('public-user')))).status).toBe(403);
+        expect((await middleware(createRequest(path, tok('health-worker')))).status).toBe(200);
+        expect((await middleware(createRequest(path, tok('admin')))).status).toBe(200);
+      });
+    });
+
+    it('/api/ai/symptom-checker now needs sign-in', async () => {
+      expect((await middleware(createRequest('/api/ai/symptom-checker'))).status).toBe(401);
+      expect((await middleware(createRequest('/api/ai/symptom-checker', tok('public-user')))).status).toBe(200);
+    });
+  });
 });

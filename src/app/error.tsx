@@ -46,22 +46,8 @@ export default function Error({
           marginBottom: '16px',
           lineHeight: '1.6',
         }}>
-          We encountered an error while loading this page.
+          Something went wrong, please try again.
         </p>
-        {error.message && (
-          <p style={{
-            fontSize: '12px',
-            color: '#9ca3af',
-            marginBottom: '24px',
-            fontFamily: 'monospace',
-            padding: '12px',
-            backgroundColor: '#f3f4f6',
-            borderRadius: '6px',
-            wordBreak: 'break-word',
-          }}>
-            {error.message}
-          </p>
-        )}
         <button
           onClick={() => reset()}
           style={{

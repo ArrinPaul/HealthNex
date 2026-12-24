@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { checkRateLimit, getClientIp, retryText } from '@/lib/rateLimit';
 
 export const runtime = 'edge';
 
@@ -98,6 +99,10 @@ const hospitalCache = new Map<string, { at: number; body: any }>();
 
 export async function GET(request: NextRequest) {
   try {
+    const limit = checkRateLimit(`hospitals:${getClientIp(request)}`, 60, 60000);
+    if (!limit.allowed) {
+      return NextResponse.json({ error: `Too many requests. Please try again in ${retryText(limit.retryAfterMs)}.` }, { status: 429 });
+    }
     const { searchParams } = new URL(request.url);
     const lat = parseFloat(searchParams.get('lat') || '28.6139');
     const lng = parseFloat(searchParams.get('lng') || '77.2090');

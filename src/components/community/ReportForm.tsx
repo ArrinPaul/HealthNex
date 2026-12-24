@@ -12,6 +12,7 @@ import { Upload, Droplet, AlertCircle, MapPin, Loader2, X, Image as ImageIcon } 
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 
+const MAX_DESCRIPTION = 2000;
 const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024; // 5MB
 const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
@@ -22,10 +23,10 @@ export default function ReportForm() {
 
   const [locating, setLocating] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [descError, setDescError] = useState('');
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
 
   const [formData, setFormData] = useState({
-    name: '',
     location: '',
     issueType: 'water' as "water" | "health" | "outbreak" | "environmental" | "safety",
     description: ''
@@ -105,9 +106,14 @@ export default function ReportForm() {
     }
 
     if (!formData.description.trim()) {
-      toast.error('Missing Description', { description: 'Please provide a description of the issue.' });
+      setDescError('Please describe the issue');
       return;
     }
+    if (formData.description.trim().length > MAX_DESCRIPTION) {
+      setDescError(`Description is too long (max ${MAX_DESCRIPTION} characters)`);
+      return;
+    }
+    setDescError('');
 
     setSubmitting(true);
 
@@ -116,8 +122,10 @@ export default function ReportForm() {
       const lng = coords?.lng || 78.9629;
 
       const submitData = new FormData();
-      submitData.append('title', formData.issueType === 'water' ? 'Unsafe Water Source' : 'Health Issue');
-      submitData.append('description', formData.description);
+      const label = formData.issueType.charAt(0).toUpperCase() + formData.issueType.slice(1);
+      const firstWords = formData.description.trim().split(/\s+/).slice(0, 8).join(' ');
+      submitData.append('title', `${label}: ${firstWords}`.slice(0, 100));
+      submitData.append('description', formData.description.trim());
       submitData.append('category', formData.issueType);
       submitData.append('latitude', String(lat));
       submitData.append('longitude', String(lng));
@@ -148,7 +156,6 @@ export default function ReportForm() {
 
       // Reset form
       setFormData({
-        name: '',
         location: '',
         issueType: 'water',
         description: ''
@@ -172,20 +179,7 @@ export default function ReportForm() {
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid md:grid-cols-2 gap-4">
-            <div>
-              <Label htmlFor="name">{t('name')}</Label>
-              <Input
-                id="name"
-                name="name"
-                value={formData.name}
-                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                required
-                className="mt-1"
-                placeholder="Your name or Anonymous"
-              />
-            </div>
-
+          <div className="grid gap-4">
             <div>
               <div className="flex items-center justify-between">
                 <Label htmlFor="location">{t('location')}</Label>
@@ -250,10 +244,13 @@ export default function ReportForm() {
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
               required
+              maxLength={MAX_DESCRIPTION}
               className="mt-1"
               rows={5}
               placeholder="Describe the issue in detail."
             />
+            <p className="mt-1 text-xs text-muted-foreground">{formData.description.length}/{MAX_DESCRIPTION}</p>
+            {descError && <p role="alert" className="mt-1 text-sm text-destructive">{descError}</p>}
           </div>
 
           <div>

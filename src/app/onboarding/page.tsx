@@ -13,6 +13,8 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 
+import { dobError } from '../../../convex/lib/onboardingValidation';
+
 const INDIAN_STATES: Record<string, string[]> = {
   "Andhra Pradesh": ["Anantapur", "Chittoor", "East Godavari", "Guntur", "Krishna", "Kurnool", "Nellore", "Prakasam", "Srikakulam", "Visakhapatnam", "Vizianagaram", "West Godavari"],
   "Arunachal Pradesh": ["Tawang", "West Kameng", "East Kameng", "Papum Pare", "Lower Subansiri", "Upper Subansiri"],
@@ -121,8 +123,8 @@ export default function OnboardingPage() {
   const canProceed = () => {
     switch (step) {
       case 0: return !!form.state;
-      case 1: return !!form.dateOfBirth && !!form.gender;
-      case 2: return true; // optional, the server stores an empty occupation
+      case 1: return !dobError(form.dateOfBirth) && !!form.gender;
+      case 2: return form.occupation.trim().length <= 100 && form.medicalConditions.length <= 12;
       default: return true;
     }
   };
@@ -149,8 +151,8 @@ export default function OnboardingPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Failed to save');
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Could not save your profile, please try again.');
       toast.success('Profile completed!');
       await refreshUser();
       router.push('/dashboard');
@@ -243,8 +245,12 @@ export default function OnboardingPage() {
             value={form.dateOfBirth}
             onChange={e => setForm(f => ({ ...f, dateOfBirth: e.target.value }))}
             className="h-10 rounded-xl"
+            min="1900-01-01"
             max={new Date().toISOString().split('T')[0]}
           />
+          {form.dateOfBirth && dobError(form.dateOfBirth) && (
+            <p role="alert" className="text-sm text-destructive mt-1">{dobError(form.dateOfBirth)}</p>
+          )}
         </div>
 
         <div>
@@ -303,6 +309,7 @@ export default function OnboardingPage() {
           <Input
             placeholder="e.g. Student, Teacher, Farmer, Doctor"
             value={form.occupation}
+            maxLength={100}
             onChange={e => setForm(f => ({ ...f, occupation: e.target.value }))}
             className="h-10 rounded-xl"
           />

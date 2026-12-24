@@ -44,11 +44,16 @@ export async function GET(request: NextRequest) {
         bloodGroup: user.bloodGroup || null,
         medicalConditions: user.medicalConditions || [],
         occupation: user.occupation || null,
+        phone: user.phone || '',
       },
       token: JWTService.generateToken({ userId: user._id, email: user.email, role: user.role }, '15m')
     });
 
   } catch (error) {
+    // Session ended by a password change or a disabled account: the sign-in is over, not a server fault.
+    if (String((error as any)?.message ?? error).includes('Unauthorized')) {
+      return privateJsonResponse({ error: 'Session expired. Please sign in again.' }, { status: 401 });
+    }
     console.error('Session error:', error);
     return privateJsonResponse({ error: 'Internal server error' }, { status: 500 });
   }

@@ -112,7 +112,7 @@ export default function HealthReportsList() {
                         'secondary'
                       }
                     >
-                      Level {report.severity}
+                      {report.severity == null ? 'Not rated' : `Level ${report.severity}`}
                     </Badge>
                   </TableCell>
                   <TableCell className="pr-6">

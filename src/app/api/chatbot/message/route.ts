@@ -1,4 +1,5 @@
 import { NextRequest } from 'next/server';
+import { readJsonBody } from '@/lib/safeJson';
 import { ChatbotMessageSchema } from '@/lib/validations';
 import { privateJsonResponse, NO_STORE_CACHE_CONTROL } from '@/lib/apiResponse';
 import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
@@ -93,7 +94,9 @@ export async function POST(request: NextRequest) {
     if (!checkRateLimit(`chatbot:${getClientIp(request)}`, 20, 60000).allowed) {
       return privateJsonResponse({ error: 'Too many requests. Please try again later.' }, { status: 429 });
     }
-    const json = await request.json();
+    const parsedBody = await readJsonBody(request);
+    if (parsedBody.error) return parsedBody.error;
+    const json = parsedBody.data;
     const parsed = ChatbotMessageSchema.safeParse(json);
 
     if (!parsed.success) {

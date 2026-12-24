@@ -62,7 +62,13 @@ export async function POST(request: NextRequest) {
     const lngRaw = formData.get('longitude');
     const severityRaw = formData.get('severity');
 
-    const description = typeof descriptionRaw === 'string' ? descriptionRaw.trim().slice(0, 2000) : '';
+    const description = typeof descriptionRaw === 'string' ? descriptionRaw.trim() : '';
+    if (description.length > 2000) {
+      return privateJsonResponse(
+        { error: 'Description is too long (max 2000 characters).' },
+        { status: 400 }
+      );
+    }
     if (!description) {
       return privateJsonResponse(
         { error: 'Problem description is required.' },

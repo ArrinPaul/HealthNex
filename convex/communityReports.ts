@@ -13,6 +13,18 @@ import { verifyJWT } from "./lib/jwt";
 function sanitizeReport(report: any, callerId?: string) {
   if (!report) return null;
   const { attachmentStorageId, userId, ...safeReport } = report;
+  if (!callerId) {
+    // Signed-out view: coarse location (~10 km), no street address, short text, no photo details.
+    const { attachmentName, attachmentMimeType, attachmentSize, ...rest } = safeReport;
+    const round = (n: number) => Math.round(n * 10) / 10;
+    return {
+      ...rest,
+      description: String(rest.description ?? "").slice(0, 140),
+      location: rest.location && { latitude: round(rest.location.latitude), longitude: round(rest.location.longitude) },
+      hasAttachment: false,
+      isMine: false,
+    };
+  }
   return {
     ...safeReport,
     hasAttachment: Boolean(attachmentStorageId),
@@ -77,9 +89,9 @@ export const createReport = mutationWithAuth({
     } = args;
 
     // Direct callers skip the API route's checks, so the limits are enforced here too.
-    if (title.length > 200 || description.length > 5000 || location.address.length > 300
+    if (title.length > 200 || description.length > 2000 || location.address.length > 300
         || Math.abs(location.latitude) > 90 || Math.abs(location.longitude) > 180) {
-      throw new Error("Invalid report: title max 200, description max 5000, address max 300, valid coordinates");
+      throw new Error("Invalid report: title max 200, description max 2000, address max 300, valid coordinates");
     }
 
     // If an attachment is specified, verify that the storage object is not already linked to another entity

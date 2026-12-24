@@ -27,6 +27,7 @@ import { useMutation, useQuery } from 'convex/react';
 import { api } from '../../../convex/_generated/api';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
+import { friendlyError } from '@/lib/friendlyError';
 import { motion, AnimatePresence } from 'framer-motion';
 import { format } from 'date-fns';
 
@@ -39,6 +40,7 @@ export default function AlertBroadcastPage() {
   const allAlerts = useQuery(api.alerts.getAllAlerts);
   const [showAllAlerts, setShowAllAlerts] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [formError, setFormError] = useState('');
   const [deactivatingId, setDeactivatingId] = useState<string | null>(null);
   const [editingAlertId, setEditingAlertId] = useState<string | null>(null);
 
@@ -66,15 +68,27 @@ export default function AlertBroadcastPage() {
       toast.error("Sign in to send alerts");
       return;
     }
-    
+
+    const title = formData.title.trim();
+    const message = formData.message.trim();
+    const problem =
+      title.length < 3 || title.length > 100 ? 'Headline must be 3 to 100 characters' :
+      message.length < 3 || message.length > 1000 ? 'Message must be 3 to 1000 characters' :
+      !Number.isInteger(formData.radius) || formData.radius < 1 || formData.radius > 100 ? 'Area must be a whole number from 1 to 100 km' : '';
+    if (problem) {
+      setFormError(problem);
+      return;
+    }
+    setFormError('');
+
     setLoading(true);
     try {
       if (editingAlertId) {
         await (updateAlert as any)({
           token,
           alertId: editingAlertId,
-          title: formData.title,
-          message: formData.message,
+          title,
+          message,
           type: formData.type,
           severity: formData.severity,
           radius: formData.radius
@@ -84,8 +98,8 @@ export default function AlertBroadcastPage() {
       } else {
         await (broadcastAlert as any)({
           token,
-          title: formData.title,
-          message: formData.message,
+          title,
+          message,
           type: formData.type,
           severity: formData.severity,
           radius: formData.radius
@@ -94,7 +108,8 @@ export default function AlertBroadcastPage() {
       }
       setFormData({ title: '', message: '', type: 'health_alert', severity: 'medium', radius: 10 });
     } catch (error: any) {
-      toast.error("Could not send the alert", { description: error.message || "Please try again." });
+      setFormError(friendlyError(error, "Please try again."));
+      toast.error("Could not send the alert", { description: friendlyError(error, "Please try again.") });
     } finally {
       setLoading(false);
     }
@@ -107,7 +122,7 @@ export default function AlertBroadcastPage() {
       await (deactivateAlert as any)({ token, alertId });
       toast.success("Alert marked as resolved");
     } catch (error: any) {
-      toast.error("Could not resolve the alert", { description: error.message });
+      toast.error("Could not resolve the alert", { description: friendlyError(error, "Please try again.") });
     } finally {
       setDeactivatingId(null);
     }
@@ -207,7 +222,7 @@ export default function AlertBroadcastPage() {
                       value={formData.title}
                       onChange={(e) => setFormData({...formData, title: e.target.value})}
                       required
-                      maxLength={200}
+                      maxLength={100}
                       className="h-11 text-base md:text-sm"
                     />
                   </div>
@@ -220,7 +235,7 @@ export default function AlertBroadcastPage() {
                       value={formData.message}
                       onChange={(e) => setFormData({...formData, message: e.target.value})}
                       required
-                      maxLength={2000}
+                      maxLength={1000}
                       className="min-h-[120px] text-base md:text-sm resize-y"
                     />
                   </div>
@@ -234,7 +249,7 @@ export default function AlertBroadcastPage() {
                       id="radius"
                       type="range"
                       min="5"
-                      max="300"
+                      max="100"
                       step="5"
                       value={formData.radius}
                       onChange={(e) => setFormData({...formData, radius: Number(e.target.value)})}
@@ -242,6 +257,8 @@ export default function AlertBroadcastPage() {
                     />
                     <p className="text-sm text-muted-foreground">{getRadiusDescription(formData.radius)}</p>
                   </div>
+
+                  {formError && <p role="alert" className="text-sm text-destructive">{formError}</p>}
 
                   <div className="flex gap-3 pt-2">
                     {editingAlertId && (
@@ -321,7 +338,7 @@ export default function AlertBroadcastPage() {
                             message: alert.message,
                             type: alert.type as any,
                             severity: alert.severity as any,
-                            radius: alert.location?.radius || 10
+                            radius: Math.min(100, alert.location?.radius || 10)
                           });
                           toast.info(`Editing: ${alert.title}`);
                         }}

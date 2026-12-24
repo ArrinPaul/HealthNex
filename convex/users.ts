@@ -1,5 +1,6 @@
 import { mutation, query, internalMutation, internalQuery, action } from "./_generated/server";
 import { v } from "convex/values";
+import { onboardingError, phoneError, stripControl } from "./lib/onboardingValidation";
 import { mutationWithAuth, queryWithAuth } from "./lib/withAuth";
 import { ROLES, ROLE_HIERARCHY, VERIFICATION_STATUS, UserRole } from "./roles";
 import { internal } from "./_generated/api";
@@ -291,12 +292,26 @@ export const verifyUser = mutationWithAuth({
 
     if (!targetUser) throw new Error("Target user not found");
 
+    // Decide from the current state: approve only a pending request; reject a pending one or revoke an approved one.
+    const current = targetUser.verificationStatus;
+    if (status === VERIFICATION_STATUS.VERIFIED && current !== VERIFICATION_STATUS.PENDING) {
+      throw new Error("This user has no pending request to approve");
+    }
+    if (status === VERIFICATION_STATUS.REJECTED && current !== VERIFICATION_STATUS.PENDING && current !== VERIFICATION_STATUS.VERIFIED) {
+      throw new Error("This user has no pending request to reject");
+    }
+    if (targetUser.role === ROLES.ADMIN) {
+      throw new Error("An admin's access cannot be changed here");
+    }
+
     const patch: any = {
       verificationStatus: status,
     };
 
     if (status === VERIFICATION_STATUS.VERIFIED) {
       patch.role = targetUser.requestedRole || ROLES.PUBLIC_USER;
+    } else {
+      patch.role = ROLES.PUBLIC_USER;
     }
 
     await ctx.db.patch(targetUserId, patch);
@@ -354,6 +369,16 @@ export const updateUserRole = mutationWithAuth({
     const targetUser = await ctx.db.get(targetUserId);
 
     if (!currentUser || !targetUser) throw new Error("User not found");
+
+    if (userId === targetUserId) {
+      throw new Error("You cannot change your own role");
+    }
+    if (targetUser.role === ROLES.ADMIN && newRole !== ROLES.ADMIN) {
+      const admins = await ctx.db.query("users")
+        .filter((q: any) => q.and(q.eq(q.field("role"), ROLES.ADMIN), q.neq(q.field("isActive"), false)))
+        .take(2);
+      if (admins.length <= 1) throw new Error("The last remaining admin cannot be demoted");
+    }
 
     // Role Hierarchy check — Admin is the top tier and can modify anyone, including other admins.
     const currentUserLevel = ROLE_HIERARCHY[currentUser.role as UserRole] || 0;
@@ -570,6 +595,15 @@ export const completeOnboarding = mutationWithAuth({
     const user = await ctx.db.get(args.userId);
     if (!user) throw new Error("User not found");
 
+    const bad = onboardingError({
+      ...args,
+      latitude: args.location.latitude,
+      longitude: args.location.longitude,
+    });
+    if (bad) throw new Error(bad);
+    args.medicalConditions = args.medicalConditions.map(stripControl);
+    args.occupation = stripControl(args.occupation);
+
     await ctx.db.patch(args.userId, {
       onboardingCompleted: true,
       dateOfBirth: args.dateOfBirth,
@@ -592,9 +626,10 @@ export const updateProfile = mutationWithAuth({
     locationAddress: v.optional(v.string()),
     bloodGroup: v.optional(v.string()),
     occupation: v.optional(v.string()),
+    phone: v.optional(v.string()),
   },
   handler: async (ctx: any, args: any) => {
-    const { userId, name, locationAddress, bloodGroup, occupation } = args;
+    const { userId, name, locationAddress, bloodGroup, occupation, phone } = args;
     const user = await ctx.db.get(userId);
     if (!user) throw new Error("User not found");
 
@@ -624,6 +659,15 @@ export const updateProfile = mutationWithAuth({
 
     if (typeof occupation === "string") {
       patch.occupation = occupation.trim().slice(0, 100);
+    }
+
+    if (typeof phone === "string") {
+      const trimmedPhone = phone.trim();
+      if (trimmedPhone) {
+        const bad = phoneError(trimmedPhone);
+        if (bad) throw new Error(bad);
+      }
+      patch.phone = trimmedPhone;
     }
 
     // Critical Security Invariant: NEVER permit role, requestedRole, verificationStatus,

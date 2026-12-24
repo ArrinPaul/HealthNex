@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { readJsonBody } from '@/lib/safeJson';
 import { PredictionRequestSchema } from '@/lib/validations';
 import { getGeminiModel, generateJSONResponse } from '@/lib/ai';
 import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
@@ -11,10 +12,9 @@ export async function POST(request: NextRequest) {
     if (!checkRateLimit(`predict:${getClientIp(request)}`, 10, 60000).allowed) {
       return NextResponse.json({ error: 'Too many requests. Please try again later.' }, { status: 429 });
     }
-    const json = await request.json().catch(() => null);
-    if (!json || typeof json !== 'object') {
-      return NextResponse.json({ error: 'Invalid prediction request' }, { status: 400 });
-    }
+    const parsed = await readJsonBody(request);
+    if (parsed.error) return parsed.error;
+    const json = parsed.data;
     
     // Normalize payload to conform with Zod schema if it comes in flat format from client
     let normalizedPayload = json;

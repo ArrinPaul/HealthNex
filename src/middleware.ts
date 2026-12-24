@@ -22,7 +22,10 @@ const PROTECTED_ROUTES = [
 
 // API routes that require authentication
 const PROTECTED_API_PREFIX = '/api/';
-const PUBLIC_API_ROUTES = ['/api/auth/login', '/api/auth/register', '/api/health', '/api/ready', '/api/cron/scrape-diseases', '/api/ai/symptom-checker', '/api/support/ticket'];
+const PUBLIC_API_ROUTES = ['/api/auth/login', '/api/auth/register', '/api/health', '/api/ready', '/api/cron/scrape-diseases', '/api/support/ticket'];
+
+// Staff-only API routes (admin and health-worker), same rule as the STAFF_ONLY_ROUTES pages.
+const STAFF_ONLY_API = ['/api/water-quality', '/api/predict', '/api/health-forecast', '/api/ai/analyze-symptoms', '/api/ai/process-report'];
 
 // One implementation of signature, expiry and issued-at checks, shared with Convex (it used to be copied here).
 async function verifyToken(token: string): Promise<{ valid: boolean; payload?: any }> {
@@ -99,6 +102,14 @@ export async function middleware(request: NextRequest) {
               'Pragma': 'no-cache',
             }
           }
+        );
+      }
+
+      const role = tokenResult.payload?.role;
+      if (STAFF_ONLY_API.some(r => pathname === r || pathname.startsWith(r + '/')) && role !== 'admin' && role !== 'health-worker') {
+        return NextResponse.json(
+          { error: 'Forbidden: staff access required' },
+          { status: 403, headers: { 'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate', 'Pragma': 'no-cache' } }
         );
       }
 
