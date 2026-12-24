@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Upload, Droplet, AlertCircle, MapPin, Loader2, X, Image as ImageIcon } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
+import { ensureOnline } from '@/lib/offline';
 
 const MAX_DESCRIPTION = 2000;
 const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024; // 5MB
@@ -114,6 +115,7 @@ export default function ReportForm() {
       return;
     }
     setDescError('');
+    if (!ensureOnline()) return;
 
     setSubmitting(true);
 

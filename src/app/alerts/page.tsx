@@ -28,8 +28,19 @@ import { api } from '../../../convex/_generated/api';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { friendlyError } from '@/lib/friendlyError';
+import { ensureOnline } from '@/lib/offline';
 import { motion, AnimatePresence } from 'framer-motion';
 import { format } from 'date-fns';
+
+// Arrow keys move the selection inside a radiogroup (roving tabindex: only the selected radio is a tab stop).
+function onRadioKeys(e: React.KeyboardEvent<HTMLDivElement>, ids: string[], current: string, pick: (id: string) => void) {
+  const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+  if (!step) return;
+  e.preventDefault();
+  const next = ids[(ids.indexOf(current) + step + ids.length) % ids.length];
+  pick(next);
+  (e.currentTarget.querySelector(`[data-id="${next}"]`) as HTMLElement | null)?.focus();
+}
 
 export default function AlertBroadcastPage() {
   const { token } = useAuth();
@@ -80,6 +91,7 @@ export default function AlertBroadcastPage() {
       return;
     }
     setFormError('');
+    if (!ensureOnline()) return;
 
     setLoading(true);
     try {
@@ -167,7 +179,7 @@ export default function AlertBroadcastPage() {
                 <form onSubmit={handleSubmit} className="space-y-6">
                   <fieldset className="space-y-2">
                     <legend className="text-sm font-medium text-foreground mb-2">Type</legend>
-                    <div role="radiogroup" aria-label="Alert type" className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <div role="radiogroup" aria-label="Alert type" className="grid grid-cols-2 sm:grid-cols-4 gap-2" onKeyDown={(e) => onRadioKeys(e, alertTypes.map(t => t.id), formData.type, (id) => setFormData({ ...formData, type: id as any }))}>
                       {alertTypes.map(t => {
                         const isSelected = formData.type === t.id;
                         const Icon = t.icon;
@@ -177,6 +189,8 @@ export default function AlertBroadcastPage() {
                             type="button"
                             role="radio"
                             aria-checked={isSelected}
+                            data-id={t.id}
+                            tabIndex={isSelected ? 0 : -1}
                             onClick={() => setFormData({ ...formData, type: t.id as any })}
                             className={`h-12 px-3 rounded-lg border text-sm flex items-center justify-center gap-2 transition-colors ${
                               isSelected ? 'border-primary bg-primary/5 text-foreground font-medium' : 'border-border text-muted-foreground hover:bg-accent hover:text-foreground'
@@ -192,7 +206,7 @@ export default function AlertBroadcastPage() {
 
                   <fieldset className="space-y-2">
                     <legend className="text-sm font-medium text-foreground mb-2">Severity</legend>
-                    <div role="radiogroup" aria-label="Severity" className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <div role="radiogroup" aria-label="Severity" className="grid grid-cols-2 sm:grid-cols-4 gap-2" onKeyDown={(e) => onRadioKeys(e, severityLevels.map(l => l.id), formData.severity, (id) => setFormData({ ...formData, severity: id as any }))}>
                       {severityLevels.map(l => {
                         const isSelected = formData.severity === l.id;
                         return (
@@ -201,6 +215,8 @@ export default function AlertBroadcastPage() {
                             type="button"
                             role="radio"
                             aria-checked={isSelected}
+                            data-id={l.id}
+                            tabIndex={isSelected ? 0 : -1}
                             onClick={() => setFormData({ ...formData, severity: l.id as any })}
                             className={`h-11 px-3 rounded-lg border text-sm flex items-center justify-center gap-2 transition-colors ${
                               isSelected ? 'border-foreground bg-accent text-foreground font-medium' : 'border-border text-muted-foreground hover:bg-accent hover:text-foreground'
@@ -313,7 +329,7 @@ export default function AlertBroadcastPage() {
 
             <ul className="divide-y divide-border border-y border-border">
               {alertsToDisplay?.map((alert) => (
-                <li key={alert._id} className={`py-4 space-y-2 ${!alert.isActive ? 'opacity-70' : ''}`}>
+                <li key={alert._id} className={`min-w-0 py-4 space-y-2 ${!alert.isActive ? 'opacity-70' : ''}`}>
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-start gap-3 min-w-0">
                       <span className={`mt-2 w-2 h-2 rounded-full shrink-0 ${alert.isActive ? dotFor(alert.severity) : 'bg-muted-foreground/40'}`} aria-hidden />
@@ -329,7 +345,7 @@ export default function AlertBroadcastPage() {
                         type="button"
                         variant="ghost"
                         size="icon"
-                        className="size-9"
+                        className="size-9 max-md:size-11"
                         aria-label={`Edit alert: ${alert.title}`}
                         onClick={() => {
                           setEditingAlertId(alert._id);
@@ -350,7 +366,7 @@ export default function AlertBroadcastPage() {
                           type="button"
                           variant="ghost"
                           size="icon"
-                          className="size-9"
+                          className="size-9 max-md:size-11"
                           aria-label={`Mark resolved: ${alert.title}`}
                           onClick={() => handleDeactivate(alert._id)}
                           disabled={deactivatingId === alert._id}
@@ -360,7 +376,7 @@ export default function AlertBroadcastPage() {
                       )}
                     </div>
                   </div>
-                  <p className="text-sm text-muted-foreground leading-relaxed pl-5">{alert.message}</p>
+                  <p className="text-sm text-muted-foreground leading-relaxed pl-5 break-words">{alert.message}</p>
                   <p className="text-sm text-muted-foreground pl-5 tabular-nums">
                     {typeLabel(alert.type)} · {alert.location?.radius || 0} km · {format(alert.createdAt, 'd MMM, HH:mm')}
                   </p>

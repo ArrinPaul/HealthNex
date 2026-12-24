@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from "./ui/dialog";
 import { X, Send, Bot, User, Activity, AlertCircle, CheckCircle2 } from "lucide-react";
 import { Button } from "./ui/button";
 import { useMutation } from "convex/react";
@@ -93,26 +93,20 @@ export default function SymptomCheckerModal({ isOpen, onClose, onComplete, force
     }
   };
 
-  if (!isOpen) return null;
-
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-background/80 backdrop-blur-sm">
-      <motion.div 
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        exit={{ opacity: 0, scale: 0.95 }}
-        className="w-full max-w-lg bg-card border border-border shadow-2xl rounded-2xl overflow-hidden flex flex-col max-h-[85vh]"
-      >
+    <Dialog open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}>
+      <DialogContent showCloseButton={false} className="w-full max-w-lg bg-card border border-border shadow-2xl rounded-2xl overflow-hidden flex flex-col gap-0 p-0 max-h-[85vh]">
+        <DialogDescription className="sr-only">Describe your symptoms and the assistant suggests what to discuss with a doctor.</DialogDescription>
         <div className="flex items-center justify-between p-4 border-b border-border bg-secondary/30">
           <div className="flex items-center gap-2">
             <Activity className="w-5 h-5 text-primary" />
-            <h2 className="font-semibold">AI Symptom Assessor</h2>
+            <DialogTitle className="font-semibold">AI Symptom Assessor</DialogTitle>
           </div>
           <button
             onClick={onClose}
             aria-label={forceOnboarding ? "Skip symptom check" : "Close"}
             title={forceOnboarding ? "Skip for now" : "Close"}
-            className="p-1.5 rounded-lg hover:bg-secondary text-muted-foreground transition-colors"
+            className="p-1.5 max-md:p-3 rounded-lg hover:bg-secondary text-muted-foreground transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -174,7 +168,7 @@ export default function SymptomCheckerModal({ isOpen, onClose, onComplete, force
                   }`}>
                     {msg.role === "assistant" ? <Bot className="w-4 h-4" /> : <User className="w-4 h-4" />}
                   </div>
-                  <div className={`p-3 rounded-xl text-sm shadow-sm ${
+                  <div className={`p-3 rounded-xl text-sm shadow-sm min-w-0 break-words ${
  msg.role === "assistant" ? "bg-secondary/40 border border-border/40 text-foreground" : "bg-primary text-primary-foreground"
                   }`}>
                     {msg.content}
@@ -210,7 +204,7 @@ export default function SymptomCheckerModal({ isOpen, onClose, onComplete, force
             </form>
           </>
         )}
-      </motion.div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }

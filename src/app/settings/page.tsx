@@ -40,10 +40,11 @@ export default function SettingsPage() {
           <h2 className="text-base font-semibold pb-2 border-b">Display</h2>
           <div className="divide-y">
           <div className="flex items-center justify-between gap-4 py-4">
-            <div className="min-w-0"><p className="text-base font-medium">Theme</p><p className="text-sm text-muted-foreground">Light or dark</p></div>
-            <div className="flex gap-2 shrink-0" role="group" aria-label="Theme">
+            <div className="min-w-0"><p className="text-base font-medium">Theme</p><p className="text-sm text-muted-foreground">Light, dark or match your device</p></div>
+            <div className="flex flex-wrap justify-end gap-2" role="group" aria-label="Theme">
               <Button size="sm" variant={theme === 'light' ? 'default' : 'outline'} aria-pressed={theme === 'light'} onClick={() => setTheme('light')}><Sun className="w-4 h-4" /> Light</Button>
               <Button size="sm" variant={theme === 'dark' ? 'default' : 'outline'} aria-pressed={theme === 'dark'} onClick={() => setTheme('dark')}><Moon className="w-4 h-4" /> Dark</Button>
+              <Button size="sm" variant={theme === 'system' ? 'default' : 'outline'} aria-pressed={theme === 'system'} onClick={() => setTheme('system')}>System</Button>
             </div>
           </div>
           <div className="flex items-center justify-between gap-4 py-4">

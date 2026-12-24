@@ -70,7 +70,8 @@ function NavContent({
   return (
     <div className="flex flex-col h-full transition-all duration-300 overflow-hidden">
       {/* Scrollable menu links */}
-      <div className="flex-1 overflow-y-auto px-3 py-3 scrollbar-none space-y-1">
+      <div className="relative flex-1 min-h-0">
+      <div className="h-full overflow-y-auto px-3 py-2 [scrollbar-width:thin] space-y-0.5">
         {!isCollapsed && (
           <div className="px-3 mb-2">
             <div className="text-xs font-semibold text-muted-foreground">Menu</div>
@@ -94,7 +95,7 @@ function NavContent({
  isActive
  ? 'bg-secondary text-foreground font-medium border border-transparent'
  : 'text-muted-foreground hover:bg-secondary/60 hover:text-foreground border border-transparent'
- } ${isCollapsed ? 'justify-center w-9 h-9 p-0 mx-auto' : 'px-3 py-2'}`}
+ } ${isCollapsed ? 'justify-center w-9 h-9 p-0 mx-auto' : 'px-3 py-1.5'}`}
             >
               {isActive && (
                 <div 
@@ -128,9 +129,12 @@ function NavContent({
           );
         })}
       </div>
+      {/* Fade cue: more links below */}
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-6 bg-gradient-to-t from-background to-transparent" />
+      </div>
 
       {/* Fixed bottom controls */}
-      <div className="mt-auto flex flex-col gap-0.5 px-3 py-3 border-t border-border/30 w-full shrink-0 ">
+      <div className="mt-auto flex flex-col gap-0.5 px-3 py-2 border-t border-border/30 w-full shrink-0 ">
         {!isCollapsed && (
           <div className="px-3 mb-1.5">
             <div className="text-xs font-semibold text-muted-foreground">Account</div>
@@ -150,7 +154,7 @@ function NavContent({
  isActive
  ? 'bg-secondary text-foreground border border-transparent'
  : 'text-muted-foreground border border-transparent hover:bg-secondary/40 hover:text-foreground'
- } ${isCollapsed ? 'justify-center w-9 h-9 p-0 mx-auto' : 'px-3 py-2'}`}
+ } ${isCollapsed ? 'justify-center w-9 h-9 p-0 mx-auto' : 'px-3 py-1.5'}`}
             >
               {isActive && (
                 <div 
@@ -209,6 +213,7 @@ function NavContent({
                 size="icon"
                 className="w-9 h-9 text-muted-foreground hover:text-rose-500 hover:bg-rose-500/10 rounded-lg border border-transparent hover:border-rose-500/20 transition-all"
                 title="Sign out"
+                aria-label="Sign out"
               >
                 <LogOut className="w-3.5 h-3.5" />
               </Button>
@@ -238,7 +243,7 @@ export default function Navigation({
         
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>
-            <Button variant="ghost" size="icon" className="h-8 w-8 border border-border/40 hover:bg-secondary/60 transition-all">
+            <Button variant="ghost" size="icon" aria-label="Open menu" className="h-11 w-11 border border-border/40 hover:bg-secondary/60 transition-all">
               <Menu className="w-4 h-4" />
             </Button>
           </SheetTrigger>
@@ -252,7 +257,7 @@ export default function Navigation({
       </div>
 
       {/* Desktop Fixed Sidebar */}
-      <aside className={`hidden lg:flex fixed left-0 top-0 bottom-0 bg-gradient-to-b from-background/90 to-background/70 backdrop-blur-xl border-r border-border/30 flex-col z-40 transition-all duration-300 ${isCollapsed ? 'w-[60px]' : 'w-56'}`}>
+      <aside className={`hidden lg:flex fixed left-0 top-0 bottom-[var(--cookie-h,0px)] bg-gradient-to-b from-background/90 to-background/70 backdrop-blur-xl border-r border-border/30 flex-col z-40 transition-all duration-300 ${isCollapsed ? 'w-[60px]' : 'w-56'}`}>
         {/* Header with Logo */}
         <div className={`px-3 py-3 border-b border-border/30 flex items-center relative ${isCollapsed ? 'justify-center' : 'justify-between'}`}>
           {!isCollapsed ? (
@@ -269,6 +274,7 @@ export default function Navigation({
             variant="ghost" 
             size="icon" 
             onClick={() => setIsCollapsed(!isCollapsed)}
+            aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             className={`absolute -right-3 top-12 bg-card border border-border/60 w-6 h-6 rounded-full shadow-sm z-50 hover:bg-primary hover:text-primary-foreground transition-all duration-300 ${isCollapsed ? 'rotate-180' : ''}`}
           >
             <ChevronRight className="w-3 h-3" />

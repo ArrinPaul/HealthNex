@@ -8,7 +8,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { motion, AnimatePresence } from 'framer-motion';
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { 
   BookOpen, 
   FileText, 
@@ -358,19 +358,15 @@ When a vector-borne or waterborne outbreak is confirmed in your district, execut
         </ul>
 
         {/* Interactive Lesson Overlay Modal */}
-        <AnimatePresence>
+        <Dialog open={!!selectedModule} onOpenChange={(open) => { if (!open) setSelectedModule(null); }}>
           {selectedModule && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-              <motion.div
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                className="bg-card border border-border rounded-3xl w-full max-w-4xl max-h-[85vh] overflow-hidden flex flex-col shadow-2xl relative text-left"
-              >
+              <DialogContent showCloseButton={false} className="bg-card border border-border rounded-3xl w-full max-w-4xl sm:max-w-4xl max-h-[85vh] overflow-hidden flex flex-col gap-0 p-0 shadow-2xl relative text-left">
+                <DialogDescription className="sr-only">Lesson: {selectedModule.title}</DialogDescription>
                 {/* Modal Close Button */}
                 <button
                   onClick={() => setSelectedModule(null)}
-                  className="absolute top-4 right-4 text-muted-foreground hover:text-foreground p-1 rounded-full bg-secondary hover:bg-secondary/80 border border-border transition-all"
+                  aria-label="Close lesson"
+                  className="absolute top-4 right-4 text-muted-foreground hover:text-foreground p-1 max-md:p-3 rounded-full bg-secondary hover:bg-secondary/80 border border-border transition-all"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -381,7 +377,7 @@ When a vector-borne or waterborne outbreak is confirmed in your district, execut
                     <selectedModule.icon className="w-5 h-5" />
                   </div>
                   <div>
-                    <h3 className="text-base font-semibold text-foreground leading-none">{selectedModule.title}</h3>
+                    <DialogTitle className="text-base font-semibold text-foreground leading-tight break-words">{selectedModule.title}</DialogTitle>
                     <p className="text-xs text-muted-foreground mt-1 ">{selectedModule.type} • {selectedModule.duration}</p>
                   </div>
                 </div>
@@ -570,10 +566,9 @@ When a vector-borne or waterborne outbreak is confirmed in your district, execut
                     </div>
                   );
                 })()}
-              </motion.div>
-            </div>
+              </DialogContent>
           )}
-        </AnimatePresence>
+        </Dialog>
       </div>
     </ProtectedRoute>
   );

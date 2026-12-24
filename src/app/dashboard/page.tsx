@@ -315,7 +315,8 @@ export default function DashboardPage() {
     "For example: cases in Delhi"
   ]);
 
-  const terminalEndRef = useRef<HTMLDivElement>(null);
+  const terminalBoxRef = useRef<HTMLDivElement>(null);
+  const [terminalScrollTick, setTerminalScrollTick] = useState(0);
   const diseaseData = useDiseaseData();
   const pendingOutbreaks = usePendingOutbreaks();
   const approvePending = useApprovePending();
@@ -355,10 +356,9 @@ export default function DashboardPage() {
   }, [diseaseData]);
 
   useEffect(() => {
-    if (terminalEndRef.current) {
-      terminalEndRef.current.scrollIntoView({ behavior: 'smooth' });
-    }
-  }, [terminalLogs]);
+    const box = terminalBoxRef.current;
+    if (box && terminalScrollTick > 0) box.scrollTop = box.scrollHeight;
+  }, [terminalScrollTick]);
 
   // Filters calculation
   const getFilteredOutbreaks = () => {
@@ -376,12 +376,13 @@ export default function DashboardPage() {
 
   // Dynamic calculations feeding subcomponents
   const getDynamicStats = () => {
-    const totalCases = outbreaks.reduce((sum, h) => sum + h.cases, 0);
-    const activeAlerts = outbreaks.filter(h => h.severity === "critical" || h.severity === "high").length;
-    const aiInsightsCount = outbreaks.filter(h => h.severity === "critical").length;
+    const filtered = getFilteredOutbreaks();
+    const totalCases = filtered.reduce((sum, h) => sum + h.cases, 0);
+    const activeAlerts = filtered.filter(h => h.severity === "critical" || h.severity === "high").length;
+    const aiInsightsCount = filtered.filter(h => h.severity === "critical").length;
     
     // Nodes calculation accounts for active scanners toggled online
-    let baseNodesCount = outbreaks.length;
+    let baseNodesCount = filtered.length;
     if (acousticScanner) baseNodesCount += 4;
     if (ocrScanner) baseNodesCount += 4;
     if (heatmapInterpolation) baseNodesCount += 5;
@@ -690,6 +691,7 @@ export default function DashboardPage() {
         response = `Unknown Directive: '${primaryCmd}'. Type 'help' for instructions.`;
     }
 
+    setTerminalScrollTick(t => t + 1);
     setTerminalLogs(prev => [...prev, `> ${terminalInput}`, response]);
     setTerminalInput("");
   };
@@ -736,8 +738,8 @@ export default function DashboardPage() {
             </p>
             <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
               <span className="flex items-center gap-2"><span className="live-dot" aria-hidden />Updates in real time</span>
-              <span><span className="font-medium text-foreground tabular-nums">{outbreaks.length}</span> case records</span>
-              <span><span className="font-medium text-foreground tabular-nums">{outbreaks.filter(h => h.severity === 'critical' || h.severity === 'high').length}</span> critical or high</span>
+              <span><span className="font-medium text-foreground tabular-nums">{getFilteredOutbreaks().length}</span> case records</span>
+              <span><span className="font-medium text-foreground tabular-nums">{getFilteredOutbreaks().filter(h => h.severity === 'critical' || h.severity === 'high').length}</span> critical or high</span>
             </p>
           </div>
 
@@ -1242,13 +1244,12 @@ export default function DashboardPage() {
                 </div>
                 
                 <div className="flex-1 bg-secondary/40 rounded-xl border border-border p-4 font-mono text-xs text-muted-foreground flex flex-col justify-between h-[160px]">
-                  <div className="overflow-y-auto space-y-1.5 max-h-[140px] pr-1 scrollbar-thin">
+                  <div ref={terminalBoxRef} className="overflow-y-auto space-y-1.5 max-h-[140px] pr-1 scrollbar-thin">
                     {terminalLogs.map((log, i) => (
                       <div key={i} className="whitespace-pre-wrap leading-relaxed">
                         {log}
                       </div>
                     ))}
-                    <div ref={terminalEndRef} />
                   </div>
                   
                   <form onSubmit={handleTerminalSubmit} className="mt-3 pt-3 border-t border-border/40 flex items-center gap-2">

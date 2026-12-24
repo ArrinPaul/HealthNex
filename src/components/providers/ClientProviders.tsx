@@ -37,7 +37,7 @@ export default function ClientProviders({ children }: { children: any }) {
           </AppLayout>
           <Suspense fallback={null}><LegalDialog /></Suspense>
           <CookieNotice />
-          <Toaster position="top-right" richColors closeButton />
+          <Toaster position="bottom-right" offset="calc(var(--cookie-h, 0px) + 16px)" mobileOffset="calc(var(--cookie-h, 0px) + 16px)" richColors closeButton />
         </AuthProvider>
       </SettingsProvider>
     </ConvexClientProvider>

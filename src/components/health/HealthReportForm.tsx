@@ -12,6 +12,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useMutation } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import { toast } from 'sonner';
+import { ensureOnline } from '@/lib/offline';
 import { friendlyError } from '@/lib/friendlyError';
 import { cleanHealthData, commonHealthError, MAX_NOTES } from '../../../convex/lib/healthValidation';
 
@@ -119,6 +120,7 @@ export default function HealthReportForm() {
       return;
     }
     setError('');
+    if (!ensureOnline()) return;
 
     setLoading(true);
     try {

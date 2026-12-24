@@ -11,6 +11,7 @@ import ProtectedRoute from '@/components/layout/ProtectedRoute';
 import PasswordStrengthIndicator from '@/components/ui/PasswordStrengthIndicator';
 import { validatePassword } from '@/lib/passwordValidation';
 import { toast } from 'sonner';
+import { ensureOnline } from '@/lib/offline';
 import { phoneError } from '../../../convex/lib/onboardingValidation';
 
 export default function ProfilePage() {
@@ -45,6 +46,7 @@ export default function ProfilePage() {
     const phoneProblem = formData.phone.trim() ? phoneError(formData.phone.trim()) : null;
     setPhoneErr(phoneProblem || '');
     if (phoneProblem) return;
+    if (!ensureOnline()) return;
     setLoading(true);
     
     if (formData.newPassword) {
@@ -113,8 +115,8 @@ export default function ProfilePage() {
     <ProtectedRoute>
       <div className="space-y-8 max-w-5xl">
         <header className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">{user?.name}</h1>
+          <div className="min-w-0">
+            <h1 className="text-2xl font-semibold tracking-tight break-words">{user?.name}</h1>
             <p className="text-sm text-muted-foreground mt-1 flex items-center gap-2 flex-wrap">{user?.email} {getRoleBadge()}</p>
           </div>
           <div className="flex gap-2">

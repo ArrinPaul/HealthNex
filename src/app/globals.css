@@ -28,6 +28,8 @@
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
   
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-border: var(--border);
@@ -190,8 +192,13 @@
     @apply bg-background text-foreground antialiased font-sans;
     font-size: calc(1rem * var(--font-scale));
     min-height: 100vh;
+    padding-bottom: var(--cookie-h, 0px); /* keep content above the cookie notice */
     transition: background-color 250ms ease, color 250ms ease;
   }
+
+  /* Long unbroken user text wraps instead of widening the page; tables keep normal wrapping. */
+  main { overflow-wrap: anywhere; }
+  main table { overflow-wrap: normal; }
 
   h1, h2, h3, h4, h5, h6 {
     @apply font-display tracking-tight font-semibold;

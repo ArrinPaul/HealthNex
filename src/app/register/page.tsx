@@ -14,6 +14,7 @@ import { PasswordInput } from '@/components/ui/PasswordInput';
 import PasswordStrengthIndicator from '@/components/ui/PasswordStrengthIndicator';
 import { validatePassword } from '@/lib/passwordValidation';
 import { toast } from 'sonner';
+import { validateAccountStep } from '@/lib/registerValidation';
 
 export default function RegisterPage() {
   const [step, setStep] = useState(1);
@@ -29,18 +30,28 @@ export default function RegisterPage() {
   const { register } = useAuth();
   const router = useRouter();
 
+  const [formError, setFormError] = useState<string | null>(null);
+
   const handleNext = () => {
+    if (step === 1) {
+      const problem = validateAccountStep(name, email);
+      setFormError(problem);
+      if (problem) return;
+    }
     if (step === 2 && role === 'health-worker') {
       setStep(3);
     } else {
       setStep(step + 1);
     }
   };
-  const handleBack = () => setStep(step - 1);
+  const handleBack = () => { setFormError(null); setStep(step - 1); };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+    // Enter on step 1 (or step 2 for health workers) moves to the next step instead of submitting.
+    if (step === 1 || (step === 2 && role === 'health-worker')) { handleNext(); return; }
+    setFormError(null);
+
     if (role === 'health-worker' && !verificationFile) {
       toast.error('Verification credentials required', { description: 'Please upload verification documents for Health Professional registration.' });
       return;
@@ -75,7 +86,9 @@ export default function RegisterPage() {
       router.push('/education');
     } catch (error: any) {
       console.error('Registration failed:', error);
-      toast.error('Registration Failed', { description: error?.message || 'Could not create account. Please try again.' });
+      const msg = error?.message || 'Could not create account. Please try again.';
+      setFormError(msg);
+      toast.error('Registration Failed', { description: msg });
     } finally {
       setLoading(false);
     }
@@ -141,6 +154,7 @@ export default function RegisterPage() {
                     />
                   </div>
                   <div className="pt-2">
+                    {formError && <p role="alert" className="mb-3 text-sm text-destructive">{formError}</p>}
                     <Button type="button" onClick={handleNext} className="h-11 w-full text-sm">
                       Continue
                     </Button>
@@ -225,6 +239,7 @@ export default function RegisterPage() {
                     </div>
                   </div>
 
+                  {formError && <p role="alert" className="text-sm text-destructive break-words">{formError}</p>}
                   <div className="flex items-center justify-between gap-4 pt-3 border-t border-border/50">
                     <button type="button" onClick={handleBack} className="text-sm text-muted-foreground hover:text-foreground transition-colors">
                       Back
@@ -283,6 +298,7 @@ export default function RegisterPage() {
                     </div>
                   </div>
 
+ {formError && <p role="alert" className="text-sm text-destructive break-words">{formError}</p>}
                   <div className="flex items-center justify-between gap-4 pt-3 border-t border-border/50">
                     <button type="button" onClick={handleBack} className="text-sm text-muted-foreground hover:text-foreground transition-colors">
                       Back

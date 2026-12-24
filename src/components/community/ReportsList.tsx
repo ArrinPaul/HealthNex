@@ -30,7 +30,7 @@ export default function ReportsList({ personalOnly = false }: { personalOnly?: b
       <CardContent>
         <div className="space-y-4">
           {reports?.map((report: any) => (
-            <Link key={report._id} href={`/community-reports/${report._id}`}>
+            <Link key={report._id} href={`/community-reports/${report._id}`} className="block min-w-0">
               <Card className="backdrop-blur-xl bg-[var(--surface-1)]/70 border border-[var(--border-soft)] hover:border-primary/40 transition-all cursor-pointer group mb-4">
                 <CardContent className="pt-6">
                   <div className="flex items-start gap-4">
@@ -44,13 +44,13 @@ export default function ReportsList({ personalOnly = false }: { personalOnly?: b
                       )}
                     </div>
 
-                    <div className="flex-1">
+                    <div className="flex-1 min-w-0">
                       <div className="flex items-start justify-between gap-4 mb-2">
-                        <div>
+                        <div className="min-w-0">
                           <h3 className="font-semibold group-hover:text-primary transition-colors">
                             {report.category === 'water' ? t('unsafeWaterSource') : t('healthIssue')}
                           </h3>
-                          <p className="text-sm text-muted-foreground mt-1">
+                          <p className="text-sm text-muted-foreground mt-1 break-words">
                             Reported • {report.location?.address}
                           </p>
                         </div>
@@ -65,7 +65,7 @@ export default function ReportsList({ personalOnly = false }: { personalOnly?: b
                         </Badge>
                       </div>
 
-                      <p className="text-muted-foreground mb-3 line-clamp-2">{report.description}</p>
+                      <p className="text-muted-foreground mb-3 line-clamp-2 break-words">{report.description}</p>
 
                       <div className="flex items-center justify-between">
                          <div className="text-xs font-semibold text-muted-foreground">

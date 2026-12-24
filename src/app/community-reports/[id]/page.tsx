@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { useQuery } from "convex/react";
+import { useQuery, useMutation } from "convex/react";
 import { api } from "../../../../convex/_generated/api";
 import ProtectedRoute from '@/components/layout/ProtectedRoute';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
@@ -11,6 +11,10 @@ import { Badge } from '@/components/ui/badge';
 import { Droplet, AlertCircle, ArrowLeft, MapPin, Calendar, Info, Image as ImageIcon, Download, Lock, Loader2 } from 'lucide-react';
 import { format } from 'date-fns';
 import { useAuth } from '@/contexts/AuthContext';
+import { toast } from 'sonner';
+import { ensureOnline } from '@/lib/offline';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { ROLES } from '../../../../convex/roles';
 
 export default function CommunityReportDetailPage() {
   const params = useParams();
@@ -19,6 +23,11 @@ export default function CommunityReportDetailPage() {
   // A malformed id would fail Convex's validator and crash the page; treat it as not found.
   const idOk = typeof params.id === 'string' && /^[a-z0-9]{20,40}$/.test(params.id);
   const report = useQuery(api.communityReports.getReportById, idOk ? { reportId: params.id as any, ...(token ? { token } : {}) } : 'skip');
+
+  const updateStatus = useMutation(api.communityReports.updateReportStatus as any);
+  const deleteReport = useMutation(api.communityReports.deleteReport as any);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [busy, setBusy] = useState(false);
 
   const [attachmentBlobUrl, setAttachmentBlobUrl] = useState<string | null>(null);
   const [attachmentLoading, setAttachmentLoading] = useState(false);
@@ -89,6 +98,35 @@ export default function CommunityReportDetailPage() {
     );
   }
 
+  const isStaff = user?.role === ROLES.ADMIN || user?.role === ROLES.HEALTH_WORKER;
+  const canDelete = user?.role === ROLES.ADMIN || (report as any).isMine === true;
+
+  const changeStatus = async (status: string) => {
+    if (!ensureOnline()) return;
+    setBusy(true);
+    try {
+      await updateStatus({ token, reportId: report._id, status });
+      toast.success('Status updated');
+    } catch {
+      toast.error('Could not update the status. Please try again.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const removeReport = async () => {
+    if (!ensureOnline()) return;
+    setBusy(true);
+    try {
+      await deleteReport({ token, reportId: report._id });
+      toast.success('Report deleted');
+      router.push('/community-reports');
+    } catch {
+      toast.error('Could not delete the report. Please try again.');
+      setBusy(false);
+    }
+  };
+
   return (
     <ProtectedRoute>
       <div className="max-w-4xl mx-auto space-y-8">
@@ -99,11 +137,11 @@ export default function CommunityReportDetailPage() {
         <Card className="backdrop-blur-xl bg-card/60 border border-[var(--border-soft)] shadow-2xl overflow-hidden">
           <CardHeader className="bg-primary/5 border-b border-[var(--border-soft)] p-8 md:p-12">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-              <div className="flex items-center gap-6">
-                 <div className={`p-5 rounded-2xl ${report.category === 'water' ? 'bg-sky-500/20 text-sky-400' : 'bg-amber-500/20 text-amber-400'}`}>
+              <div className="flex min-w-0 items-center gap-6">
+                 <div className={`shrink-0 p-5 rounded-2xl ${report.category === 'water' ? 'bg-sky-500/20 text-sky-400' : 'bg-amber-500/20 text-amber-400'}`}>
                     {report.category === 'water' ? <Droplet className="w-10 h-10" /> : <AlertCircle className="w-10 h-10" />}
                  </div>
-                 <div>
+                 <div className="min-w-0">
                     <h1 className="text-2xl md:text-3xl font-semibold tracking-tight">{report.category === 'water' ? 'Unsafe Water Source' : 'Health Report'}</h1>
                     <p className="text-muted-foreground font-semibold text-xs mt-2">Reference: {report._id.slice(-8).toUpperCase()}</p>
                  </div>
@@ -116,12 +154,12 @@ export default function CommunityReportDetailPage() {
 
           <CardContent className="p-8 md:p-12 space-y-12">
              <div className="grid md:grid-cols-2 gap-12">
-                <div className="space-y-8">
+                <div className="min-w-0 space-y-8">
                    <div className="space-y-4">
                       <div className="flex items-center gap-3 text-primary font-semibold text-xs ">
                          <Info className="w-4 h-4" /> Description
                       </div>
-                      <p className="text-lg leading-relaxed">{report.description}</p>
+                      <p className="text-lg leading-relaxed break-words">{report.description}</p>
                    </div>
 
                    <div className="grid grid-cols-2 gap-6">
@@ -130,7 +168,7 @@ export default function CommunityReportDetailPage() {
                             <MapPin className="w-4 h-4" />
                             <span className="text-xs font-semibold ">Location</span>
                          </div>
-                         <p className="font-semibold text-sm">{report.location.address}</p>
+                         <p className="font-semibold text-sm break-words">{report.location.address}</p>
                       </div>
                       <div className="p-5 rounded-2xl bg-[var(--surface-2)] border border-[var(--border-soft)]">
                          <div className="flex items-center gap-3 text-muted-foreground mb-2">
@@ -208,6 +246,36 @@ export default function CommunityReportDetailPage() {
                          </div>
                       </div>
                    </div>
+
+                   {(isStaff || canDelete) && (
+                     <div className="p-6 rounded-2xl border border-[var(--border-soft)] space-y-4">
+                       <h4 className="font-semibold tracking-tight text-lg">Manage report</h4>
+                       {isStaff && (
+                         <div className="space-y-2">
+                           <label id="report-status-label" className="text-sm text-muted-foreground">Status</label>
+                           <Select value={report.status} onValueChange={changeStatus} disabled={busy}>
+                             <SelectTrigger aria-labelledby="report-status-label" className="h-11"><SelectValue /></SelectTrigger>
+                             <SelectContent>
+                               <SelectItem value="open">Open</SelectItem>
+                               <SelectItem value="investigating">Investigating</SelectItem>
+                               <SelectItem value="resolved">Resolved</SelectItem>
+                             </SelectContent>
+                           </Select>
+                         </div>
+                       )}
+                       {canDelete && (confirmingDelete ? (
+                         <div role="alert" className="space-y-3">
+                           <p className="text-sm">Delete this report for good? This cannot be undone.</p>
+                           <div className="flex gap-2">
+                             <Button variant="destructive" onClick={removeReport} disabled={busy}>Yes, delete</Button>
+                             <Button variant="outline" onClick={() => setConfirmingDelete(false)} disabled={busy}>Cancel</Button>
+                           </div>
+                         </div>
+                       ) : (
+                         <Button variant="outline" className="text-destructive" onClick={() => setConfirmingDelete(true)}>Delete report</Button>
+                       ))}
+                     </div>
+                   )}
                 </div>
              </div>
 

@@ -92,16 +92,16 @@ export default function HealthReportsList() {
             <TableBody>
               {filteredReports?.map((report: any) => (
                 <TableRow key={report._id} className="border-border/40 hover:bg-primary/5 transition-colors group">
-                  <TableCell className="font-semibold pl-6">
-                    <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-semibold text-xs">
+                  <TableCell className="font-semibold pl-6 max-w-[220px] [overflow-wrap:anywhere]">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-8 h-8 shrink-0 rounded-full bg-primary/10 flex items-center justify-center text-primary font-semibold text-xs">
                         {(report.data?.patientName || 'A').charAt(0)}
                       </div>
                       {report.data?.patientName || 'Anonymous'}
                     </div>
                   </TableCell>
                   <TableCell className="max-w-[200px] truncate text-muted-foreground font-medium">{report.notes || 'No symptoms reported'}</TableCell>
-                  <TableCell className="text-sm font-medium">{report.location?.address || 'Unknown Location'}</TableCell>
+                  <TableCell className="text-sm font-medium max-w-[240px] [overflow-wrap:anywhere]">{report.location?.address || 'Unknown Location'}</TableCell>
                   <TableCell className="text-sm text-muted-foreground">{new Date(report.timestamp).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</TableCell>
                   <TableCell>
                     <Badge
@@ -117,7 +117,7 @@ export default function HealthReportsList() {
                   </TableCell>
                   <TableCell className="pr-6">
                     <Link href={`/health-data/${report._id}`}>
-                      <Button variant="ghost" size="icon" className="h-9 w-9 rounded-xl text-muted-foreground group-hover:bg-primary group-hover:text-primary-foreground group-hover:shadow-md transition-all ml-auto">
+                      <Button variant="ghost" size="icon" aria-label="View report" className="h-9 w-9 max-md:size-11 rounded-xl text-muted-foreground group-hover:bg-primary group-hover:text-primary-foreground group-hover:shadow-md transition-all ml-auto">
                         <ChevronRight className="w-4 h-4" />
                       </Button>
                     </Link>

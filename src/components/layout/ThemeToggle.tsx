@@ -5,7 +5,7 @@ import { useSettings } from '@/contexts/SettingsContext';
 import { Button } from '@/components/ui/button';
 
 export default function ThemeToggle({ className }: { className?: string }) {
-  const { theme, setTheme } = useSettings();
+  const { resolvedTheme: theme, setTheme } = useSettings();
 
   return (
     <Button

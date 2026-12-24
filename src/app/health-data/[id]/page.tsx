@@ -59,7 +59,7 @@ export default function HealthDataDetailPage() {
              <div className="grid md:grid-cols-3 gap-6">
                 <div className="space-y-1.5 p-5 rounded-xl bg-secondary/30 border border-border">
                    <p className="text-xs font-medium text-muted-foreground">Patient Name</p>
-                   <p className="text-lg font-semibold text-foreground">{record.data.patientName}</p>
+                   <p className="text-lg font-semibold text-foreground break-words">{record.data.patientName}</p>
                 </div>
                 <div className="space-y-1.5 p-5 rounded-xl bg-secondary/30 border border-border">
                    <p className="text-xs font-medium text-muted-foreground">Age / Gender</p>
@@ -81,7 +81,7 @@ export default function HealthDataDetailPage() {
                    <Activity className="w-4 h-4" /> Reported Symptoms
                 </div>
                 <div className="p-6 rounded-xl bg-secondary/30 border border-border">
-                   <p className="text-base leading-relaxed text-foreground ">"{record.notes}"</p>
+                   <p className="text-base leading-relaxed text-foreground break-words">"{record.notes}"</p>
                 </div>
              </div>
 
@@ -91,7 +91,7 @@ export default function HealthDataDetailPage() {
                       <MapPin className="w-4 h-4" />
                       <span className="text-xs font-medium">Location</span>
                    </div>
-                   <p className="font-semibold text-foreground">{record.location?.address || 'Unknown Region'}</p>
+                   <p className="font-semibold text-foreground break-words">{record.location?.address || 'Unknown Region'}</p>
                 </div>
                 <div className="p-6 rounded-xl border border-border space-y-3">
                    <div className="flex items-center gap-2 text-muted-foreground">

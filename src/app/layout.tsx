@@ -48,10 +48,15 @@ export default async function RootLayout({
   children: any;
 }>) {
   // Reading the request headers makes every page render per request, which is what lets Next stamp the CSP nonce on its scripts.
-  await headers();
+  const nonce = (await headers()).get('x-nonce') ?? undefined;
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        {/* Sets the theme before first paint so there is no wrong-theme flash. */}
+        <script
+          nonce={nonce}
+          dangerouslySetInnerHTML={{ __html: "try{var t=localStorage.getItem('theme');if(t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}" }}
+        />
         <link rel="icon" href="/favicon.ico" />
         <link rel="icon" href="/icon.svg" type="image/svg+xml" />
         <link rel="apple-touch-icon" href="/icon-192.png" />

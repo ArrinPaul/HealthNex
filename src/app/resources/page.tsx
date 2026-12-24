@@ -116,7 +116,6 @@ export default function ResourcesPage() {
     if (profileLoc) {
       setUserLocation({ lat: profileLoc.lat, lng: profileLoc.lng });
       setLocationLabel(profileLoc.label);
-      fetchFacilities(profileLoc.lat, profileLoc.lng);
       return;
     }
 
@@ -128,7 +127,6 @@ export default function ResourcesPage() {
           const loc = { lat: data.latitude, lng: data.longitude };
           setUserLocation(loc);
           setLocationLabel(`${data.city}, ${data.region} (approximate)`);
-          fetchFacilities(loc.lat, loc.lng);
           return;
         }
       } catch (e) {
@@ -139,7 +137,6 @@ export default function ResourcesPage() {
       const delhi = { lat: 28.6139, lng: 77.2090 };
       setUserLocation(delhi);
       setLocationLabel('New Delhi (default, change below)');
-      fetchFacilities(delhi.lat, delhi.lng);
     };
 
     // 2. Try browser geolocation
@@ -149,7 +146,6 @@ export default function ResourcesPage() {
           const loc = { lat: pos.coords.latitude, lng: pos.coords.longitude };
           setUserLocation(loc);
           setLocationLabel('Your current location');
-          fetchFacilities(loc.lat, loc.lng);
         },
         (error) => {
           // 3. Geolocation denied/failed — use IP Geolocation
@@ -160,7 +156,14 @@ export default function ResourcesPage() {
     } else {
       fallbackToIP();
     }
-  }, [fetchFacilities, getProfileLocation]);
+    // Detect once on mount; a manual city or a filter change must not re-run this.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Load facilities whenever the place or the type filter changes.
+  useEffect(() => {
+    if (userLocation) fetchFacilities(userLocation.lat, userLocation.lng);
+  }, [userLocation, fetchFacilities]);
 
   const filtered = facilities.filter(f =>
     f.name.toLowerCase().includes(search.toLowerCase()) ||
@@ -168,7 +171,7 @@ export default function ResourcesPage() {
     f.specialties.some(s => s.toLowerCase().includes(search.toLowerCase()))
   );
 
-  const openCount = facilities.filter(f => f.isOpen === true).length;
+  const openCount = filtered.filter(f => f.isOpen === true).length;
 
   const handleManualLocation = async () => {
     const city = window.prompt("Enter your city name (e.g., Bangalore, Mumbai):");
@@ -185,7 +188,6 @@ export default function ResourcesPage() {
         const lng = parseFloat(data[0].lon);
         setUserLocation({ lat, lng });
         setLocationLabel(`${data[0].display_name.split(',')[0]} `);
-        fetchFacilities(lat, lng);
       } else {
         toast.error("City not found. Please try another name.");
         setLocationLabel(locationLabel); // revert

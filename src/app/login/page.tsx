@@ -20,17 +20,20 @@ export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const { login } = useAuth();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
+    setError(null);
     try {
       await login(email, password);
       // ProtectedRoute handles onboarding/pending-approval/dashboard routing
       window.location.href = '/dashboard';
     } catch (error: any) {
       console.error('Login failed:', error);
+      setError(error?.message || 'Check your email and password and try again.');
       toast.error('Could not sign in', { description: error?.message || 'Check your email and password and try again.' });
     } finally {
       setLoading(false);
@@ -75,6 +78,7 @@ export default function LoginPage() {
               className="h-11 text-base md:text-sm"
             />
           </div>
+          {error && <p role="alert" className="text-sm text-destructive break-words">{error}</p>}
           <Button type="submit" className="w-full h-11 text-sm" disabled={loading}>
             {loading ? 'Signing in…' : 'Sign in'}
           </Button>
