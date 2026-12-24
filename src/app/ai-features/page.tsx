@@ -1,5 +1,6 @@
 "use client";
 
+import { isSymptomResult, formatTrendLabel } from '@/lib/symptomResult';
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -131,9 +132,11 @@ export default function AIFeaturesPage() {
         })
       });
       
-      const data = await response.json();
-      if (data.emergency) setShowEmergency(true);
-      if (response.ok) {
+      const data = await response.json().catch(() => null);
+      if (data?.emergency) setShowEmergency(true);
+      if (response.ok && !isSymptomResult(data)) {
+        setAnalysisError('We could not read the result. Try again.');
+      } else if (response.ok) {
         setResults({ type: 'symptoms', data });
         toast.success('Analysis complete.');
       } else {
@@ -671,7 +674,7 @@ export default function AIFeaturesPage() {
                                 <div className="space-y-1.5 font-mono text-xs font-semibold">
                                   {(results.data.trends ?? []).map((t: any, idx: number) => (
                                     <div key={idx} className="flex justify-between items-center py-0.5 border-b border-border/20">
-                                      <span className="text-muted-foreground">Month of {t.month}</span>
+                                      <span className="text-muted-foreground">{formatTrendLabel(t.month)}</span>
                                       <span className="text-primary">{t.predictedIncidents} estimated cases</span>
                                     </div>
                                   ))}

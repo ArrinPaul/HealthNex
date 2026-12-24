@@ -51,6 +51,7 @@ export default function DedicatedChatbotPage() {
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [isListening, setIsListening] = useState(false);
+  const [confirmClear, setConfirmClear] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   // Auto-scroll to bottom of chat
@@ -156,7 +157,7 @@ export default function DedicatedChatbotPage() {
 
   const handleVoiceInput = () => {
     if (typeof window === 'undefined' || !('webkitSpeechRecognition' in window)) {
-      toast.error('Voice Capture Not Supported', { description: 'Your browser does not support the Web Speech API.' });
+      toast.error('Voice input is not supported in this browser. Please type your question.');
       return;
     }
 
@@ -176,9 +177,16 @@ export default function DedicatedChatbotPage() {
       toast.success('Speech recognized successfully.');
     };
 
-    recognition.onerror = () => {
+    recognition.onerror = (event: any) => {
       setIsListening(false);
-      toast.error('Voice Capture Failed', { description: 'Could not process audio stream.' });
+      const code = event?.error;
+      toast.error(
+        code === 'not-allowed' || code === 'service-not-allowed'
+          ? 'Microphone is blocked. Allow it in your browser settings to speak your question.'
+          : code === 'no-speech'
+          ? 'We did not hear anything. Tap the microphone and try again.'
+          : 'Voice input did not work. Please type your question.'
+      );
     };
 
     recognition.onend = () => setIsListening(false);
@@ -197,7 +205,8 @@ export default function DedicatedChatbotPage() {
         timestamp: new Date()
       }
     ]);
-    toast.info("Conversation history cleared.");
+    setConfirmClear(false);
+    toast.info("Conversation cleared.");
   };
 
   // Suggested Inquiry Chips
@@ -240,15 +249,23 @@ export default function DedicatedChatbotPage() {
           </div>
 
           <div className="flex gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={clearChatHistory}
-              className="h-9 px-3 rounded-xl border-border text-xs font-semibold gap-1.5 hover:bg-secondary"
-            >
-              <RefreshCw className="w-3.5 h-3.5 text-muted-foreground" />
-              Clear History
-            </Button>
+            {confirmClear ? (
+              <div className="flex items-center gap-2" role="group" aria-label="Clear this conversation?">
+                <span className="text-xs font-semibold text-foreground">Clear this conversation?</span>
+                <Button size="sm" variant="destructive" onClick={clearChatHistory} className="h-9 rounded-xl text-xs">Clear</Button>
+                <Button size="sm" variant="outline" onClick={() => setConfirmClear(false)} className="h-9 rounded-xl text-xs">Cancel</Button>
+              </div>
+            ) : (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setConfirmClear(true)}
+                className="h-9 px-3 rounded-xl border-border text-xs font-semibold gap-1.5 hover:bg-secondary"
+              >
+                <RefreshCw className="w-3.5 h-3.5 text-muted-foreground" />
+                Clear history
+              </Button>
+            )}
           </div>
         </div>
 
@@ -316,7 +333,7 @@ export default function DedicatedChatbotPage() {
                   key={idx}
                   onClick={() => handleSendMessage(chip.text)}
                   disabled={loading}
-                  className="px-2.5 py-1 text-xs font-semibold text-primary hover:text-primary-foreground border border-primary/20 hover:border-primary bg-primary/5 hover:bg-primary rounded-lg transition-all truncate max-w-full"
+                  className="px-2.5 py-1 min-h-11 sm:min-h-0 text-xs font-semibold text-primary hover:text-primary-foreground border border-primary/20 hover:border-primary bg-primary/5 hover:bg-primary rounded-lg transition-all truncate max-w-full"
                 >
                   {chip.label}
                 </button>
@@ -372,7 +389,8 @@ export default function DedicatedChatbotPage() {
                 {input.length}/{MAX_LEN} characters{input.length >= MAX_LEN ? ' (limit reached)' : ''}
               </p>
             )}
-            <p className="mt-3 text-center text-sm text-muted-foreground">General information only, not medical advice. In an emergency call 108.</p>
+            <p className="mt-2 text-center text-xs text-muted-foreground">Conversations are not saved</p>
+            <p className="mt-1 text-center text-sm text-muted-foreground">General information only, not medical advice. In an emergency call 108.</p>
           </div>
         </div>
       </div>

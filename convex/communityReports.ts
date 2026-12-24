@@ -90,7 +90,7 @@ export const createReport = mutationWithAuth({
 
     // Direct callers skip the API route's checks, so the limits are enforced here too.
     if (title.length > 200 || description.length > 2000 || location.address.length > 300
-        || Math.abs(location.latitude) > 90 || Math.abs(location.longitude) > 180) {
+        || !(Math.abs(location.latitude) <= 90) || !(Math.abs(location.longitude) <= 180)) {
       throw new Error("Invalid report: title max 200, description max 2000, address max 300, valid coordinates");
     }
 

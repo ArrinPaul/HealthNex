@@ -6,6 +6,13 @@ import { checkRateLimit, getClientIp, retryText } from '@/lib/rateLimit';
 const cache = new Map<string, { at: number; body: { lat: number; lng: number; name: string } }>();
 const TTL_MS = 24 * 60 * 60 * 1000;
 
+// "Bengaluru, ..., Karnataka, 560001, India" -> "Bengaluru, Karnataka" (first part, then the state before the postcode and country).
+function placeName(display: string): string {
+  const parts = display.split(',').map(s => s.trim()).filter(Boolean);
+  const rest = parts.slice(1, -1).filter(p => !/\d/.test(p));
+  return rest.length ? `${parts[0]}, ${rest[rest.length - 1]}` : parts[0] || display;
+}
+
 export async function GET(request: NextRequest) {
   const limit = checkRateLimit(`geocode:${getClientIp(request)}`, 20, 60000);
   if (!limit.allowed) {
@@ -32,7 +39,7 @@ export async function GET(request: NextRequest) {
     if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
       return NextResponse.json({ error: 'We could not find that place.' }, { status: 404 });
     }
-    const body = { lat, lng, name: String(first.display_name || q).split(',')[0].trim() };
+    const body = { lat, lng, name: placeName(String(first.display_name || q)) };
     if (cache.size > 500) cache.clear();
     cache.set(key, { at: Date.now(), body });
     return NextResponse.json(body);

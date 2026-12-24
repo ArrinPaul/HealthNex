@@ -56,12 +56,12 @@ export default function ReportsList({ personalOnly = false }: { personalOnly?: b
                         </div>
                         <Badge
                           variant={
-                            report.status === 'Confirmed' ? 'destructive' :
+                            report.status === 'investigating' ? 'destructive' :
                             report.status === 'resolved' ? 'default' :
                             'secondary'
                           }
                         >
-                          {report.status}
+                          {({ open: 'Open', investigating: 'Investigating', resolved: 'Resolved' } as Record<string, string>)[report.status] ?? report.status}
                         </Badge>
                       </div>
 

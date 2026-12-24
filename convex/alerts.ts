@@ -96,7 +96,7 @@ export const deactivateAlert = mutationWithAuth({
       userId,
       targetId: alertId,
       action: "ALERT_DEACTIVATE",
-      details: `${user.name} marked alert ${alertId} as resolved`,
+      details: `${user.name} marked the alert "${String(existing.title ?? 'untitled').slice(0, 80)}" as resolved`,
       timestamp: Date.now(),
     });
 

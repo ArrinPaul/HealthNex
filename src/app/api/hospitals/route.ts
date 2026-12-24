@@ -84,19 +84,28 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: `Too many requests. Please try again in ${retryText(limit.retryAfterMs)}.` }, { status: 429 });
     }
     const { searchParams } = new URL(request.url);
-    const lat = parseFloat(searchParams.get('lat') || '28.6139');
-    const lng = parseFloat(searchParams.get('lng') || '77.2090');
-    const radius = parseFloat(searchParams.get('radius') || '10');
+    const latStr = searchParams.get('lat');
+    const lngStr = searchParams.get('lng');
+    if (!latStr?.trim() || !lngStr?.trim()) {
+      return NextResponse.json({ error: 'lat and lng are required' }, { status: 400 });
+    }
+    // Number() rejects trailing junk such as "12abc", which parseFloat would accept.
+    const lat = Number(latStr);
+    const lng = Number(lngStr);
+    const radius = Number(searchParams.get('radius') || '10');
     const type = searchParams.get('type') || 'all';
+    if (!['all', 'hospital', 'pharmacy'].includes(type)) {
+      return NextResponse.json({ error: 'type must be all, hospital or pharmacy' }, { status: 400 });
+    }
 
     // Bad numbers or a huge radius would make the Overpass query cover the whole map.
-    if (!(Math.abs(lat) <= 90) || !(Math.abs(lng) <= 180) || !(radius > 0) || radius > 50) {
+    if (!Number.isFinite(lat) || !Number.isFinite(lng) || !Number.isFinite(radius) || !(Math.abs(lat) <= 90) || !(Math.abs(lng) <= 180) || !(radius > 0) || radius > 50) {
       return NextResponse.json({ error: 'Invalid lat, lng or radius (radius must be 1-50 km)' }, { status: 400 });
     }
 
     // Overpass is a free shared service and fails now and then. Remember answers for a while, and serve the last
     // good one if every server is down. shortcut: per-instance memory, max 200 areas; use a shared cache if traffic grows.
-    const cacheKey = `${lat.toFixed(2)},${lng.toFixed(2)},${radius},${type}`;
+    const cacheKey = `${lat.toFixed(3)},${lng.toFixed(3)},${radius},${type}`;
     const cached = hospitalCache.get(cacheKey);
     if (cached && Date.now() - cached.at < CACHE_TTL_MS) return NextResponse.json(cached.body);
 

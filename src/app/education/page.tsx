@@ -303,7 +303,7 @@ When a vector-borne or waterborne outbreak is confirmed in your district, execut
     setQuizError(false);
     setActiveTab('video');
     setVideoError(false);
-    toast.info(`Started Course: ${mod.title}`);
+    toast.info(`Lesson opened: ${mod.title}`, { id: 'lesson-opened' }); // fixed id: never shows twice
   };
 
   const navigateModule = (direction: 'prev' | 'next') => {
@@ -322,7 +322,7 @@ When a vector-borne or waterborne outbreak is confirmed in your district, execut
     if (quizAnswer === selectedModule.quiz.correct) {
       setQuizSubmitted(true);
       setQuizError(false);
-      toast.success("Validation Succeeded!", { description: "Checkpoint cleared. Course badge unlocked!" });
+      toast.success("Correct!", { description: "Lesson complete." });
       if (!completedModules.includes(selectedModule.id)) {
         const next = [...completedModules, selectedModule.id];
         setCompletedModules(next);
@@ -333,7 +333,7 @@ When a vector-borne or waterborne outbreak is confirmed in your district, execut
       if (token) trackUsage({ token, feature: 'education_module', status: 'success' }).catch(() => {});
     } else {
       setQuizError(true);
-      toast.error("Validation Failed", { description: "Incorrect response. Review the course material and try again." });
+      toast.error("Not quite", { description: "Read the lesson again and try once more." });
     }
   };
 
@@ -413,7 +413,7 @@ When a vector-borne or waterborne outbreak is confirmed in your district, execut
  }`}
                       >
                         <FileText className="w-3.5 h-3.5" />
-                        Training Manual
+                        Read the lesson
                       </button>
                     </div>
 
@@ -424,7 +424,7 @@ When a vector-borne or waterborne outbreak is confirmed in your district, execut
                           <div className="w-full h-full flex flex-col items-center justify-center gap-3 text-center p-6">
                             <Video className="w-10 h-10 text-muted-foreground/50" />
                             <p className="text-sm font-semibold text-foreground">Video Unavailable</p>
-                            <p className="text-xs text-muted-foreground max-w-xs">This video could not be loaded. You can watch related content on YouTube or switch to the Training Manual.</p>
+                            <p className="text-xs text-muted-foreground max-w-xs">This video could not be loaded. You can watch related content on YouTube or switch to the written lesson.</p>
                             <div className="flex gap-2 mt-2">
                               <Button
                                 onClick={() => window.open(`https://www.youtube.com/results?search_query=${encodeURIComponent(selectedModule.title + ' public health training')}`, '_blank')}
@@ -440,7 +440,7 @@ When a vector-borne or waterborne outbreak is confirmed in your district, execut
                                 className="h-8 rounded-lg text-xs font-semibold border-border gap-1.5"
                               >
                                 <FileText className="w-3.5 h-3.5" />
-                                Training Manual
+                                Read the lesson
                               </Button>
                             </div>
                           </div>
@@ -471,7 +471,7 @@ When a vector-borne or waterborne outbreak is confirmed in your district, execut
                       <div>
                         <div className="flex items-center gap-2 mb-3 pb-2 border-b border-border/40">
                           <HelpCircle className="w-4 h-4 text-primary shrink-0" />
-                          <h4 className="font-semibold text-xs text-foreground">Checkpoint Validation</h4>
+                          <h4 className="font-semibold text-xs text-foreground">Quick quiz</h4>
                         </div>
 
                         <p className="font-semibold text-foreground leading-normal mb-4">{selectedModule.quiz.question}</p>
@@ -514,14 +514,14 @@ When a vector-borne or waterborne outbreak is confirmed in your district, execut
                         {quizSubmitted ? (
                           <div className="flex items-center gap-2 text-emerald-400 bg-emerald-500/5 border border-emerald-500/20 p-3 rounded-xl">
                             <CheckCircle2 className="w-5 h-5 shrink-0" />
-                            <span className="font-semibold">Checkpoint Cleared! You unlocked the course badge.</span>
+                            <span className="font-semibold">Correct! Lesson complete.</span>
                           </div>
                         ) : (
                           <div className="space-y-3">
                             {quizError && (
                               <div className="flex items-center gap-2 text-rose-400 bg-rose-500/5 border border-rose-500/20 p-2.5 rounded-xl">
                                 <AlertTriangle className="w-4 h-4 shrink-0" />
-                                <span>Incorrect answer. Review the manual or video.</span>
+                                <span>Not quite. Read the lesson or watch the video again.</span>
                               </div>
                             )}
                             <Button
@@ -529,7 +529,7 @@ When a vector-borne or waterborne outbreak is confirmed in your district, execut
                               disabled={!quizAnswer}
                               className="w-full h-10 rounded-xl text-xs font-semibold bg-primary text-primary-foreground shadow"
                             >
-                              Submit Checkpoint Response
+                              Check my answer
                             </Button>
                           </div>
                         )}
@@ -570,7 +570,7 @@ When a vector-borne or waterborne outbreak is confirmed in your district, execut
                         variant="outline"
                         className="h-9 px-5 rounded-xl text-xs font-semibold border-border"
                       >
-                        Close Course Hub
+                        Close lesson
                       </Button>
                     </div>
                   );

@@ -47,7 +47,7 @@ export async function GET(
           {
             error: result?.isLegacy
               ? 'Legacy registration: Document was not stored in cloud storage'
-              : 'No verification document found for this user',
+              : 'No document was uploaded with this request',
             isLegacy: Boolean(result?.isLegacy),
             fileName: result?.fileName || null,
           },
@@ -91,6 +91,10 @@ export async function GET(
       isLegacy: Boolean(result?.isLegacy),
     });
   } catch (error: any) {
+    // A well-formed id that is not a user (or not an id for this table) is "not found", not a server error.
+    if (/Target user not found|ArgumentValidationError|Invalid argument/i.test(String(error?.message))) {
+      return privateJsonResponse({ error: 'User not found' }, { status: 404 });
+    }
     console.error('Failed to retrieve credential document URL:', error);
     return privateJsonResponse(
       { error: 'Failed to retrieve verification document' },

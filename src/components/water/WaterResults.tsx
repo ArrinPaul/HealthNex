@@ -35,10 +35,10 @@ export default function WaterResults({ results }: WaterResultsProps) {
   return (
     <>
       {/* Provenance Notice */}
-      <div className="p-3.5 bg-blue-500/10 border border-blue-500/20 rounded-xl flex items-start gap-3 text-xs text-blue-400">
-        <Shield className="w-4 h-4 shrink-0 mt-0.5 text-blue-400" />
+      <div className="p-3.5 bg-blue-500/10 border border-blue-500/20 rounded-xl flex items-start gap-3 text-xs text-foreground">
+        <Shield className="w-4 h-4 shrink-0 mt-0.5 text-blue-600 dark:text-blue-400" />
         <div>
-          <strong className="block font-semibold text-xs text-blue-300">
+          <strong className="block font-semibold text-xs text-foreground">
             Estimate from the weather
           </strong>
           The risk comes from a simple rule using the current temperature, rainfall and humidity shown below. It is not a laboratory test or a sensor reading of your water.
@@ -91,7 +91,7 @@ export default function WaterResults({ results }: WaterResultsProps) {
       <Card className="bg-card border border-border rounded-xl overflow-hidden shadow-sm">
         <CardHeader className="border-b border-border/60 bg-secondary/30 py-4 px-5">
           <div className="flex items-center gap-2">
-            <Shield className="w-4 h-4 text-amber-400" />
+            <Shield className="w-4 h-4 text-muted-foreground" />
             <CardTitle className="text-sm font-semibold text-foreground">Recommendations</CardTitle>
           </div>
         </CardHeader>
@@ -99,7 +99,9 @@ export default function WaterResults({ results }: WaterResultsProps) {
           <div className="space-y-2.5">
             {recommendations.map((rec: string, index: number) => (
               <div key={index} className="flex items-start gap-3 p-3 rounded-xl bg-secondary/30 border border-border/30">
-                <AlertTriangle className="w-4 h-4 text-amber-400 mt-0.5 flex-shrink-0" />
+                {results.status === 'Low'
+                  ? <CheckCircle className="w-4 h-4 text-emerald-600 dark:text-emerald-400 mt-0.5 flex-shrink-0" />
+                  : <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 mt-0.5 flex-shrink-0" />}
                 <span className="text-sm text-foreground">{rec}</span>
               </div>
             ))}

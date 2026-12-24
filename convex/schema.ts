@@ -16,6 +16,7 @@ export default defineSchema({
     verificationDocStorageId: v.optional(v.id("_storage")), // Dedicated Convex storage reference
     verificationDocName: v.optional(v.string()), // Sanitized document filename
     verificationStatus: v.optional(v.union(v.literal("none"), v.literal("pending"), v.literal("verified"), v.literal("rejected"))),
+    verificationNote: v.optional(v.string()), // admin's short reason when a request is rejected
     createdAt: v.number(),
     lastLoginAt: v.optional(v.number()),
     isActive: v.boolean(),

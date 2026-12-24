@@ -239,11 +239,9 @@ export const getVerificationDocumentUrl = queryWithAuth({
 
     const storageId = targetUser.verificationDocStorageId;
     if (!storageId) {
-      return {
-        url: null,
-        fileName: targetUser.verificationDocName || targetUser.verificationDocUrl || null,
-        isLegacy: true
-      };
+      const fileName = targetUser.verificationDocName || targetUser.verificationDocUrl || null;
+      // Only an account that recorded a filename before cloud storage is "legacy"; otherwise nothing was uploaded.
+      return { url: null, fileName, isLegacy: !!fileName };
     }
 
     let downloadUrl: string | null = null;
@@ -308,10 +306,13 @@ export const verifyUser = mutationWithAuth({
       verificationStatus: status,
     };
 
+    const note = typeof adminNotes === "string" ? adminNotes.trim().slice(0, 200) : "";
     if (status === VERIFICATION_STATUS.VERIFIED) {
       patch.role = targetUser.requestedRole || ROLES.PUBLIC_USER;
+      patch.verificationNote = undefined;
     } else {
       patch.role = ROLES.PUBLIC_USER;
+      patch.verificationNote = note || undefined; // shown to the user on /pending-approval
     }
 
     await ctx.db.patch(targetUserId, patch);
@@ -322,7 +323,7 @@ export const verifyUser = mutationWithAuth({
       userId, 
       "USER_VERIFICATION", 
       targetUserId, 
-      `${currentUser.name} ${status} ${targetUser.name}'s request for ${targetUser.requestedRole} role. Notes: ${adminNotes || "None"}`
+      `${currentUser.name} ${status} ${targetUser.name}'s request for ${targetUser.requestedRole} role. Notes: ${note || "None"}`
     );
 
     return { success: true };
@@ -403,6 +404,31 @@ export const updateUserRole = mutationWithAuth({
   },
 });
 
+export const setUserActive = mutationWithAuth({
+  args: { targetUserId: v.id("users"), active: v.boolean() },
+  handler: async (ctx: any, args: any) => {
+    const { userId, targetUserId, active } = args;
+    const currentUser = await ctx.db.get(userId);
+    if (!currentUser || currentUser.role !== ROLES.ADMIN) {
+      throw new Error("Unauthorized: Only admins can disable or enable accounts");
+    }
+    const target = await ctx.db.get(targetUserId);
+    if (!target) throw new Error("User not found");
+    if (!active) {
+      if (userId === targetUserId) throw new Error("You cannot disable your own account");
+      if (target.role === ROLES.ADMIN && target.isActive !== false) {
+        const admins = await ctx.db.query("users")
+          .filter((q: any) => q.and(q.eq(q.field("role"), ROLES.ADMIN), q.neq(q.field("isActive"), false)))
+          .take(2);
+        if (admins.length <= 1) throw new Error("The last active admin cannot be disabled");
+      }
+    }
+    await ctx.db.patch(targetUserId, { isActive: active });
+    await logAction(ctx, userId, active ? "USER_ENABLED" : "USER_DISABLED", targetUserId, `${currentUser.name} ${active ? "enabled" : "disabled"} ${target.name}'s account`);
+    return { success: true };
+  },
+});
+
 export const getAuditLogs = queryWithAuth({
   args: {},
   handler: async (ctx: any, args: any) => {
@@ -464,13 +490,15 @@ export const verifyCredentials = action({
     isActive?: boolean;
     verificationStatus?: string;
     onboardingCompleted?: boolean;
-  } | null> => {
+  } | { disabled: true } | null> => {
     requireServerSecret(args.serverSecret);
     const user = await ctx.runQuery(internal.users.getUserByEmail, { email: args.email.trim().toLowerCase() });
-    if (!user || user.isActive === false) return null;
+    if (!user) return null;
 
     const isValid = await bcrypt.compare(args.password, user.passwordHash);
     if (!isValid) return null;
+    // Only someone who knows the password is told the account is disabled.
+    if (user.isActive === false) return { disabled: true as const };
 
     const { passwordHash: _passwordHash, ...safeUser } = user;
     return safeUser;

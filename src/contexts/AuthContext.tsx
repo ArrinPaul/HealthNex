@@ -12,6 +12,8 @@ export interface User {
   role: UserRole;
   location: string;
   verificationStatus: string;
+  hasVerificationDoc?: boolean;
+  verificationNote?: string | null;
   requestedRole?: string;
   onboardingCompleted?: boolean;
   dateOfBirth?: string;

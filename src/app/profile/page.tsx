@@ -12,6 +12,7 @@ import PasswordStrengthIndicator from '@/components/ui/PasswordStrengthIndicator
 import { validatePassword } from '@/lib/passwordValidation';
 import { toast } from 'sonner';
 import { ensureOnline } from '@/lib/offline';
+import { friendlyError } from '@/lib/friendlyError';
 import { phoneError } from '../../../convex/lib/onboardingValidation';
 
 export default function ProfilePage() {
@@ -19,6 +20,7 @@ export default function ProfilePage() {
   const editing = true;
   const [loading, setLoading] = useState(false);
   const [phoneErr, setPhoneErr] = useState('');
+  const [pwErr, setPwErr] = useState('');
   
   const [formData, setFormData] = useState({
     name: user?.name || '',
@@ -42,7 +44,25 @@ export default function ProfilePage() {
     }
   }, [user]);
 
+  const dirty =
+    !!user &&
+    (formData.name !== (user.name || '') ||
+      formData.location !== (user.location || '') ||
+      formData.phone !== (user.phone || '') ||
+      !!formData.currentPassword ||
+      !!formData.newPassword ||
+      !!formData.confirmPassword);
+
+  // Warn before closing or reloading the tab only while there are unsaved changes.
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ''; };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [dirty]);
+
   const handleSave = async () => {
+    setPwErr('');
     const phoneProblem = formData.phone.trim() ? phoneError(formData.phone.trim()) : null;
     setPhoneErr(phoneProblem || '');
     if (phoneProblem) return;
@@ -78,21 +98,26 @@ export default function ProfilePage() {
         })
       });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
+        if (res.status === 403 && /current password/i.test(String(data.error))) {
+          setPwErr('Current password is incorrect.');
+        }
         throw new Error(data.error || 'Failed to update profile.');
       }
 
       if (data.reauth) {
         toast.success('Password changed. Please sign in again.');
-        window.location.href = '/login';
+        setFormData(prev => ({ ...prev, currentPassword: '', newPassword: '', confirmPassword: '' }));
+        // Short pause so the message can be read before the redirect.
+        setTimeout(() => { window.location.href = '/login'; }, 1500);
         return;
       }
       await refreshUser();
       setFormData(prev => ({ ...prev, currentPassword: '', newPassword: '', confirmPassword: '' }));
       toast.success('Profile updated successfully!');
     } catch (err: any) {
-      toast.error('Update Failed', { description: err.message || 'Could not save profile changes.' });
+      toast.error('Update Failed', { description: err?.message && !/fetch|network/i.test(err.message) ? err.message : friendlyError(err, 'Could not save profile changes.') });
     } finally {
       setLoading(false);
     }
@@ -140,7 +165,7 @@ export default function ProfilePage() {
             <h2 className="text-base font-semibold">Change password</h2>
             <p className="text-sm text-muted-foreground">Leave these empty to keep your current password.</p>
             <div className="space-y-4 max-w-sm">
-              <div className="space-y-1.5"><Label htmlFor="currentPassword" className="text-sm font-medium">Current password</Label><Input id="currentPassword" type="password" autoComplete="current-password" value={formData.currentPassword} onChange={(e) => setFormData({ ...formData, currentPassword: e.target.value })} className="h-11" /></div>
+              <div className="space-y-1.5"><Label htmlFor="currentPassword" className="text-sm font-medium">Current password</Label><Input id="currentPassword" type="password" autoComplete="current-password" value={formData.currentPassword} onChange={(e) => { setPwErr(''); setFormData({ ...formData, currentPassword: e.target.value }); }} className="h-11" aria-invalid={!!pwErr} />{pwErr && <p role="alert" className="text-sm text-destructive">{pwErr}</p>}</div>
               <div className="space-y-1.5"><Label htmlFor="newPassword" className="text-sm font-medium">New password</Label><Input id="newPassword" type="password" autoComplete="new-password" value={formData.newPassword} onChange={(e) => setFormData({ ...formData, newPassword: e.target.value })} className="h-11" /><PasswordStrengthIndicator password={formData.newPassword} /></div>
               <div className="space-y-1.5"><Label htmlFor="confirmPassword" className="text-sm font-medium">Confirm new password</Label><Input id="confirmPassword" type="password" autoComplete="new-password" value={formData.confirmPassword} onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })} className="h-11" /></div>
             </div>

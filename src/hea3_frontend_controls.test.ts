@@ -93,7 +93,7 @@ describe('HEA-3: Interactive Controls, Form Validation & State Verification', ()
     it('provides credential inspection stream in verification queue', () => {
       const queueCode = readSource('src/components/admin/VerificationQueue.tsx');
       expect(queueCode).toContain('handleViewCredential');
-      expect(queueCode).toContain('View Credential');
+      expect(queueCode).toContain('View document');
     });
   });
 });

@@ -12,6 +12,7 @@ import {
   Loader2, Navigation, Globe
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { ensureOnline } from '@/lib/offline';
 
 import { dobError } from '../../../convex/lib/onboardingValidation';
 
@@ -80,6 +81,21 @@ export default function OnboardingPage() {
     occupation: '',
   });
 
+  const [located, setLocated] = useState(false);
+  const [restored, setRestored] = useState(false);
+
+  // Keep the answers across a refresh; cleared on success.
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem('onboarding-draft') || 'null');
+      if (saved?.form) { setForm(f => ({ ...f, ...saved.form })); setStep(Math.min(Math.max(Number(saved.step) || 0, 0), 3)); }
+    } catch { /* ignore a broken draft */ }
+    setRestored(true);
+  }, []);
+  useEffect(() => {
+    if (restored) sessionStorage.setItem('onboarding-draft', JSON.stringify({ form, step }));
+  }, [form, step, restored]);
+
   useEffect(() => {
     if (!isAuthenticated) {
       router.push('/login?callbackUrl=/onboarding');
@@ -98,6 +114,7 @@ export default function OnboardingPage() {
           longitude: pos.coords.longitude,
         }));
         toast.success('Location detected');
+        setLocated(true);
         setLocating(false);
       },
       () => {
@@ -144,6 +161,7 @@ export default function OnboardingPage() {
   };
 
   const handleSubmit = async () => {
+    if (!ensureOnline()) return;
     setSubmitting(true);
     try {
       const res = await fetch('/api/user/onboarding', {
@@ -153,11 +171,12 @@ export default function OnboardingPage() {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'Could not save your profile, please try again.');
+      sessionStorage.removeItem('onboarding-draft');
       toast.success('Profile completed!');
       await refreshUser();
       router.push('/dashboard');
     } catch (err: any) {
-      toast.error(err.message || 'Something went wrong');
+      toast.error(err instanceof TypeError ? 'Could not reach the server. Check your connection and try again.' : err.message || 'Something went wrong');
     } finally {
       setSubmitting(false);
     }
@@ -178,6 +197,8 @@ export default function OnboardingPage() {
         {locating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Navigation className="w-4 h-4" />}
         {locating ? 'Detecting...' : 'Use my current location'}
       </Button>
+
+      {located && !form.state && <p className="text-sm text-muted-foreground" role="status">Location found. Now choose your state to continue.</p>}
 
       <div className="relative">
         <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-border" /></div>
@@ -260,7 +281,7 @@ export default function OnboardingPage() {
               <button
                 key={g}
                 onClick={() => setForm(f => ({ ...f, gender: g }))}
-                className={`h-10 rounded-xl text-xs font-medium border transition-all ${
+                className={`h-11 rounded-xl text-xs font-medium border transition-all ${
  form.gender === g
  ? 'bg-primary text-primary-foreground border-primary'
  : 'bg-card text-muted-foreground border-border hover:border-primary/40'
@@ -279,7 +300,7 @@ export default function OnboardingPage() {
               <button
                 key={bg}
                 onClick={() => setForm(f => ({ ...f, bloodGroup: bg }))}
-                className={`h-10 rounded-xl text-xs font-medium border transition-all ${
+                className={`h-11 rounded-xl text-xs font-medium border transition-all ${
  form.bloodGroup === bg
  ? 'bg-primary text-primary-foreground border-primary'
  : 'bg-card text-muted-foreground border-border hover:border-primary/40'
@@ -322,7 +343,7 @@ export default function OnboardingPage() {
               <button
                 key={cond}
                 onClick={() => toggleCondition(cond)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all ${
+                className={`px-3 min-h-11 rounded-lg text-xs font-medium border transition-all ${
  (cond === 'None' && form.medicalConditions.length === 0) || form.medicalConditions.includes(cond)
  ? 'bg-primary text-primary-foreground border-primary'
  : 'bg-card text-muted-foreground border-border hover:border-primary/40'

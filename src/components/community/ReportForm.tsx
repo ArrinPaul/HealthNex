@@ -64,9 +64,20 @@ export default function ReportForm() {
     );
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+
+    // The first bytes tell the real file type; the name and the reported type can be faked.
+    const b = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+    const isPng = b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4E && b[3] === 0x47;
+    const isJpg = b[0] === 0xFF && b[1] === 0xD8 && b[2] === 0xFF;
+    const isWebp = b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 && b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50;
+    if (!isPng && !isJpg && !isWebp) {
+      toast.error('Unsupported File Type', { description: 'This file is not a real JPEG, PNG or WebP image.' });
+      if (fileInputRef.current) fileInputRef.current.value = '';
+      return;
+    }
 
     if (!ALLOWED_MIME_TYPES.includes(file.type.toLowerCase())) {
       toast.error('Unsupported File Type', {

@@ -65,7 +65,7 @@ export default function SettingsPage() {
           <h2 className="text-base font-semibold pb-2 border-b">{t('language')}</h2>
           <div className="divide-y">
           <div className="flex items-center justify-between gap-4 py-4">
-            <div className="min-w-0"><p className="text-base font-medium">{t('interfaceLanguage')}</p><p className="text-sm text-muted-foreground">Applies to menus and labels</p></div>
+            <div className="min-w-0"><p className="text-base font-medium">{t('interfaceLanguage')}</p><p className="text-sm text-muted-foreground">Applies to menus and labels. <Link href="/language-settings" className="underline underline-offset-2 text-primary">More language options</Link></p></div>
             <Select value={language} onValueChange={setLanguage}>
               <SelectTrigger className="w-48 h-10" aria-label="Interface language"><SelectValue /></SelectTrigger>
               <SelectContent>

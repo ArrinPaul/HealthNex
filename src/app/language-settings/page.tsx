@@ -12,6 +12,16 @@ export default function LanguageSettingsPage() {
     setLanguage(code);
   };
 
+  // Arrow keys move the selection (roving tabindex, same approach as the alert type radios).
+  const onKeys = (e: React.KeyboardEvent<HTMLUListElement>) => {
+    const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+    if (!step) return;
+    e.preventDefault();
+    const next = LANGUAGES[(LANGUAGES.findIndex(l => l.code === language) + step + LANGUAGES.length) % LANGUAGES.length].code;
+    choose(next);
+    (e.currentTarget.querySelector(`[data-id="${next}"]`) as HTMLElement | null)?.focus();
+  };
+
   return (
     <ProtectedRoute>
       <div className="max-w-3xl space-y-6">
@@ -19,12 +29,14 @@ export default function LanguageSettingsPage() {
           <h1 className="text-2xl font-semibold tracking-tight">Language</h1>
           <p className="text-sm text-muted-foreground mt-1">Choose the language for menus and labels. Some text may still appear in English in the languages marked “Partly translated”.</p>
         </header>
-        <ul className="divide-y border-y" role="radiogroup" aria-label="Language">
+        <ul className="divide-y border-y" role="radiogroup" aria-label="Language" onKeyDown={onKeys}>
           {LANGUAGES.map(l => (
             <li key={l.code}>
               <button
                 role="radio"
                 aria-checked={language === l.code}
+                data-id={l.code}
+                tabIndex={language === l.code ? 0 : -1}
                 onClick={() => choose(l.code)}
                 className="w-full flex items-center justify-between gap-3 py-4 text-left hover:bg-secondary/50 transition-colors px-2"
               >

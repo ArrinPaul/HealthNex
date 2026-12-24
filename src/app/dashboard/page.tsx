@@ -19,6 +19,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '@/contexts/AuthContext';
 import { ROLES } from '../../../convex/roles';
 import { useRouter } from 'next/navigation';
+import { exportRows, diseaseChips } from '@/lib/exportRows';
 import { toast } from 'sonner';
 import { friendlyError } from '@/lib/friendlyError';
 import { SEVERITY_CHIP, SEVERITY_HEX } from '@/lib/severity';
@@ -332,6 +333,7 @@ export default function DashboardPage() {
           severity: d.severity || 'medium',
           timestamp: d.timestamp || Date.now(),
           status: d.status,
+          deaths: d.deaths || 0,
           fromDb: true
         }));
       setOutbreaks(dbHotspots);
@@ -342,7 +344,7 @@ export default function DashboardPage() {
   const getFilteredOutbreaks = () => {
     let result = outbreaks;
     if (selectedDiseaseFilter !== "all") {
-      result = result.filter(h => h.disease.toLowerCase().includes(selectedDiseaseFilter.toLowerCase()));
+      result = result.filter(h => h.disease.toLowerCase() === selectedDiseaseFilter.toLowerCase());
     }
     if (selectedSeverityFilter !== "all") {
       result = result.filter(h => h.severity === selectedSeverityFilter);
@@ -527,12 +529,7 @@ export default function DashboardPage() {
   };
 
   const handleExportData = () => {
-    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({
-      userScope: user?.role,
-      telemetryNodesCount: outbreaks.length,
-      timestamp: Date.now(),
-      records: outbreaks
-    }, null, 2));
+    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(exportRows(getFilteredOutbreaks() as any), null, 2));
     
     const downloadAnchor = document.createElement('a');
     downloadAnchor.setAttribute("href", dataStr);
@@ -562,7 +559,7 @@ export default function DashboardPage() {
     toast.success(`Outbreak successfully plotted in ${mockForm.location}!`);
   };
 
-  const activeCategories = ["all", "cholera", "dengue", "covid", "flu", "malaria"];
+  const activeCategories = diseaseChips(outbreaks);
   const inspectedNode = outbreaks.find(o => o.id === inspectedNodeId);
 
   return (
@@ -1107,7 +1104,7 @@ export default function DashboardPage() {
                     {whoLoading ? (
                       <div className="text-center text-muted-foreground py-6 animate-pulse text-xs">Loading WHO Feed...</div>
                     ) : whoRecords.length === 0 ? (
-                      <div className="text-center text-muted-foreground py-6 text-xs">No WHO records found.</div>
+                      <div className="text-center text-muted-foreground py-6 text-xs">WHO figures for India are not available right now.</div>
                     ) : (
                       whoRecords.map((r, i) => (
                         <div key={i} className="flex justify-between items-center py-1 border-b border-border/20 text-xs font-mono">

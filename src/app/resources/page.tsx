@@ -12,6 +12,7 @@ import {
 import { useState, useEffect, useCallback } from 'react';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
+import { cleanTel } from '@/lib/utils';
 import { lookupCoordsFromLocation } from '@/lib/location-utils';
 
 interface Facility {
@@ -51,9 +52,9 @@ const FacilityCard = ({ facility }: { facility: Facility }) => (
     </div>
     <div className="flex items-center gap-2 shrink-0">
       {facility.phone && (
-        <Button size="sm" variant="outline" asChild><a href={`tel:${facility.phone}`}><Phone className="w-4 h-4" /> Call</a></Button>
+        <Button size="sm" variant="outline" className="h-11 sm:h-8" asChild><a href={`tel:${cleanTel(facility.phone)}`}><Phone className="w-4 h-4" /> Call</a></Button>
       )}
-      <Button size="sm" variant="outline" asChild>
+      <Button size="sm" variant="outline" className="h-11 sm:h-8" asChild>
         <a href={`https://www.google.com/maps/dir/?api=1&destination=${facility.lat},${facility.lng}`} target="_blank" rel="noopener noreferrer">
           <Navigation className="w-4 h-4" /> Directions
         </a>
@@ -170,9 +171,13 @@ export default function ResourcesPage() {
   );
 
 
+  const [askingCity, setAskingCity] = useState(false);
+  const [cityInput, setCityInput] = useState('');
+
   const handleManualLocation = async () => {
-    const city = window.prompt("Enter your city name (e.g., Bangalore, Mumbai):");
-    if (!city || city.trim() === '') return;
+    const city = cityInput;
+    if (city.trim() === '') return;
+    setAskingCity(false);
 
     setLoading(true);
     setLocationLabel(`Searching for ${city}...`);
@@ -182,7 +187,7 @@ export default function ResourcesPage() {
 
       if (res.ok) {
         setUserLocation({ lat: data.lat, lng: data.lng });
-        setLocationLabel(`${data.name} `);
+        setLocationLabel(String(data.name).trim());
       } else {
         toast.error(res.status === 404 ? "City not found. Please try another name." : (data.error || "Could not search for that place. Please try again."));
         setLocationLabel(locationLabel); // revert
@@ -201,8 +206,15 @@ export default function ResourcesPage() {
           <h1 className="text-2xl font-semibold tracking-tight">Nearby care</h1>
           <p className="text-muted-foreground text-sm mt-1">
             Hospitals and pharmacies within 10 km of {locationLabel}.{' '}
-            <button onClick={handleManualLocation} className="text-primary underline underline-offset-2">Change location</button>
+            <button onClick={() => setAskingCity(true)} className="text-primary underline underline-offset-2 inline-flex items-center min-h-11 sm:min-h-0">Change location</button>
           </p>
+          {askingCity && (
+            <form className="mt-3 flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); handleManualLocation(); }}>
+              <Input aria-label="City name" autoFocus placeholder="City, e.g. Bangalore" value={cityInput} onChange={(e) => setCityInput(e.target.value)} className="h-11 w-full sm:w-64" />
+              <Button type="submit" className="h-11">Search</Button>
+              <Button type="button" variant="outline" className="h-11" onClick={() => setAskingCity(false)}>Cancel</Button>
+            </form>
+          )}
         </header>
 
         <div className="rounded-lg border border-destructive/30 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
@@ -213,7 +225,7 @@ export default function ResourcesPage() {
         {!error && <div className="flex flex-col sm:flex-row gap-3 sm:items-center justify-between">
           <div className="flex gap-2" role="group" aria-label="Facility type">
             {(['all', 'hospital', 'pharmacy'] as const).map(t => (
-              <Button key={t} size="sm" variant={filterType === t ? 'default' : 'outline'} aria-pressed={filterType === t} onClick={() => setFilterType(t)}>
+              <Button key={t} size="sm" className="h-11 sm:h-8" variant={filterType === t ? 'default' : 'outline'} aria-pressed={filterType === t} onClick={() => setFilterType(t)}>
                 {t === 'all' ? 'All' : t === 'hospital' ? 'Hospitals' : 'Pharmacies'}
               </Button>
             ))}

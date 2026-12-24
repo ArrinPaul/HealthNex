@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
+import { friendlyError } from "@/lib/friendlyError";
 import { format } from "date-fns";
 import { 
   Shield, User as UserIcon, Activity, Globe, Loader2, 
@@ -24,12 +25,16 @@ export default function UserManagement() {
   const users = useQuery(api.users.getAllUsers, token ? { token } : "skip");
   const updateUserRole = useMutation(api.users.updateUserRole);
   const verifyUser = useMutation(api.users.verifyUser);
+  const setUserActive = useMutation(api.users.setUserActive);
   
   // UI states
   const [loadingId, setLoadingId] = useState<string | null>(null);
   const [viewingDocId, setViewingDocId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [roleFilter, setRoleFilter] = useState<string>("all");
+  // Inline confirmation: which user and which action is waiting for Confirm / Cancel.
+  const [confirming, setConfirming] = useState<{ id: string; kind: 'approve' | 'reject' | 'disable' | 'enable' } | null>(null);
+  const [rejectReason, setRejectReason] = useState("");
 
   if (!currentUser) return null;
 
@@ -68,16 +73,16 @@ export default function UserManagement() {
         targetUserId: targetUserId,
         newRole
       });
-      toast.success("Security Role Transferred", { description: "User permission payload updated successfully." });
+      toast.success("Role updated");
     } catch (error: any) {
       console.error("Role update failed:", error);
-      toast.error("Update Failed", { description: error.message || "Failed to update user role." });
+      toast.error("Update Failed", { description: friendlyError(error, "Failed to update user role.") });
     } finally {
       setLoadingId(null);
     }
   };
 
-  const handleVerifyStatus = async (targetUserId: string, status: 'verified' | 'rejected') => {
+  const handleVerifyStatus = async (targetUserId: string, status: 'verified' | 'rejected', adminNotes?: string) => {
     if (!token) return;
     setLoadingId(targetUserId);
     try {
@@ -85,14 +90,29 @@ export default function UserManagement() {
         token,
         targetUserId,
         status,
+        ...(adminNotes ? { adminNotes } : {}),
       });
-      toast.success(`Verification ${status === 'verified' ? 'Approved' : 'Rejected'}`, {
-        description: `User permission state updated successfully.`
-      });
+      toast.success(status === 'verified' ? 'Request approved' : 'Request rejected');
     } catch (err: any) {
-      toast.error('Verification Action Failed', { description: err.message || 'Failed to update verification status.' });
+      toast.error('Could not update the request', { description: friendlyError(err, 'Please try again.') });
     } finally {
       setLoadingId(null);
+      setConfirming(null);
+      setRejectReason("");
+    }
+  };
+
+  const handleSetActive = async (targetUserId: string, active: boolean) => {
+    if (!token) return;
+    setLoadingId(targetUserId);
+    try {
+      await (setUserActive as any)({ token, targetUserId, active });
+      toast.success(active ? 'Account enabled' : 'Account disabled');
+    } catch (err: any) {
+      toast.error(active ? 'Could not enable the account' : 'Could not disable the account', { description: friendlyError(err, 'Please try again.') });
+    } finally {
+      setLoadingId(null);
+      setConfirming(null);
     }
   };
 
@@ -106,9 +126,13 @@ export default function UserManagement() {
       if (!res.ok) {
         const errorJson = await res.json().catch(() => ({}));
         if (errorJson.isLegacy) {
-          toast.info(`Legacy Registration: ${userName}`, {
-            description: `Only filename recorded (${errorJson.fileName || 'none'}). Document was not uploaded to cloud storage.`
+          toast.info(`Older registration: ${userName}`, {
+            description: `Only the file name was recorded (${errorJson.fileName}). The document itself was not stored.`
           });
+          return;
+        }
+        if (res.status === 404 && /No document/i.test(String(errorJson.error))) {
+          toast.info('No document was uploaded with this request');
           return;
         }
         throw new Error(errorJson.error || 'Failed to retrieve credential document');
@@ -118,8 +142,8 @@ export default function UserManagement() {
       if (contentType.includes('application/json')) {
         const data = await res.json();
         if (data.isLegacy) {
-          toast.info(`Legacy Registration: ${userName}`, {
-            description: `Only filename recorded (${data.fileName || 'none'}). Document was not uploaded to cloud storage.`
+          toast.info(`Older registration: ${userName}`, {
+            description: `Only the file name was recorded (${data.fileName}). The document itself was not stored.`
           });
           return;
         }
@@ -186,8 +210,8 @@ export default function UserManagement() {
 
   // Filtered list
   const filteredUsers = users.filter((u: any) => {
-    const matchesSearch = u.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
-                          u.email.toLowerCase().includes(searchQuery.toLowerCase());
+    const q = searchQuery.trim().toLowerCase();
+    const matchesSearch = u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q);
     const matchesRole = roleFilter === "all" || u.role === roleFilter;
     return matchesSearch && matchesRole;
   });
@@ -232,20 +256,46 @@ export default function UserManagement() {
             return (
               <li key={u._id} className="py-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
                 <div className="min-w-0 space-y-1">
-                  <p className="font-medium">{u.name} <span className="font-normal text-sm text-muted-foreground capitalize">· {u.role.replace('-', ' ')}</span></p>
+                  <p className="font-medium">{u.name} <span className="font-normal text-sm text-muted-foreground capitalize">· {u.role.replace('-', ' ')}</span>{u.isActive === false && <span className="ml-2 text-sm font-medium text-destructive">Disabled</span>}</p>
                   <p className="text-sm text-muted-foreground break-all">{u.email} · joined {format(u.createdAt, 'd MMM yyyy')}</p>
                   {hasPendingRequest && <p className="text-sm">Asked to become {u.requestedRole.replace('-', ' ')}</p>}
                   {(hasPendingRequest || u.verificationStatus === 'pending') && (
+                    confirming && confirming.id === u._id && (confirming.kind === 'approve' || confirming.kind === 'reject') ? (
+                      <div className="space-y-2 pt-1" role="group" aria-label="Confirm">
+                        <p className="text-sm font-medium">{confirming.kind === 'approve' ? `Approve ${u.name} as health worker?` : `Reject ${u.name}'s request?`}</p>
+                        {confirming.kind === 'reject' && (
+                          <Input aria-label="Reason (optional)" placeholder="Reason (optional, shown to the user)" maxLength={200} value={rejectReason} onChange={(e) => setRejectReason(e.target.value)} className="h-11 max-w-sm" />
+                        )}
+                        <div className="flex gap-2">
+                          <Button size="sm" className="min-h-11" disabled={loadingId === u._id} onClick={() => handleVerifyStatus(u._id, confirming!.kind === 'approve' ? 'verified' : 'rejected', confirming!.kind === 'reject' ? rejectReason : undefined)}>Confirm</Button>
+                          <Button size="sm" variant="outline" className="min-h-11" onClick={() => { setConfirming(null); setRejectReason(""); }}>Cancel</Button>
+                        </div>
+                      </div>
+                    ) : (
                     <div className="flex flex-wrap gap-2 pt-1">
-                      <Button variant="outline" size="sm" onClick={() => handleViewCredential(u._id, u.name)} disabled={viewingDocId === u._id}>
+                      <Button variant="outline" size="sm" className="min-h-11" onClick={() => handleViewCredential(u._id, u.name)} disabled={viewingDocId === u._id}>
                         {viewingDocId === u._id ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileText className="w-4 h-4" />} View document
                       </Button>
-                      <Button size="sm" onClick={() => handleVerifyStatus(u._id, 'verified')} disabled={loadingId === u._id}><CheckCircle className="w-4 h-4" /> Approve</Button>
-                      <Button variant="outline" size="sm" className="text-destructive" onClick={() => handleVerifyStatus(u._id, 'rejected')} disabled={loadingId === u._id}>Reject</Button>
+                      <Button size="sm" className="min-h-11" onClick={() => setConfirming({ id: u._id, kind: 'approve' })} disabled={loadingId === u._id}><CheckCircle className="w-4 h-4" /> Approve</Button>
+                      <Button variant="outline" size="sm" className="text-destructive min-h-11" onClick={() => setConfirming({ id: u._id, kind: 'reject' })} disabled={loadingId === u._id}>Reject</Button>
                     </div>
+                    )
                   )}
                 </div>
-                <div className="shrink-0 flex items-center gap-2">
+                <div className="shrink-0 flex flex-wrap items-center gap-2">
+                  {u._id !== currentUser.id && (
+                    confirming && confirming.id === u._id && (confirming.kind === 'disable' || confirming.kind === 'enable') ? (
+                      <span className="flex items-center gap-2" role="group" aria-label="Confirm">
+                        <span className="text-sm">{confirming.kind === 'disable' ? `Disable ${u.name}?` : `Enable ${u.name}?`}</span>
+                        <Button size="sm" className="min-h-11" disabled={loadingId === u._id} onClick={() => handleSetActive(u._id, confirming!.kind === 'enable')}>Confirm</Button>
+                        <Button size="sm" variant="outline" className="min-h-11" onClick={() => setConfirming(null)}>Cancel</Button>
+                      </span>
+                    ) : (
+                      <Button size="sm" variant="outline" className="min-h-11" disabled={loadingId === u._id} onClick={() => setConfirming({ id: u._id, kind: u.isActive === false ? 'enable' : 'disable' })}>
+                        {u.isActive === false ? 'Enable account' : 'Disable account'}
+                      </Button>
+                    )
+                  )}
                   {canEdit ? (
                     <>
                       <label htmlFor={`role-${u._id}`} className="text-sm text-muted-foreground">Role</label>
@@ -254,7 +304,7 @@ export default function UserManagement() {
                         disabled={loadingId === u._id}
                         value={u.role}
                         onChange={(e) => handleRoleChange(u._id, e.target.value)}
-                        className="h-10 rounded-md border bg-background px-3 text-sm capitalize"
+                        className="h-11 rounded-md border bg-background px-3 text-sm capitalize"
                       >
                         <option value={u.role} disabled>{u.role.replace('-', ' ')}</option>
                         {availableRoles.map(r => <option key={r} value={r}>{r.replace('-', ' ')}</option>)}

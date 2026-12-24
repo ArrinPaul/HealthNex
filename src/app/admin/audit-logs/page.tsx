@@ -12,6 +12,8 @@ const ACTIONS: Record<string, string> = {
   ALERT_DEACTIVATE: 'Alert turned off',
   ROLE_CHANGE: 'Role changed',
   USER_VERIFICATION: 'Account checked',
+  USER_DISABLED: 'Account disabled',
+  USER_ENABLED: 'Account enabled',
 };
 // Hide raw database IDs and empty notes from officials.
 const clean = (t: string) => t.replace(/\b[a-z0-9]{32}\b/g, '').replace(/\s*[,;(]?\s*Notes?:\s*None\.?/gi, '').replace(/\s{2,}/g, ' ').trim();
@@ -34,7 +36,7 @@ export default function AuditLogPage() {
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Activity log</h1>
           <p className="text-muted-foreground text-sm mt-1">
-            Who changed what, and when. Newest first.
+            Who changed what, and when. Newest first. Shows the latest 100 entries.
           </p>
         </div>
 

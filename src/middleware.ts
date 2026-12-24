@@ -18,6 +18,10 @@ const PROTECTED_ROUTES = [
   '/vault',
   '/resources',
   '/language-settings',
+  '/chatbot',
+  '/symptom-checker',
+  '/onboarding',
+  '/pending-approval',
 ];
 
 // API routes that require authentication
@@ -36,6 +40,18 @@ async function verifyToken(token: string): Promise<{ valid: boolean; payload?: a
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const token = request.cookies.get('auth-token')?.value;
+
+  if (request.method === 'TRACE' || request.method === 'CONNECT') {
+    return new NextResponse(null, { status: 405, headers: { Allow: 'GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS' } });
+  }
+
+  // Routes that take file uploads keep their own, larger caps.
+  const OWN_BODY_CAP = ['/api/ai/process-report', '/api/user/credentials', '/api/community-reports'];
+  if (pathname.startsWith('/api/') && !OWN_BODY_CAP.some(r => pathname === r || pathname.startsWith(r + '/'))) {
+    if (Number(request.headers.get('content-length') ?? 0) > 1024 * 1024) {
+      return NextResponse.json({ error: 'Request body too large' }, { status: 413 });
+    }
+  }
 
   // CSRF Protection: Verify Origin/Referer for state-changing API requests
   if (pathname.startsWith('/api/') && ['POST', 'PUT', 'DELETE', 'PATCH'].includes(request.method)) {

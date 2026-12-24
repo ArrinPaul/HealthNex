@@ -49,9 +49,7 @@ export default function HealthDataDetailPage() {
                     <p className="text-muted-foreground font-mono text-xs mt-1">Record ID: {record._id.slice(-8).toUpperCase()}</p>
                  </div>
               </div>
-              <Badge variant="outline" className="h-9 px-4 rounded-full text-xs font-semibold border-primary/30 text-primary bg-primary/5">
-                Verified
-              </Badge>
+              {record.verified === true && <Badge variant="outline" className="h-9 px-4 rounded-full text-xs font-semibold border-primary/30 text-primary bg-primary/5">Verified</Badge>}
             </div>
           </CardHeader>
 

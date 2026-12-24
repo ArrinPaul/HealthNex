@@ -37,6 +37,8 @@ export async function GET(request: NextRequest) {
         requestedRole: user.requestedRole,
         location: user.location?.address || '',
         verificationStatus: user.verificationStatus || 'none',
+        verificationNote: user.verificationNote || null,
+        hasVerificationDoc: !!(user.verificationDocStorageId || user.verificationDocUrl),
         onboardingCompleted: user.onboardingCompleted || false,
         dateOfBirth: user.dateOfBirth || null,
         gender: user.gender || null,

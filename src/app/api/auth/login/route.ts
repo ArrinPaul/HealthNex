@@ -58,6 +58,13 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    if ('disabled' in user) {
+      return privateJsonResponse(
+        { error: 'This account has been disabled. Please contact an administrator.' },
+        { status: 403 }
+      );
+    }
+
     const token = JWTService.generateToken({
       userId: user._id,
       email: user.email,

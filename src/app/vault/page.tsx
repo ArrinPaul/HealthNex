@@ -301,8 +301,8 @@ export default function HealthVaultPage() {
       <div className="space-y-6 pb-6">
         <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight">My health records</h1>
-            <p className="text-sm text-muted-foreground mt-1">Log vitals, symptoms and test results. Only you and administrators can see them.</p>
+            <h1 className="text-2xl font-semibold tracking-tight">{isAdmin ? 'All health records' : 'My health records'}</h1>
+            <p className="text-sm text-muted-foreground mt-1">{isAdmin ? "You are seeing every user's records as an administrator." : 'Log vitals, symptoms and test results. Only you and administrators can see them.'}</p>
           </div>
           <Button onClick={handleOpenAddDialog}><Plus className="w-4 h-4" /> Add a record</Button>
         </header>
@@ -335,9 +335,9 @@ export default function HealthVaultPage() {
                     <p className="text-sm text-muted-foreground tabular-nums">{format(record.timestamp, 'd MMM yyyy, h:mm a')}</p>
                   </div>
                   {canEdit && (
-                    <div className="flex shrink-0">
+                    <div className="flex shrink-0 gap-2">
                       <Button variant="ghost" size="icon" aria-label="Edit record" className="max-md:size-11" onClick={() => handleOpenEditDialog(record)}><Pencil className="w-4 h-4" /></Button>
-                      <Button variant="ghost" size="icon" aria-label="Delete record" className="max-md:size-11 text-muted-foreground hover:text-destructive" onClick={() => handleDeleteRecord(record._id)}><Trash2 className="w-4 h-4" /></Button>
+                      <Button variant="ghost" size="icon" aria-label="Delete record" className="max-md:size-11 text-muted-foreground hover:text-red-600 hover:bg-red-500/10" onClick={() => handleDeleteRecord(record._id)}><Trash2 className="w-4 h-4" /></Button>
                     </div>
                   )}
                 </li>
@@ -361,7 +361,7 @@ export default function HealthVaultPage() {
               {editingRecordId ? "Update Health Record" : "Log Health Record"}
             </DialogTitle>
             <DialogDescription className="text-xs text-muted-foreground">
-              Modify the configuration parameters of your clinical records. Logs will update dynamically in real time.
+              {editingRecordId ? 'Change the details of this record and save.' : 'Fill in the details of this record and save. It will appear in your list straight away.'}
             </DialogDescription>
           </DialogHeader>
 
@@ -571,7 +571,7 @@ export default function HealthVaultPage() {
               <Label htmlFor="notes" className="text-xs font-semibold text-muted-foreground">Description Notes</Label>
               <Textarea
                 id="notes"
-                placeholder="Include additional clinical details or contextual notes..."
+                placeholder="Add any other details..."
                 value={notes}
                 maxLength={MAX_NOTES}
                 onChange={(e) => setNotes(e.target.value)}
@@ -581,7 +581,7 @@ export default function HealthVaultPage() {
 
             <div className="space-y-1.5">
               <div className="flex justify-between items-center text-xs font-semibold text-muted-foreground ">
-                <span>Severity Scale Index</span>
+                <span>How serious is it?</span>
                 <span className="font-mono text-primary">{severity} / 10</span>
               </div>
               <input
@@ -597,7 +597,7 @@ export default function HealthVaultPage() {
 
             {(
               <div className="space-y-1.5">
-                <Label htmlFor="address" className="text-xs font-semibold text-muted-foreground">Report Location (Address)</Label>
+                <Label htmlFor="address" className="text-xs font-semibold text-muted-foreground">Place (optional)</Label>
                 <Input
                   id="address"
                   placeholder="e.g. District A, Sector-3"

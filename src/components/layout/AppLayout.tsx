@@ -40,12 +40,16 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   );
   const needsOnboarding = statusQuery?.needsOnboarding === true;
   const [showModal, setShowModal] = useState(false);
-  // Once dismissed, don't re-open for the rest of the session.
+  // Once dismissed, don't re-open for the rest of the session (kept in sessionStorage so a page reload does not bring it back).
+  const dismissKey = `healthnex:assessor-dismissed:${user?.id ?? ''}`;
   const [onboardingDismissed, setOnboardingDismissed] = useState(false);
+  const dismissedThisSession = onboardingDismissed || (() => {
+    try { return typeof window !== 'undefined' && sessionStorage.getItem(dismissKey) === '1'; } catch { return false; }
+  })();
 
   // When status loads and they need onboarding, show it
   // But only if we're not on a public page to avoid annoying popups on public pages
-  if (!isPublicPage && needsOnboarding && !showModal && !onboardingDismissed) {
+  if (!isPublicPage && needsOnboarding && !showModal && !dismissedThisSession) {
     setShowModal(true);
   }
 
@@ -68,7 +72,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
       <SymptomCheckerModal 
         isOpen={showModal} 
-        onClose={() => { setOnboardingDismissed(true); setShowModal(false); }}
+        onClose={() => { try { sessionStorage.setItem(dismissKey, '1'); } catch { /* storage blocked: stays closed until reload */ } setOnboardingDismissed(true); setShowModal(false); }}
         onComplete={() => setShowModal(false)}
         forceOnboarding={true}
       />

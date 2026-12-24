@@ -204,3 +204,26 @@ describe('Middleware Route Protection & Access Control (ROUTE-01, ROUTE-02)', ()
     });
   });
 });
+
+describe('Middleware hardening (F13-04, F13-08, F13-10)', () => {
+  it('answers TRACE and CONNECT with 405', async () => {
+    for (const method of ['TRACE', 'CONNECT']) {
+      // NextRequest refuses these methods, so hand the middleware a minimal stand-in.
+      const res = await middleware({ method, nextUrl: new URL('http://localhost:3000/'), cookies: { get: () => undefined }, headers: new Headers() } as any);
+      expect(res.status).toBe(405);
+    }
+  });
+  it('rejects a body over 1 MB on API routes but not on upload routes', async () => {
+    const big = { 'content-length': String(2 * 1024 * 1024), origin: 'http://localhost:3000', host: 'localhost:3000' };
+    const post = (path: string) => middleware(new NextRequest(`http://localhost:3000${path}`, { method: 'POST', headers: big }));
+    expect((await post('/api/user/profile')).status).toBe(413);
+    expect((await post('/api/user/credentials')).status).not.toBe(413);
+    expect((await post('/api/community-reports')).status).not.toBe(413);
+  });
+  it('sends signed-out visitors of the newly protected pages to /login', async () => {
+    for (const p of ['/chatbot', '/symptom-checker', '/onboarding', '/pending-approval']) {
+      const res = await middleware(new NextRequest(`http://localhost:3000${p}`));
+      expect(res.headers.get('location')).toContain('/login?callbackUrl=');
+    }
+  });
+});

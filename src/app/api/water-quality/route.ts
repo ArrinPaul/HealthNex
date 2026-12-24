@@ -16,10 +16,10 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'Missing latitude or longitude parameters' }, { status: 400 });
     }
 
-    const lat = parseFloat(latStr);
-    const lon = parseFloat(lonStr);
+    const lat = Number(latStr);
+    const lon = Number(lonStr);
 
-    if (isNaN(lat) || isNaN(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) {
+    if (!Number.isFinite(lat) || !Number.isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) {
       return NextResponse.json({ 
         error: 'Invalid coordinates. Latitude must be between -90 and 90, and longitude between -180 and 180.' 
       }, { status: 400 });

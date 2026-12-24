@@ -84,7 +84,7 @@ export default function HealthReportForm() {
           ...prev,
           patientName: result.data.patientName || prev.patientName,
           age: result.data.age != null ? String(result.data.age) : prev.age,
-          gender: result.data.gender || prev.gender,
+          gender: (['Male', 'Female', 'Other', 'Prefer not to say'].find(g => g.toLowerCase() === String(result.data.gender || '').trim().toLowerCase()) ?? prev.gender),
           symptoms: result.data.symptoms || prev.symptoms,
         }));
         toast.success('Document Analyzed', { description: 'Patient details and symptoms successfully extracted.' });
@@ -285,14 +285,16 @@ export default function HealthReportForm() {
                 <Label htmlFor="gender" className="text-sm font-medium text-muted-foreground group-focus-within:text-foreground transition-colors">
                   {t('gender', 'Gender')}
                 </Label>
-                <Input
+                <select
                   id="gender"
                   value={formData.gender}
                   onChange={(e) => setFormData({ ...formData, gender: e.target.value })}
                   required
-                  className="bg-background/50 focus:bg-background transition-colors h-11"
-                  placeholder="M/F/Other"
-                />
+                  className="w-full h-11 rounded-md border border-input bg-background/50 px-3 text-sm"
+                >
+                  <option value="">Select</option>
+                  {['Male', 'Female', 'Other', 'Prefer not to say'].map((g) => <option key={g} value={g}>{g}</option>)}
+                </select>
               </div>
             </div>
 
@@ -356,9 +358,9 @@ export default function HealthReportForm() {
             >
               {loading ? (
                 <span className="flex items-center gap-2">
-                  <Loader2 className="w-5 h-5 animate-spin" /> Committing to Ledger...
+                  <Loader2 className="w-5 h-5 animate-spin" /> Saving…
                 </span>
-              ) : t('submit')}
+              ) : 'Save report'}
             </Button>
           </div>
         </form>

@@ -23,6 +23,7 @@ export default function PendingApprovalPage() {
             <p className="text-sm text-muted-foreground mt-2">
               Your health worker request was not approved. You can keep using HealthNex as a citizen. Contact support if you think this is a mistake.
             </p>
+            {user.verificationNote && <p className="text-sm mt-3 border-l-2 pl-3">Reason given: {user.verificationNote}</p>}
           </div>
           <div className="flex flex-col sm:flex-row gap-2">
             <Button className="sm:flex-1" onClick={() => router.push('/dashboard')}>Continue as a citizen</Button>
@@ -43,7 +44,7 @@ export default function PendingApprovalPage() {
           </p>
         </div>
         <ul className="space-y-4 border-y py-5 text-sm">
-          <li className="flex gap-3"><ShieldCheck className="w-4 h-4 mt-0.5 shrink-0 text-muted-foreground" /><span>We review your role and the documents you uploaded.</span></li>
+          <li className="flex gap-3"><ShieldCheck className="w-4 h-4 mt-0.5 shrink-0 text-muted-foreground" /><span>{user?.hasVerificationDoc ? 'We review your role and the documents you uploaded.' : 'We will review your request.'}</span></li>
           <li className="flex gap-3"><Mail className="w-4 h-4 mt-0.5 shrink-0 text-muted-foreground" /><span>Once approved, you can report cases, view alerts and use community reports. Until then, health education is open to you.</span></li>
         </ul>
         <div className="flex flex-col sm:flex-row gap-2">
