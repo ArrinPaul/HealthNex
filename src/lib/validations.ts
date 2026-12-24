@@ -35,8 +35,6 @@ export const WaterQualityAnalyzeSchema = z.object({
     lng: z.number(),
   }),
   waterQuality: z.object({
-    pH: z.number(),
-    turbidity: z.number(),
     riskLevel: z.string(),
   }),
   weather: z.object({

@@ -40,25 +40,6 @@ function parseFacility(element: OverpassElement, userLat: number, userLng: numbe
   const website = tags.website || tags['contact:website'] || '';
   const openingHours = tags.opening_hours || '';
 
-  let isOpen: boolean | null = null;
-  if (openingHours) {
-    try {
-      const now = new Date();
-      const dayNames = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
-      const today = dayNames[now.getDay()];
-      const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-
-      const todayRange = openingHours.match(new RegExp(`${today}.*?(\\d{2}:\\d{2})-(\\d{2}:\\d{2})`));
-      if (todayRange) {
-        isOpen = timeStr >= todayRange[1] && timeStr <= todayRange[2];
-      } else if (openingHours.includes('24/7')) {
-        isOpen = true;
-      }
-    } catch {
-      isOpen = null;
-    }
-  }
-
   const facilityType = tags.amenity === 'hospital'
     ? (tags.healthcare === 'hospital' || !tags.healthcare ? 'hospital' :
        tags.healthcare === 'clinic' ? 'clinic' :
@@ -86,7 +67,6 @@ function parseFacility(element: OverpassElement, userLat: number, userLng: numbe
     lat,
     lng,
     distance: Math.round(distance * 100) / 100,
-    isOpen,
     openingHours,
     specialties,
     operator: tags.operator || tags.network || '',

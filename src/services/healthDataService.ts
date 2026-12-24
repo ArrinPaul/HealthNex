@@ -14,8 +14,8 @@ export const useHealthData = (token: string | null) => {
 };
 
 export const useDiseaseData = (region?: string) => {
-  const data = useQuery(api.diseases.getDiseaseOutbreaks, { region });
-  return data || EMPTY_ARRAY;
+  // undefined while loading, so screens can tell "still loading" from "no records".
+  return useQuery(api.diseases.getDiseaseOutbreaks, { region });
 };
 
 export const useAlerts = () => {

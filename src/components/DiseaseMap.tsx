@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import { severityHex } from '@/lib/severity';
 
 interface DiseaseMapProps {
   hotspots?: Array<{
@@ -11,6 +12,7 @@ interface DiseaseMapProps {
     cases: number;
     location: string;
     disease?: string;
+    severity?: string;
   }>;
   selectedHotspot?: { lat: number; lng: number } | null;
 }
@@ -62,8 +64,7 @@ export default function DiseaseMap({ hotspots = [], selectedHotspot = null }: Di
     );
 
     validHotspots.forEach((hotspot) => {
-      const severity = hotspot.cases > 30 ? 'high' : hotspot.cases > 15 ? 'medium' : 'low';
-      const color = severity === 'high' ? '#dc2626' : severity === 'medium' ? '#d97706' : '#047857';
+      const color = severityHex(hotspot.severity || 'low');
       // Area grows with case count but is capped so one large cluster cannot cover its neighbours.
       const size = Math.round(Math.min(44, 20 + Math.sqrt(Math.max(hotspot.cases, 0)) * 2.4));
 
@@ -75,7 +76,7 @@ export default function DiseaseMap({ hotspots = [], selectedHotspot = null }: Di
 
       const marker = L.marker([hotspot.lat, hotspot.lng], { icon })
         .addTo(map)
-        .bindPopup(`<strong>${esc(hotspot.location)}</strong><br/>${esc(hotspot.disease || 'Unknown')}<br/>${Number(hotspot.cases) || 0} cases`);
+        .bindPopup(`<strong>${esc(hotspot.location)}</strong><br/>${esc(hotspot.disease || 'Unknown')}<br/>${Number(hotspot.cases) || 0} cases · ${esc(hotspot.severity || 'unknown')} severity`);
 
       markersRef.current.push(marker);
     });

@@ -16,6 +16,23 @@ interface WaterSearchProps {
   setLoading: (loading: boolean) => void;
 }
 
+class HttpError extends Error {
+  constructor(public status: number) {
+    super(`HTTP ${status}`);
+  }
+}
+
+// One clear message per cause.
+function errorText(error: unknown): string {
+  if (typeof navigator !== 'undefined' && !navigator.onLine) return 'You are offline. Check your connection and try again.';
+  const status = error instanceof HttpError ? error.status : 0;
+  if (status === 429) return 'Too many searches. Please try again in a minute.';
+  if (status === 404) return 'We could not find that place. Check the spelling or try a nearby town.';
+  if (status === 400) return 'That place or location is not valid. Please check it and try again.';
+  if (status === 502 || status === 503) return 'The weather service is not responding. Please try again in a few minutes.';
+  return 'Something went wrong. Please try again.';
+}
+
 export default function WaterSearch({ onResults, loading, setLoading }: WaterSearchProps) {
   const { t } = useTranslation();
   const [location, setLocation] = useState('');
@@ -37,21 +54,15 @@ export default function WaterSearch({ onResults, loading, setLoading }: WaterSea
         lat = place.lat;
         lng = place.lng;
       } else {
-        const geocodeResponse = await fetch(
-          `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(place.name)}&limit=1`
-        );
-        const geocodeData = await geocodeResponse.json();
-        
-        if (geocodeData.length > 0) {
-          lat = parseFloat(geocodeData[0].lat);
-          lng = parseFloat(geocodeData[0].lon);
-        } else {
-          throw new Error('Location not found');
-        }
+        const geocodeResponse = await fetch(`/api/geocode?q=${encodeURIComponent(place.name)}`);
+        if (!geocodeResponse.ok) throw new HttpError(geocodeResponse.status);
+        const geo = await geocodeResponse.json();
+        lat = geo.lat;
+        lng = geo.lng;
       }
 
       const response = await fetch(`/api/water-quality?lat=${lat}&lon=${lng}`);
-      if (!response.ok) throw new Error('Failed to fetch water quality data');
+      if (!response.ok) throw new HttpError(response.status);
       
       const data = await response.json();
       
@@ -80,22 +91,21 @@ export default function WaterSearch({ onResults, loading, setLoading }: WaterSea
         location: location.trim(),
         coordinates: { lat, lng },
         parameters: {
-          ph: data.waterQuality.pH,
-          turbidity: data.waterQuality.turbidity,
           temperature: Math.round(data.weather.temperature - 273.15),
           rainfall: data.weather.rainfall || 0,
           humidity: data.weather.humidity
         },
-        status: data.waterQuality.riskLevel === 'High' ? 'Warning' : 'Safe',
+        status: data.waterQuality.riskLevel,
+        reason: data.waterQuality.reason,
         recommendations: aiAnalysis.length > 0 ? aiAnalysis : []
       });
       
     } catch (error) {
       console.error(error);
       onResults(null); // do not leave the previous place's result under the new text
-      const msg = (error as Error)?.message === 'Location not found' ? 'We could not find that place. Check the spelling or try a nearby town.' : 'Please ensure the location is valid and try again.';
+      const msg = errorText(error);
       setError(msg);
-      toast.error('Water Quality Search Failed', { description: msg });
+      toast.error('Water risk check failed', { id: 'water-search-error', description: msg });
     } finally {
       setLoading(false);
     }

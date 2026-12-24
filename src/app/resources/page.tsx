@@ -24,7 +24,6 @@ interface Facility {
   lat: number;
   lng: number;
   distance: number;
-  isOpen: boolean | null;
   openingHours: string;
   specialties: string[];
   operator: string;
@@ -44,9 +43,8 @@ const FacilityCard = ({ facility }: { facility: Facility }) => (
       {facility.address && <p className="text-sm text-muted-foreground">{facility.address}</p>}
       <p className="text-sm text-muted-foreground tabular-nums">
         {facility.distance} km away
-        {facility.isOpen === true && <span className="text-success"> · Open now</span>}
-        {facility.isOpen === false && <span> · Closed</span>}
       </p>
+      <p className="text-sm text-muted-foreground">{facility.openingHours ? `Hours: ${facility.openingHours}` : 'Hours not listed'}</p>
       {facility.specialties.length > 0 && (
         <p className="text-sm text-muted-foreground">{facility.specialties.slice(0, 3).join(', ')}</p>
       )}
@@ -171,7 +169,6 @@ export default function ResourcesPage() {
     f.specialties.some(s => s.toLowerCase().includes(search.toLowerCase()))
   );
 
-  const openCount = filtered.filter(f => f.isOpen === true).length;
 
   const handleManualLocation = async () => {
     const city = window.prompt("Enter your city name (e.g., Bangalore, Mumbai):");
@@ -180,16 +177,14 @@ export default function ResourcesPage() {
     setLoading(true);
     setLocationLabel(`Searching for ${city}...`);
     try {
-      const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(city)}`);
-      const data = await res.json();
-      
-      if (data && data.length > 0) {
-        const lat = parseFloat(data[0].lat);
-        const lng = parseFloat(data[0].lon);
-        setUserLocation({ lat, lng });
-        setLocationLabel(`${data[0].display_name.split(',')[0]} `);
+      const res = await fetch(`/api/geocode?q=${encodeURIComponent(city.trim())}`);
+      const data = await res.json().catch(() => ({}));
+
+      if (res.ok) {
+        setUserLocation({ lat: data.lat, lng: data.lng });
+        setLocationLabel(`${data.name} `);
       } else {
-        toast.error("City not found. Please try another name.");
+        toast.error(res.status === 404 ? "City not found. Please try another name." : (data.error || "Could not search for that place. Please try again."));
         setLocationLabel(locationLabel); // revert
         setLoading(false);
       }
@@ -230,7 +225,7 @@ export default function ResourcesPage() {
         </div>}
 
         {!loading && !error && (
-          <p className="text-sm text-muted-foreground tabular-nums">{filtered.length} found{openCount > 0 ? `, ${openCount} open now` : ''}</p>
+          <p className="text-sm text-muted-foreground tabular-nums">{filtered.length} found</p>
         )}
 
         {loading ? (

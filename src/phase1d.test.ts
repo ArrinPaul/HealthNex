@@ -261,7 +261,10 @@ describe('Phase 1D — DATA-04: Water Quality & Environmental Integrity', () => 
         expect(data.provenance).toBeDefined();
         expect(data.provenance.dataType).toBe('modeled_estimate');
         expect(data.provenance.isDirectMeasurement).toBe(false);
-        expect(data.provenance.description).toContain('mathematically estimated');
+        expect(data.provenance.description).toContain('not a test of your water');
+        expect(data.waterQuality.riskLevel).toBe('High'); // 4.2 mm of rain
+        expect(data.waterQuality.pH).toBeUndefined();
+        expect(data.waterQuality.turbidity).toBeUndefined();
         expect(data.waterQuality.isEstimated).toBe(true);
         expect(data.waterQuality.dataType).toBe('modeled_estimate');
         expect(data.weather.isDirectMeasurement).toBe(true);

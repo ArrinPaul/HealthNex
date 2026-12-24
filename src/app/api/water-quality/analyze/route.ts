@@ -25,9 +25,7 @@ export async function POST(request: NextRequest) {
     const safeLocation = sanitizeText(location, 100) || 'Unknown Location';
     const safeLat = typeof coordinates?.lat === 'number' ? coordinates.lat : 0;
     const safeLng = typeof coordinates?.lng === 'number' ? coordinates.lng : 0;
-    const safePh = typeof waterQuality?.pH === 'number' ? waterQuality.pH : 7.2;
-    const safeTurbidity = typeof waterQuality?.turbidity === 'number' ? waterQuality.turbidity : 1.2;
-    const safeRisk = ['High', 'Low', 'Warning'].includes(waterQuality?.riskLevel) ? waterQuality.riskLevel : 'Low';
+    const safeRisk = ['High', 'Medium', 'Low'].includes(waterQuality?.riskLevel) ? waterQuality.riskLevel : 'Low';
 
     const apiKey = process.env.GOOGLE_AI_API_KEY;
     if (!apiKey || apiKey === 'your_gemini_api_key_here') {
@@ -69,10 +67,7 @@ CRITICAL INSTRUCTION CONSTRAINTS:
 <regional_telemetry>
 Location: ${safeLocation}
 Coordinates: Latitude ${safeLat}, Longitude ${safeLng}
-Water Quality Parameters (Modeled):
-- pH: ${safePh}
-- Turbidity: ${safeTurbidity} NTU
-- Modeled Risk Level: ${safeRisk}
+Estimated water risk (from weather only, not a water test): ${safeRisk}
 Weather Telemetry:
 - Temperature: ${Math.round((weather?.temperature || 298.15) - 273.15)}°C
 - Rainfall: ${weather?.rainfall || 0} mm
@@ -106,7 +101,7 @@ Weather Telemetry:
     console.error('Water Quality AI Analysis API error:', error);
     return NextResponse.json({
       recommendations: getFallbackRecommendations(
-        error?.waterQuality || { pH: 7.2, turbidity: 1.2, riskLevel: 'Low' },
+        error?.waterQuality || { riskLevel: 'Low' },
         error?.weather || { temperature: 298.15, humidity: 60 }
       ),
       isAiGenerated: false,
@@ -116,30 +111,19 @@ Weather Telemetry:
 }
 
 function getFallbackRecommendations(waterQuality: any, weather: any) {
-  const ph = waterQuality?.pH ?? 7.2;
-  const turbidity = waterQuality?.turbidity ?? 1.2;
+  const risk = waterQuality?.riskLevel;
   const rainfall = weather?.rainfall ?? 0;
-
   const recommendations = [];
 
-  if (turbidity > 5.0) {
-    recommendations.push(`Turbidity level is elevated at ${turbidity} NTU, which exceeds WHO drinking guidelines. Filter water using double-folded clean cotton cloth or commercial filters before utilization.`);
-    recommendations.push("Boil all drinking water vigorously for at least 1-2 minutes to eliminate microbial contaminants that bind to suspended particles.");
+  if (risk === 'High' || risk === 'Medium') {
+    recommendations.push("Boil drinking water vigorously for at least 1 minute, or use a trusted treatment method.");
+    recommendations.push("Keep stored water covered and use clean containers.");
   } else {
-    recommendations.push("Turbidity parameters are within the safe threshold (<5 NTU). Standard household filtration is sufficient.");
+    recommendations.push("Keep following normal safe-water habits: covered storage and clean containers.");
   }
-
-  if (ph < 6.5 || ph > 8.5) {
-    recommendations.push(`Water pH is outside the ideal potable range (pH: ${ph}). Test secondary wells and inspect pipelines for potential acidic runoff or alkaline contamination.`);
-  } else {
-    recommendations.push(`Potability pH index is optimal (${ph}). No acid/alkaline neutralizing countermeasures required.`);
+  if (rainfall >= 2.5) {
+    recommendations.push(`Heavy rain (${rainfall} mm) can wash contaminants into water sources. Avoid drinking untreated surface water.`);
   }
-
-  if (rainfall > 10) {
-    recommendations.push(`Significant rainfall observed (${rainfall} mm). Inspect local storage tanks and implement chlorination procedures to mitigate storm runoff contamination.`);
-  } else {
-    recommendations.push("Precipitation risk is minimal. Continue regular municipal and source sanitation inspections.");
-  }
-
+  recommendations.push("This is an estimate from the weather. Follow your local water authority's notices.");
   return recommendations;
 }

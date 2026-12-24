@@ -85,6 +85,10 @@ export const deactivateAlert = mutationWithAuth({
       throw new Error("Unauthorized to resolve alerts");
     }
 
+    const existing = await ctx.db.get(alertId);
+    if (!existing) throw new Error("Alert not found");
+    if (!existing.isActive) return { success: true }; // already resolved: no-op, no audit entry
+
     await ctx.db.patch(alertId, { isActive: false });
 
     // AUDIT LOG
@@ -93,6 +97,35 @@ export const deactivateAlert = mutationWithAuth({
       targetId: alertId,
       action: "ALERT_DEACTIVATE",
       details: `${user.name} marked alert ${alertId} as resolved`,
+      timestamp: Date.now(),
+    });
+
+    return { success: true };
+  },
+});
+
+export const reactivateAlert = mutationWithAuth({
+  args: {
+    alertId: v.id("alerts"),
+  },
+  handler: async (ctx: any, args: any) => {
+    const { userId, alertId } = args;
+
+    const user = await ctx.db.get(userId);
+    if (!user || (user.role !== ROLES.HEALTH_WORKER && user.role !== ROLES.ADMIN)) {
+      throw new Error("Unauthorized to reactivate alerts");
+    }
+
+    const existing = await ctx.db.get(alertId);
+    if (!existing) throw new Error("Alert not found");
+    if (existing.isActive) return { success: true };
+
+    await ctx.db.patch(alertId, { isActive: true });
+    await ctx.db.insert("auditLogs", {
+      userId,
+      targetId: alertId,
+      action: "ALERT_REACTIVATE",
+      details: `${user.name} reactivated alert ${alertId}`,
       timestamp: Date.now(),
     });
 

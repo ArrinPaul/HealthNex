@@ -42,11 +42,15 @@ function onRadioKeys(e: React.KeyboardEvent<HTMLDivElement>, ids: string[], curr
   (e.currentTarget.querySelector(`[data-id="${next}"]`) as HTMLElement | null)?.focus();
 }
 
+const DEFAULT_RADIUS_KM = 10;
+
 export default function AlertBroadcastPage() {
   const { token } = useAuth();
   const broadcastAlert = useMutation(api.alerts.broadcastAlert);
   const deactivateAlert = useMutation(api.alerts.deactivateAlert);
   const updateAlert = useMutation(api.alerts.updateAlert);
+  const reactivateAlert = useMutation(api.alerts.reactivateAlert);
+  const [confirmingId, setConfirmingId] = useState<string | null>(null);
   const activeAlerts = useQuery(api.alerts.getActiveAlerts);
   const allAlerts = useQuery(api.alerts.getAllAlerts);
   const [showAllAlerts, setShowAllAlerts] = useState(false);
@@ -66,13 +70,6 @@ export default function AlertBroadcastPage() {
     radius: 10
   });
 
-  const getRadiusDescription = (radiusVal: number) => {
-    if (radiusVal <= 15) return "Your neighbourhood";
-    if (radiusVal <= 50) return "A block or taluk";
-    if (radiusVal <= 150) return "A whole district";
-    return "State-wide";
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!token) {
@@ -84,8 +81,7 @@ export default function AlertBroadcastPage() {
     const message = formData.message.trim();
     const problem =
       title.length < 3 || title.length > 100 ? 'Headline must be 3 to 100 characters' :
-      message.length < 3 || message.length > 1000 ? 'Message must be 3 to 1000 characters' :
-      !Number.isInteger(formData.radius) || formData.radius < 1 || formData.radius > 100 ? 'Area must be a whole number from 1 to 100 km' : '';
+      message.length < 3 || message.length > 1000 ? 'Message must be 3 to 1000 characters' : '';
     if (problem) {
       setFormError(problem);
       return;
@@ -103,7 +99,7 @@ export default function AlertBroadcastPage() {
           message,
           type: formData.type,
           severity: formData.severity,
-          radius: formData.radius
+          radius: DEFAULT_RADIUS_KM // not enforced; keeps the stored shape valid
         });
         toast.success("Alert updated");
         setEditingAlertId(null);
@@ -114,9 +110,9 @@ export default function AlertBroadcastPage() {
           message,
           type: formData.type,
           severity: formData.severity,
-          radius: formData.radius
+          radius: DEFAULT_RADIUS_KM
         });
-        toast.success("Alert sent", { description: "Everyone within the radius will see it." });
+        toast.success("Alert sent", { description: "Everyone signed in to HealthNex will see it." });
       }
       setFormData({ title: '', message: '', type: 'health_alert', severity: 'medium', radius: 10 });
     } catch (error: any) {
@@ -127,8 +123,22 @@ export default function AlertBroadcastPage() {
     }
   };
 
+  const handleReactivate = async (alertId: any) => {
+    if (!token) return;
+    setDeactivatingId(alertId);
+    try {
+      await (reactivateAlert as any)({ token, alertId });
+      toast.success("Alert is active again");
+    } catch (error: any) {
+      toast.error("Could not reactivate the alert", { description: friendlyError(error, "Please try again.") });
+    } finally {
+      setDeactivatingId(null);
+    }
+  };
+
   const handleDeactivate = async (alertId: any) => {
     if (!token) return;
+    setConfirmingId(null);
     setDeactivatingId(alertId);
     try {
       await (deactivateAlert as any)({ token, alertId });
@@ -163,7 +173,7 @@ export default function AlertBroadcastPage() {
         <header className="space-y-2">
           <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">Send an alert</h1>
           <p className="text-base text-muted-foreground max-w-2xl">
-            Warn people in an affected area. Everyone within the radius you choose will see it.
+            Alerts are shown to everyone signed in to HealthNex.
           </p>
         </header>
 
@@ -256,24 +266,6 @@ export default function AlertBroadcastPage() {
                     />
                   </div>
 
-                  <div className="space-y-3">
-                    <div className="flex items-baseline justify-between">
-                      <Label htmlFor="radius" className="text-sm font-medium text-foreground">Area</Label>
-                      <span className="text-sm tabular-nums text-foreground">{formData.radius} km</span>
-                    </div>
-                    <input
-                      id="radius"
-                      type="range"
-                      min="5"
-                      max="100"
-                      step="5"
-                      value={formData.radius}
-                      onChange={(e) => setFormData({...formData, radius: Number(e.target.value)})}
-                      className="w-full accent-primary h-2 cursor-pointer"
-                    />
-                    <p className="text-sm text-muted-foreground">{getRadiusDescription(formData.radius)}</p>
-                  </div>
-
                   {formError && <p role="alert" className="text-sm text-destructive">{formError}</p>}
 
                   <div className="flex gap-3 pt-2">
@@ -345,7 +337,7 @@ export default function AlertBroadcastPage() {
                         type="button"
                         variant="ghost"
                         size="icon"
-                        className="size-9 max-md:size-11"
+                        className="size-11"
                         aria-label={`Edit alert: ${alert.title}`}
                         onClick={() => {
                           setEditingAlertId(alert._id);
@@ -354,21 +346,33 @@ export default function AlertBroadcastPage() {
                             message: alert.message,
                             type: alert.type as any,
                             severity: alert.severity as any,
-                            radius: Math.min(100, alert.location?.radius || 10)
+                            radius: DEFAULT_RADIUS_KM
                           });
                           toast.info(`Editing: ${alert.title}`);
                         }}
                       >
                         <Pencil />
                       </Button>
+                      {!alert.isActive && (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className="max-md:h-11"
+                          onClick={() => handleReactivate(alert._id)}
+                          disabled={deactivatingId === alert._id}
+                        >
+                          Reactivate
+                        </Button>
+                      )}
                       {alert.isActive && (
                         <Button
                           type="button"
                           variant="ghost"
                           size="icon"
-                          className="size-9 max-md:size-11"
+                          className="size-11"
                           aria-label={`Mark resolved: ${alert.title}`}
-                          onClick={() => handleDeactivate(alert._id)}
+                          onClick={() => setConfirmingId(alert._id)}
                           disabled={deactivatingId === alert._id}
                         >
                           {deactivatingId === alert._id ? <Loader2 className="animate-spin" /> : <Check />}
@@ -376,9 +380,16 @@ export default function AlertBroadcastPage() {
                       )}
                     </div>
                   </div>
+                  {confirmingId === alert._id && (
+                    <div role="alertdialog" aria-label="Confirm resolve" className="pl-5 flex flex-wrap items-center gap-2 text-sm">
+                      <span>Mark this alert as resolved? It will disappear for everyone.</span>
+                      <Button type="button" size="sm" className="max-md:h-11" onClick={() => handleDeactivate(alert._id)}>Yes, resolve</Button>
+                      <Button type="button" size="sm" variant="outline" className="max-md:h-11" onClick={() => setConfirmingId(null)}>Cancel</Button>
+                    </div>
+                  )}
                   <p className="text-sm text-muted-foreground leading-relaxed pl-5 break-words">{alert.message}</p>
                   <p className="text-sm text-muted-foreground pl-5 tabular-nums">
-                    {typeLabel(alert.type)} · {alert.location?.radius || 0} km · {format(alert.createdAt, 'd MMM, HH:mm')}
+                    {typeLabel(alert.type)} · {format(alert.createdAt, 'd MMM, HH:mm')}
                   </p>
                 </li>
               ))}
@@ -386,7 +397,7 @@ export default function AlertBroadcastPage() {
 
             {alertsToDisplay?.length === 0 && (
               <p className="py-8 text-center text-base text-muted-foreground">
-                {showAllAlerts ? 'No alerts have been sent yet.' : 'No alert is active. When you send one, it appears here and on every nearby dashboard.'}
+                {showAllAlerts ? 'No alerts have been sent yet.' : 'No alert is active. When you send one, it appears here and at the top of every signed-in page.'}
               </p>
             )}
           </section>
