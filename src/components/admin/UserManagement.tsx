@@ -176,7 +176,9 @@ export default function UserManagement() {
   const adminCount = users.filter((u: any) => u.role === ROLES.ADMIN).length;
   const workerCount = users.filter((u: any) => u.role === ROLES.HEALTH_WORKER).length;
   const communityCount = users.filter((u: any) => u.role === ROLES.PUBLIC_USER).length;
-  const pendingRequests = users.filter((u: any) => u.requestedRole && u.requestedRole !== u.role).length;
+  // Same rule as the Verification tab: only requests still waiting (not rejected or approved).
+  const isPendingRequest = (u: any): boolean => !!u.requestedRole && u.requestedRole !== u.role && u.verificationStatus === 'pending';
+  const pendingRequests = users.filter(isPendingRequest).length;
 
   const adminPercent = totalUsers ? (adminCount / totalUsers) * 100 : 0;
   const workerPercent = totalUsers ? (workerCount / totalUsers) * 100 : 0;
@@ -226,7 +228,7 @@ export default function UserManagement() {
           {filteredUsers.map((u: any) => {
             const availableRoles = getAvailableRoles(u);
             const canEdit = availableRoles.length > 0 && u._id !== currentUser.id;
-            const hasPendingRequest = u.requestedRole && u.requestedRole !== u.role;
+            const hasPendingRequest = isPendingRequest(u);
             return (
               <li key={u._id} className="py-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
                 <div className="min-w-0 space-y-1">

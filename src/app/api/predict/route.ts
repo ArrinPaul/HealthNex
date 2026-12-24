@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { readJsonBody } from '@/lib/safeJson';
 import { PredictionRequestSchema } from '@/lib/validations';
 import { getGeminiModel, generateJSONResponse } from '@/lib/ai';
+import { normalizePrediction } from '@/lib/forecast';
 import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
 
 export const runtime = 'edge';
@@ -71,9 +72,13 @@ No extra text or markdown code blocks. Return ONLY valid JSON.
 
       const aiData = await generateJSONResponse(model, prompt);
       // Guarantee safety invariants and prominent disclaimer
+      const safe = normalizePrediction(aiData);
+      if (!safe) {
+        return NextResponse.json({ error: 'The prediction could not be prepared. Try again later.', status: 'unavailable' }, { status: 503 });
+      }
       const validatedData = {
-        ...aiData,
-        disclaimer: aiData?.disclaimer || "Disclaimer: This epidemiological model provides statistical projections for public health planning and does not constitute guaranteed event forecasting or individual medical advice."
+        ...safe,
+        disclaimer: safe.disclaimer || "Disclaimer: This epidemiological model provides statistical projections for public health planning and does not constitute guaranteed event forecasting or individual medical advice."
       };
       return NextResponse.json(validatedData);
     } catch (aiError) {

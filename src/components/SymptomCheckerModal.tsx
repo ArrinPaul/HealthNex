@@ -8,6 +8,7 @@ import { useMutation } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
+import { isEmergencyText, EMERGENCY_ADVICE } from "@/lib/emergency";
 
 interface SymptomCheckerModalProps {
   isOpen: boolean;
@@ -26,6 +27,7 @@ export default function SymptomCheckerModal({ isOpen, onClose, onComplete, force
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [result, setResult] = useState<any>(null);
+  const [showEmergency, setShowEmergency] = useState(false);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -41,6 +43,7 @@ export default function SymptomCheckerModal({ isOpen, onClose, onComplete, force
     setMessages(newMessages);
     setInput("");
     setIsLoading(true);
+    if (isEmergencyText(input)) setShowEmergency(true);
 
     try {
       const res = await fetch("/api/ai/symptom-checker", {
@@ -50,6 +53,7 @@ export default function SymptomCheckerModal({ isOpen, onClose, onComplete, force
       });
       const data = await res.json();
       
+      if (data.emergency) setShowEmergency(true);
       if (!res.ok) throw new Error(data.error);
 
       // Check if it's a JSON prediction
@@ -58,12 +62,9 @@ export default function SymptomCheckerModal({ isOpen, onClose, onComplete, force
         if (jsonMatch) {
           const prediction = JSON.parse(jsonMatch[0]);
           if (prediction.prediction) {
-            const sanitizedScore = typeof prediction.score === 'number'
-              ? Math.min(95, Math.max(10, Math.round(prediction.score)))
-              : 70;
+            // No real probability exists, so none is shown; 0 is stored only because the saved record requires a number.
             const sanitizedPrediction = {
               ...prediction,
-              score: sanitizedScore,
               disclaimer: prediction.disclaimer || "This is an automated educational assessment, not a clinical diagnosis. Always consult a healthcare professional."
             };
             setResult(sanitizedPrediction);
@@ -71,7 +72,7 @@ export default function SymptomCheckerModal({ isOpen, onClose, onComplete, force
             await saveAssessment({
               token: token || "",
               predictedDisease: String(prediction.prediction).slice(0, 150),
-              predictionScore: sanitizedScore,
+              predictionScore: 0,
               symptomsProvided: Array.isArray(prediction.symptoms) ? prediction.symptoms.slice(0, 10) : [],
               notes: prediction.reasoning ? String(prediction.reasoning).slice(0, 500) : undefined
             });
@@ -86,8 +87,9 @@ export default function SymptomCheckerModal({ isOpen, onClose, onComplete, force
 
       setMessages([...newMessages, { role: "assistant", content: data.reply }]);
     } catch (err: any) {
-      toast.error("Error communicating with AI: " + err.message);
-      setMessages([...newMessages, { role: "assistant", content: "Sorry, I ran into a network error. Could you repeat that?" }]);
+      // Do not invite a retry loop: the AI is down, so point to a doctor.
+      toast.error("The AI service is not available right now.");
+      setMessages([...newMessages, { role: "assistant", content: "The AI service is not available right now, so I cannot assess your symptoms. Please speak to a doctor or visit your nearest health centre. If it is an emergency, call 108 or 112." }]);
     } finally {
       setIsLoading(false);
     }
@@ -122,6 +124,12 @@ export default function SymptomCheckerModal({ isOpen, onClose, onComplete, force
           </div>
         )}
 
+        {showEmergency && (
+          <div role="alert" className="bg-destructive/10 border-b border-destructive/30 p-3 text-xs font-semibold text-destructive">
+            {EMERGENCY_ADVICE}
+          </div>
+        )}
+
         {result ? (
           <div className="flex-1 p-6 flex flex-col items-center justify-center text-center space-y-4">
             <div className="w-16 h-16 bg-emerald-500/20 text-emerald-500 rounded-full flex items-center justify-center mb-2">
@@ -132,10 +140,6 @@ export default function SymptomCheckerModal({ isOpen, onClose, onComplete, force
               <div className="text-xs text-muted-foreground font-semibold mb-1">Possible Condition (For Discussion with Doctor)</div>
               <div className="text-lg font-semibold text-primary mb-3">{result.prediction}</div>
               
-              <div className="flex items-center justify-between text-sm border-t border-border/50 pt-3 mt-3">
-                <span className="text-muted-foreground">Symptom Correlation</span>
-                <span className="font-semibold text-emerald-500">{result.score}%</span>
-              </div>
             </div>
             {result.reasoning && (
               <p className="text-xs text-muted-foreground text-left w-full">

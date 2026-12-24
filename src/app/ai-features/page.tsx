@@ -31,15 +31,21 @@ import {
   X
 } from 'lucide-react';
 import ProtectedRoute from '@/components/layout/ProtectedRoute';
-import { useMutation } from 'convex/react';
+import { useMutation, useQuery } from 'convex/react';
 import { api } from '../../../convex/_generated/api';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { useSettings } from '@/contexts/SettingsContext';
+import { isEmergencyText, EMERGENCY_ADVICE } from '@/lib/emergency';
+import { buildForecastInput, FORECAST_NOT_ENOUGH, FORECAST_UNAVAILABLE } from '@/lib/forecast';
 
 export default function AIFeaturesPage() {
   const { token } = useAuth();
   const trackUsage = useMutation(api.usage.trackUsage as any);
+  const outbreakRows = useQuery(api.diseases.getDiseaseOutbreaks, { limit: 200 });
+  const [showEmergency, setShowEmergency] = useState(false);
+  const [analysisError, setAnalysisError] = useState<string | null>(null);
+  const [forecastNote, setForecastNote] = useState<string | null>(null);
   const [activeProtocol, setActiveProtocol] = useState<'diagnostics' | 'predictive'>('diagnostics');
   const [loading, setLoading] = useState(false);
   const [results, setResults] = useState<any>(null);
@@ -105,33 +111,38 @@ export default function AIFeaturesPage() {
 
   // AI Symptom Analysis
   const analyzeSymptoms = async () => {
-    if (!symptoms.trim()) {
-      toast.error('Input required', { description: 'Please enter symptoms to analyze.' });
+    const list = symptoms.split(',').map(s => s.trim()).filter(Boolean);
+    if (list.length === 0) {
+      toast.error('Input required', { description: 'Please enter at least one symptom (not just commas).' });
       return;
     }
     setLoading(true);
     setResults(null);
+    setAnalysisError(null);
+    setShowEmergency(isEmergencyText(list.join(', ')));
     
     try {
       const response = await fetch('/api/ai/analyze-symptoms', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ 
-          symptoms: symptoms.split(',').map(s => s.trim()),
+          symptoms: list,
           location: location || undefined
         })
       });
       
       const data = await response.json();
+      if (data.emergency) setShowEmergency(true);
       if (response.ok) {
         setResults({ type: 'symptoms', data });
         toast.success('Analysis complete.');
       } else {
-        throw new Error(data.error || 'Analysis failed');
+        // Shown inline (not only in a toast) so the emergency advice stays visible.
+        setAnalysisError(response.status === 429 ? 'Too many requests. Please try again in a minute.' : 'The analysis is not available right now. If you feel very unwell, see a doctor or health centre today.');
       }
     } catch (error: any) {
       console.error('Error analyzing symptoms:', error);
-      toast.error('Analysis failed', { description: error.message || 'Check connection.' });
+      setAnalysisError('The analysis could not be reached. Check your connection. If you feel very unwell, see a doctor or health centre today.');
     } finally {
       setLoading(false);
     }
@@ -210,33 +221,34 @@ export default function AIFeaturesPage() {
 
   // ML Health Trends Forecast
   const runHealthForecast = async () => {
+    const input = buildForecastInput(outbreakRows as any);
+    if (!input) {
+      setResults(null);
+      setForecastNote(FORECAST_NOT_ENOUGH);
+      return;
+    }
+    setForecastNote(null);
     setLoading(true);
     setResults(null);
-    
+
     try {
       const response = await fetch('/api/health-forecast', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          healthData: [
-            { community: 'North Ward A', incidents: popDensity > 400 ? 65 : 25 },
-            { community: 'South Slums B', incidents: sanitationScore < 60 ? 80 : 35 },
-            { community: 'East Sector C', incidents: 20 }
-          ]
-        })
+        body: JSON.stringify({ healthData: input.healthData })
       });
-      
+
       const data = await response.json();
       if (response.ok) {
-        setResults({ type: 'forecast', data });
+        setResults({ type: 'forecast', data, totalCases: input.totalCases });
         toast.success('Community health trend forecast updated.');
         if (token) trackUsage({ token, feature: 'health_forecast', status: 'success' }).catch(() => {});
       } else {
-        throw new Error(data.error || 'Forecast failed');
+        throw new Error('forecast');
       }
     } catch (error: any) {
       console.error('Forecasting failed:', error);
-      toast.error('Forecast failed', { description: error.message || 'Service offline.' });
+      setForecastNote(FORECAST_UNAVAILABLE);
     } finally {
       setLoading(false);
     }
@@ -362,6 +374,15 @@ export default function AIFeaturesPage() {
                   </CardContent>
                 </Card>
 
+                {showEmergency && (
+                  <div role="alert" className="rounded-xl border border-destructive/40 bg-destructive/10 p-4 text-sm font-semibold text-destructive">
+                    {EMERGENCY_ADVICE}
+                  </div>
+                )}
+                {analysisError && (
+                  <div role="alert" className="rounded-xl border border-border bg-secondary/30 p-4 text-sm text-foreground">{analysisError}</div>
+                )}
+
                 {/* Intelligence Output Results Drawer */}
                 <AnimatePresence mode="wait">
                   {results && results.type === 'symptoms' && (
@@ -390,15 +411,16 @@ export default function AIFeaturesPage() {
                               <span className="text-xs text-muted-foreground block font-semibold mb-1">Analysis</span>
                               <p className="text-foreground leading-relaxed font-semibold">{results.data.analysis}</p>
                             </div>
-                            <div className="bg-secondary/30 border border-border rounded-xl p-4 flex flex-col justify-between">
-                              <div>
-                                <span className="text-xs text-muted-foreground block font-semibold mb-1">Likely Cause</span>
-                                <span className="font-semibold text-foreground text-sm">{results.data.diagnosis}</span>
-                              </div>
-                              <div className="pt-3 border-t border-border/60 mt-3 flex justify-between items-center">
-                                <span className="text-xs text-muted-foreground font-semibold">Model Confidence</span>
-                                <span className="font-mono font-semibold text-primary text-xs">{Math.round(results.data.confidence * 100)}%</span>
-                              </div>
+                            <div className="bg-secondary/30 border border-border rounded-xl p-4">
+                              <span className="text-xs text-muted-foreground block font-semibold mb-1">Possible conditions to ask a doctor about</span>
+                              {Array.isArray(results.data.possibleConditions) && results.data.possibleConditions.length > 0 ? (
+                                <ul className="list-disc pl-4 font-semibold text-foreground text-sm space-y-0.5">
+                                  {results.data.possibleConditions.map((c: string, i: number) => <li key={i}>{c}</li>)}
+                                </ul>
+                              ) : (
+                                <span className="font-semibold text-foreground text-sm">Nothing specific to suggest</span>
+                              )}
+                              <p className="text-xs text-muted-foreground mt-2">This is not a diagnosis.</p>
                             </div>
                           </div>
 
@@ -408,7 +430,7 @@ export default function AIFeaturesPage() {
                               <Shield className="w-3.5 h-3.5" /> Recommended Actions
                             </span>
                             <ul className="space-y-1.5 text-foreground font-medium pl-1">
-                              {results.data.recommendations.map((rec: string, idx: number) => (
+                              {(results.data.recommendations ?? []).map((rec: string, idx: number) => (
                                 <li key={idx} className="flex items-start gap-2">
                                   <ChevronRight className="w-3.5 h-3.5 text-primary mt-0.5 shrink-0" />
                                   <span>{rec}</span>
@@ -522,25 +544,9 @@ export default function AIFeaturesPage() {
                   </CardContent>
                 </Card>
 
-                {/* Model Status */}
-                <div className="grid grid-cols-3 gap-4">
-                  {[
-                    { title: 'Outbreak Model', status: 'Active', icon: Brain, color: 'text-primary' },
-                    { title: 'Response Time', status: '~12 ms', icon: Zap, color: 'text-amber-500' },
-                    { title: 'Data Integrity', status: 'Validated', icon: Shield, color: 'text-emerald-500' }
-                  ].map((stat, i) => (
-                    <Card key={i} className="bg-card border border-border p-4 flex flex-col justify-between min-h-[100px]">
-                      <div className="flex justify-between items-center">
-                        <stat.icon className={`w-5 h-5 ${stat.color}`} />
-                        <div className="w-2 h-2 rounded-full bg-emerald-400 " />
-                      </div>
-                      <div className="text-left mt-3">
-                        <span className="text-xs font-semibold text-muted-foreground block">{stat.title}</span>
-                        <span className="text-xs font-mono font-semibold text-foreground ">{stat.status}</span>
-                      </div>
-                    </Card>
-                  ))}
-                </div>
+                {forecastNote && (
+                  <p role="alert" className="text-sm text-foreground rounded-xl border border-border bg-secondary/30 p-4">{forecastNote}</p>
+                )}
               </div>
 
               {/* Right Column (7 Cols): Outbreak Outputs */}
@@ -587,7 +593,7 @@ export default function AIFeaturesPage() {
                                 <div>
                                   <span className="text-xs text-muted-foreground block font-semibold mb-1">Peak Incident Window</span>
                                   <span className="font-semibold text-foreground text-sm flex items-center gap-1.5 mt-1">
-                                    <Calendar className="w-4 h-4 text-primary" /> {results.data.peakWindow}
+                                    <Calendar className="w-4 h-4 text-primary" /> {results.data.peakWindow ?? 'Not available'}
                                   </span>
                                 </div>
                                 <span className="text-xs text-muted-foreground leading-normal mt-2 block font-mono">Calculated using historic outbreak timelines.</span>
@@ -613,7 +619,7 @@ export default function AIFeaturesPage() {
                                 <Shield className="w-3.5 h-3.5" /> Recommended Early Actions
                               </span>
                               <ul className="space-y-1.5 text-foreground font-medium pl-1">
-                                {results.data.recommendations.map((rec: string, idx: number) => (
+                                {(results.data.recommendations ?? []).map((rec: string, idx: number) => (
                                   <li key={idx} className="flex items-start gap-2">
                                     <ChevronRight className="w-3.5 h-3.5 text-primary mt-0.5 shrink-0" />
                                     <span>{rec}</span>
@@ -630,10 +636,11 @@ export default function AIFeaturesPage() {
                         <Card className="bg-card border border-border shadow-sm rounded-xl overflow-hidden">
                           <CardHeader className="border-b border-border bg-secondary/30 py-4 px-5">
                             <CardTitle className="text-sm font-semibold text-foreground flex items-center gap-2.5">
-                              <BarChart3 className="w-4 h-4 text-primary" /> District Health Forecast
+                              <BarChart3 className="w-4 h-4 text-primary" /> Spread forecast
                             </CardTitle>
                           </CardHeader>
                           <CardContent className="p-5 space-y-4 text-xs">
+                            <p className="text-xs text-muted-foreground">Based on {results.totalCases} reported cases in the last 30 days</p>
                             <div className="p-4 bg-secondary/30 border border-border/60 rounded-xl">
                               <span className="text-xs text-muted-foreground block font-semibold mb-1">Forecast Synthesis</span>
                               <p className="text-foreground leading-relaxed font-semibold">{results.data.forecastSummary}</p>
@@ -645,11 +652,11 @@ export default function AIFeaturesPage() {
                                 <span className="text-xs text-rose-500 block font-semibold mb-2 flex items-center gap-1.5">
                                   <AlertTriangle className="w-3.5 h-3.5 text-rose-500" /> High-Risk Areas
                                 </span>
-                                {results.data.highRiskAreas.length === 0 ? (
+                                {(results.data.highRiskAreas ?? []).length === 0 ? (
                                   <span className=" text-muted-foreground">No critical risk sectors flagged.</span>
                                 ) : (
                                   <div className="flex flex-wrap gap-1.5">
-                                    {results.data.highRiskAreas.map((area: string, idx: number) => (
+                                    {(results.data.highRiskAreas ?? []).map((area: string, idx: number) => (
                                       <Badge key={idx} className="bg-rose-500/10 border border-rose-500/30 text-rose-400 rounded px-2 text-xs font-semibold">
                                         {area}
                                       </Badge>
@@ -662,7 +669,7 @@ export default function AIFeaturesPage() {
                               <div className="bg-secondary/30 border border-border/60 rounded-xl p-4">
                                 <span className="text-xs text-muted-foreground block font-semibold mb-2">Projected Trend</span>
                                 <div className="space-y-1.5 font-mono text-xs font-semibold">
-                                  {results.data.trends.map((t: any, idx: number) => (
+                                  {(results.data.trends ?? []).map((t: any, idx: number) => (
                                     <div key={idx} className="flex justify-between items-center py-0.5 border-b border-border/20">
                                       <span className="text-muted-foreground">Month of {t.month}</span>
                                       <span className="text-primary">{t.predictedIncidents} estimated cases</span>

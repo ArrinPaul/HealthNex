@@ -56,7 +56,7 @@ export default function LandingHeader() {
               </>
             )}
           </div>
-          <button className="lg:hidden p-2" onClick={() => setIsMenuOpen(!isMenuOpen)}>
+          <button className="lg:hidden p-2" aria-label={isMenuOpen ? "Close menu" : "Open menu"} aria-expanded={isMenuOpen} onClick={() => setIsMenuOpen(!isMenuOpen)}>
             {isMenuOpen ? <X className="w-8 h-8" /> : <Menu className="w-8 h-8" />}
           </button>
         </div>
@@ -64,7 +64,7 @@ export default function LandingHeader() {
       
       {/* Mobile Menu */}
       {isMenuOpen && (
-        <div className="lg:hidden absolute top-20 left-0 right-0 bg-background border-b border-border p-6 flex flex-col gap-6 animate-in slide-in-from-top duration-300">
+        <div style={{ backgroundColor: "var(--background)" }} className="lg:hidden absolute top-20 left-0 right-0 max-h-[calc(100vh-5rem)] overflow-y-auto bg-background shadow-lg border-b border-border p-6 flex flex-col gap-6 animate-in slide-in-from-top duration-300">
           <nav className="flex flex-col gap-4 text-sm font-medium text-muted-foreground">
             {links.map(l => <Link key={l.href} href={l.href} onClick={() => setIsMenuOpen(false)} className="hover:text-primary transition-colors">{l.label}</Link>)}
           </nav>
@@ -85,7 +85,7 @@ export default function LandingHeader() {
               </Button>
             ) : (
               <>
-                <Button asChild variant="ghost" className="w-full text-sm font-medium">
+                <Button asChild variant="ghost" className="w-full justify-start text-sm font-medium">
                   <Link href="/login">Sign In</Link>
                 </Button>
                 <Button onClick={() => { router.push('/register'); setIsMenuOpen(false); }} className="w-full h-10 rounded-xl font-medium bg-primary text-primary-foreground">

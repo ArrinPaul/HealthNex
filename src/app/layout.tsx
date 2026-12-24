@@ -4,6 +4,7 @@ import "./globals.css";
 import { headers } from "next/headers";
 import ClientProviders from "@/components/providers/ClientProviders";
 import { validateEnv } from "@/lib/env-config";
+import { getBaseUrl } from "@/lib/siteUrl";
 
 const instrumentSans = Instrument_Sans({
   subsets: ["latin"],
@@ -21,8 +22,9 @@ const jetBrainsMono = JetBrains_Mono({
 validateEnv();
 
 export const metadata: Metadata = {
-  title: "HealthNex - Smart Surveillance",
-  description: "Next-generation public health monitoring and early warning system.",
+  metadataBase: getBaseUrl() ? new URL(getBaseUrl()) : undefined,
+  title: { default: "HealthNex | Health alerts and reports for your community", template: "%s | HealthNex" },
+  description: "Report health problems in your community, get alerts for your area and learn how to stay safe.",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
@@ -31,7 +33,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: "HealthNex",
-    description: "Next-generation public health monitoring and early warning system.",
+    description: "Report health problems in your community, get alerts for your area and learn how to stay safe.",
     type: "website",
   },
 };
@@ -62,6 +64,12 @@ export default async function RootLayout({
         <link rel="apple-touch-icon" href="/icon-192.png" />
       </head>
       <body className={`${instrumentSans.variable} ${jetBrainsMono.variable} font-sans antialiased`}>
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-background focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-foreground focus:shadow-lg focus:ring-2 focus:ring-ring"
+        >
+          Skip to content
+        </a>
         <ClientProviders>
           {children}
         </ClientProviders>

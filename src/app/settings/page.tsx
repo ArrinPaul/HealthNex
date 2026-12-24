@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Sun, Moon } from 'lucide-react';
 import Link from 'next/link';
 import ProtectedRoute from '@/components/layout/ProtectedRoute';
+import { LANGUAGES } from '@/lib/languages';
 
 export default function SettingsPage() {
   const { 
@@ -21,23 +22,18 @@ export default function SettingsPage() {
     setTheme
   } = useSettings();
   
-  const { t, i18n } = useTranslation();
-
-  const handleLanguageChange = (lang: string) => {
-    setLanguage(lang);
-    i18n.changeLanguage(lang);
-  };
+  const { t } = useTranslation();
 
   return (
     <ProtectedRoute>
       <div className="max-w-3xl space-y-8">
         <header>
-          <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">{t('settings')}</h1>
           <p className="text-sm text-muted-foreground mt-1">Look, text size and language. Changes apply straight away on this device.</p>
         </header>
 
         <section>
-          <h2 className="text-base font-semibold pb-2 border-b">Display</h2>
+          <h2 className="text-base font-semibold pb-2 border-b">{t('display')}</h2>
           <div className="divide-y">
           <div className="flex items-center justify-between gap-4 py-4">
             <div className="min-w-0"><p className="text-base font-medium">Theme</p><p className="text-sm text-muted-foreground">Light, dark or match your device</p></div>
@@ -48,7 +44,7 @@ export default function SettingsPage() {
             </div>
           </div>
           <div className="flex items-center justify-between gap-4 py-4">
-            <div className="min-w-0"><p className="text-base font-medium">Text size</p><p className="text-sm text-muted-foreground">Make text easier to read</p></div>
+            <div className="min-w-0"><p className="text-base font-medium">{t('textSize')}</p><p className="text-sm text-muted-foreground">Make text easier to read</p></div>
             <Select value={fontSize} onValueChange={(value: any) => setFontSize(value)}>
               <SelectTrigger className="w-36 h-10" aria-label="Text size"><SelectValue /></SelectTrigger>
               <SelectContent>
@@ -59,24 +55,23 @@ export default function SettingsPage() {
             </Select>
           </div>
           <div className="flex items-center justify-between gap-4 py-4">
-            <div className="min-w-0"><p className="text-base font-medium">High contrast</p><p className="text-sm text-muted-foreground">Stronger colours and borders</p></div>
+            <div className="min-w-0"><p className="text-base font-medium">{t('highContrast')}</p><p className="text-sm text-muted-foreground">Stronger colours and borders</p></div>
             <Switch id="highContrast" aria-label="High contrast" checked={highContrast} onCheckedChange={setHighContrast} />
           </div>
           </div>
         </section>
 
         <section>
-          <h2 className="text-base font-semibold pb-2 border-b">Language</h2>
+          <h2 className="text-base font-semibold pb-2 border-b">{t('language')}</h2>
           <div className="divide-y">
           <div className="flex items-center justify-between gap-4 py-4">
-            <div className="min-w-0"><p className="text-base font-medium">Interface language</p><p className="text-sm text-muted-foreground">Applies to menus and labels</p></div>
-            <Select value={language} onValueChange={handleLanguageChange}>
+            <div className="min-w-0"><p className="text-base font-medium">{t('interfaceLanguage')}</p><p className="text-sm text-muted-foreground">Applies to menus and labels</p></div>
+            <Select value={language} onValueChange={setLanguage}>
               <SelectTrigger className="w-48 h-10" aria-label="Interface language"><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="en">English</SelectItem>
-                <SelectItem value="hi">हिन्दी (Hindi)</SelectItem>
-                <SelectItem value="bn">বাংলা (Bengali)</SelectItem>
-                <SelectItem value="as">অসমীয়া (Assamese)</SelectItem>
+                {LANGUAGES.map(l => (
+                  <SelectItem key={l.code} value={l.code}>{l.nativeName}{l.code === 'en' ? '' : ` (${l.name})`}{l.partial ? ' · Partly translated' : ''}</SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>

@@ -180,4 +180,12 @@ describe('Middleware Route Protection & Access Control (ROUTE-01, ROUTE-02)', ()
       expect((await middleware(createRequest('/api/ai/symptom-checker', tok('public-user')))).status).toBe(200);
     });
   });
+
+  describe('Page CSP (F10-02)', () => {
+    it('allows only YouTube for frames (lesson videos)', async () => {
+      const csp = (await middleware(createRequest('/'))).headers.get('content-security-policy') ?? '';
+      expect(csp).toContain('frame-src https://www.youtube-nocookie.com https://www.youtube.com');
+      expect(csp).toContain("frame-ancestors 'none'");
+    });
+  });
 });

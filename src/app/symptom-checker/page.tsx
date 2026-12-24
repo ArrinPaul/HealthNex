@@ -45,7 +45,7 @@ export default function SymptomCheckerPage() {
             <ul className="divide-y">
               {assessments.map((record: any) => (
                 <li key={record._id} className="py-3">
-                  <p className="font-medium">{record.predictedDisease} <span className="font-normal text-sm text-muted-foreground tabular-nums">· {record.predictionScore}% match</span></p>
+                  <p className="font-medium">{record.predictedDisease}</p>
                   <p className="text-sm text-muted-foreground">Symptoms: {record.symptomsProvided.join(', ') || 'none listed'}</p>
                   {record.notes && <p className="text-sm text-muted-foreground">Note: {record.notes}</p>}
                   <p className="text-sm text-muted-foreground tabular-nums">{new Date(record.timestamp).toLocaleString()}</p>

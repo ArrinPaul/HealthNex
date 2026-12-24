@@ -3,7 +3,8 @@ import { z } from "zod";
 // Chatbot Message Validation
 export const ChatbotMessageSchema = z.object({
   message: z.string().min(1, "Message cannot be empty").max(1000, "Message too long"),
-  language: z.enum(["en", "hi", "bn", "es", "fr"]).default("en"),
+  // Any other UI language (e.g. a stale "as" setting) falls back to English instead of a 400.
+  language: z.enum(["en", "hi", "bn", "es", "fr"]).catch("en"),
   context: z.record(z.string(), z.unknown()).optional(),
 });
 

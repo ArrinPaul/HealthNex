@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { checkRateLimit, getClientIp, retryText } from '@/lib/rateLimit';
 import { readJsonBody } from '@/lib/safeJson';
 import { getGeminiModel, generateJSONResponse } from '@/lib/ai';
+import { normalizeForecast, FORECAST_UNAVAILABLE } from '@/lib/forecast';
 
 export async function POST(request: NextRequest) {
   try {
@@ -22,7 +23,7 @@ export async function POST(request: NextRequest) {
       const model = getGeminiModel();
       const prompt = `
         You are a Health Policy Advisor and Predictive Analyst.
-        Generate a health forecast report for these districts:
+        Generate a health forecast report for these reported cases (last 30 days, grouped by place and disease; base your answer only on this data):
         ${JSON.stringify(healthData, null, 2)}
         
         IMPORTANT: Return ONLY a JSON object matching this structure:
@@ -38,11 +39,13 @@ export async function POST(request: NextRequest) {
       `;
 
       const aiData = await generateJSONResponse(model, prompt);
-      return NextResponse.json(aiData);
+      const forecast = normalizeForecast(aiData);
+      if (!forecast) return NextResponse.json({ error: FORECAST_UNAVAILABLE }, { status: 503 });
+      return NextResponse.json(forecast);
     } catch (aiError) {
       console.warn("Health Forecast: Provider failed, returning explicit 503 response.", aiError);
       return NextResponse.json({
-        error: 'AI health forecast service is temporarily unavailable.',
+        error: FORECAST_UNAVAILABLE,
         status: 'unavailable',
         message: 'District incident predictive modeling could not be completed at this time.'
       }, { status: 503 });

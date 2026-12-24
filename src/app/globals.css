@@ -110,7 +110,6 @@
   --grid-color: rgba(9, 9, 11, 0.05);
   --glow-cyan: none;
   --glow-lime: none;
-  --font-scale: 1;
   --radius: 0.75rem;
 }
 
@@ -159,24 +158,34 @@
   --glow-lime: none;
 }
 
-[data-font-size="small"] {
-  --font-scale: 0.95;
-}
+/* Text size scales the root font-size, so every rem-based Tailwind size follows. */
+html[data-font-size="small"] { font-size: 14px; }
+html[data-font-size="large"] { font-size: 18px; }
 
-[data-font-size="large"] {
-  --font-scale: 1.08;
-}
-
+/* High contrast: borders and input outlines >= 3:1, muted text >= 7:1, thicker focus ring. */
 [data-contrast="high"] {
-  --border: #000000;
-  --border-strong: #000000;
-  --text-subtle: #1a1a1a;
+  --border: #27272a;
+  --border-strong: #09090b;
+  --border-soft: #52525b;
+  --input: #52525b;
+  --muted-foreground: #27272a;
+  --text-subtle: #27272a;
+  --ring: #0b5568;
 }
 
 .dark[data-contrast="high"] {
-  --border: #ffffff;
+  --border: #d4d4d8;
   --border-strong: #ffffff;
-  --text-subtle: #e0e0e0;
+  --border-soft: #a1a1aa;
+  --input: #a1a1aa;
+  --muted-foreground: #e4e4e7;
+  --text-subtle: #e4e4e7;
+  --ring: #67e8f9;
+}
+
+[data-contrast="high"] :focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
 }
 
 @layer base {
@@ -190,7 +199,6 @@
   
   body {
     @apply bg-background text-foreground antialiased font-sans;
-    font-size: calc(1rem * var(--font-scale));
     min-height: 100vh;
     padding-bottom: var(--cookie-h, 0px); /* keep content above the cookie notice */
     transition: background-color 250ms ease, color 250ms ease;

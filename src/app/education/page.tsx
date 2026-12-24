@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import ProtectedRoute from '@/components/layout/ProtectedRoute';
 import { useMutation } from 'convex/react';
 import { api } from '../../../convex/_generated/api';
@@ -116,10 +117,20 @@ const renderManualText = (text: string) => {
 };
 
 export default function EducationHubPage() {
-  const { token } = useAuth();
+  const { token, user } = useAuth();
+  const { t } = useTranslation();
   const trackUsage = useMutation(api.usage.trackUsage as any);
   const [selectedModule, setSelectedModule] = useState<Module | null>(null);
   const [completedModules, setCompletedModules] = useState<string[]>([]);
+  // shortcut: lesson progress lives in this browser only, move to the server (Convex) so it follows the user across devices.
+  const progressKey = user?.id ? `healthnex:lessons:${user.id}` : null;
+  useEffect(() => {
+    if (!progressKey) return;
+    try {
+      const saved = JSON.parse(localStorage.getItem(progressKey) || '[]');
+      if (Array.isArray(saved)) setCompletedModules(saved.filter((x): x is string => typeof x === 'string'));
+    } catch { /* unreadable progress: start again */ }
+  }, [progressKey]);
   const [quizAnswer, setQuizAnswer] = useState<string | null>(null);
   const [quizSubmitted, setQuizSubmitted] = useState(false);
   const [quizError, setQuizError] = useState(false);
@@ -139,13 +150,6 @@ export default function EducationHubPage() {
     };
   }, [selectedModule, activeTab]);
 
-  const categories = [
-    { title: 'Water Safety', icon: Droplet, count: 4, label: 'Drinking water monitoring & filtration basics' },
-    { title: 'Disease Surveillance', icon: ShieldCheck, count: 6, label: 'Outbreak tracing and case documentation' },
-    { title: 'Epidemiology AI', icon: Brain, count: 3, label: 'Reading AI health warnings & forecasts' },
-    { title: 'Emergency Response', icon: AlertTriangle, count: 2, label: 'District containment & vector control' }
-  ];
-
   const modules: Module[] = [
     { 
       id: 'water_contamination',
@@ -155,28 +159,28 @@ export default function EducationHubPage() {
       desc: 'Signs that a water source may be unsafe: colour, smell, taste and test results.', 
       icon: Droplet, 
       color: 'text-sky-400',
-      videoUrl: 'https://www.youtube.com/embed/9iZIjfZ0rhU',
+      videoUrl: 'https://www.youtube-nocookie.com/embed/9iZIjfZ0rhU',
       manualText: `### Water Contamination Guidelines
 
 This training module details the methods required to check local drinking water safety in rural and high-risk areas.
 
 #### 1. Physical Indicators
-* **Turbidity (Cloudiness):** Suspended silt and organic particles block light transmission. WHO drinking standards require water to be **less than 5 NTU**. High turbidity is heavily correlated with pathogenic breeding.
-* **Odor Verification:** Earthy or fecal odors indicate high bacterial activity. Rotten egg smells indicate hydrogen sulfide leaching from sewage runoff.
+* **Turbidity (Cloudiness):** Suspended silt and organic particles block light transmission. WHO advises that drinking water is ideally **below 1 NTU** so that disinfection works well; **below 5 NTU** is the usual upper limit for water people will accept. Cloudy water can hide germs and make chlorine work less well.
+* **Odor Verification:** Earthy or fecal odors indicate high bacterial activity. A rotten egg smell can mean hydrogen sulfide in the water.
 * **Coloration Tints:** Reddish-brown color indicates metallic iron rust, while green hints at cyanobacteria (algae blooms).
 
 #### 2. Chemical potability metrics
 * **pH Range:** Potable drinking water must maintain a pH **between 6.5 and 8.5**. Severe shifts indicate chemical runoff or acid rain infiltration.
-* **Chlorine Residuals:** For post-outbreak disinfection, residual chlorine must measure at least **0.2 - 0.5 mg/L** at supply inlets.
+* **Chlorine Residuals:** For post-outbreak disinfection, free chlorine should be at least **0.2 mg/L** at the point where people collect the water (WHO guidance).
 
 #### 3. Immediate Countermeasures
 * Deploy activated carbon or cloth filters for preliminary filtration.
 * Distribute sodium hypochlorite (chlorine) tablets to all affected households.
-* Enforce boiling guidance (boil vigorously for at least 1-2 minutes).`,
+* Advise boiling: bring water to a rolling boil, then let it cool in a clean, covered container.`,
       quiz: {
-        question: "What is the maximum turbidity level (NTU) recommended by WHO for safe drinking water?",
+        question: "Below what turbidity should drinking water ideally be, so that disinfection works well (WHO)?",
         options: ["1 NTU", "5 NTU", "12 NTU", "25 NTU"],
-        correct: "5 NTU"
+        correct: "1 NTU"
       }
     },
     { 
@@ -187,29 +191,29 @@ This training module details the methods required to check local drinking water 
       desc: 'How to write a clear report so health officials can act on it quickly.', 
       icon: FileText, 
       color: 'text-primary',
-      videoUrl: 'https://www.youtube.com/embed/7jHcXPRlN1w',
+      videoUrl: 'https://www.youtube-nocookie.com/embed/7jHcXPRlN1w',
       manualText: `### Outbreak Documentation Standards
 
 Accurate reporting is key to triggering early warnings and mobilizing relief. Follow these documentation standards.
 
 #### 1. Location Data
-* Always report precise GPS coordinates (Latitude and Longitude) of the primary affected zone. Mapping inaccurate coordinates misdirects emergency relief.
+* Report the place as precisely as you can. Add GPS coordinates when your device can give them: wrong coordinates can send help to the wrong place.
 * Clearly specify state and district divisions to ensure administrative compliance.
 
 #### 2. Clinical Profiling
 * Group cases by disease symptoms. E.g., record:
   * Watery stool, dehydration, and vomiting under **Waterborne Enteric (Cholera)**.
   * Sudden high fever, rashes, and back headache under **Vector-Borne (Dengue/Malaria)**.
-* Record both **Suspected Cases** and **Confirmed Cases** (verified by blood profiles).
+* Record both **Suspected Cases** and **Confirmed Cases** (confirmed by laboratory tests).
 
 #### 3. Urgency Classification
 * **Critical:** Documented deaths, rapidly escalating caseloads, or contamination of the municipal water grid.
 * **High:** Multi-family cluster reports with high fever symptoms.
 * **Medium/Low:** Isolated, seasonal illness reports.`,
       quiz: {
-        question: "Which of the following coordinates is mandatory when reporting a regional outbreak?",
-        options: ["Central hospital address", "GPS Latitude and Longitude", "State administrative office location", "IP address of the reporter"],
-        correct: "GPS Latitude and Longitude"
+        question: "Which location details help officials most when you report an outbreak?",
+        options: ["Only the central hospital address", "State and district, plus GPS coordinates if you can", "Only the IP address of the reporter", "No location is needed"],
+        correct: "State and district, plus GPS coordinates if you can"
       }
     },
     { 
@@ -220,16 +224,16 @@ Accurate reporting is key to triggering early warnings and mobilizing relief. Fo
       desc: 'How to read a forecast: the risk level, when it may peak, and what drives it.', 
       icon: Brain, 
       color: 'text-violet-500',
-      videoUrl: 'https://www.youtube.com/embed/oQ8LgZdOPCI', // CDC Big Data Applications in Public Health
+      videoUrl: 'https://www.youtube-nocookie.com/embed/oQ8LgZdOPCI', // video id not verified against this lesson's topic; replace with a video on reading forecasts
       manualText: `### Reading ML Outbreak Forecasts
 
 HealthNex incorporates machine learning models to analyze climate data and historical trends. Understanding these predictions helps target resources.
 
 #### 1. Outbreak Probability
 * Represents the percentage likelihood of an epidemic surge in the upcoming weeks.
-* **Action Thresholds:**
+* **HealthNex suggested action levels** (a local guide used by this app, not a WHO or national protocol):
   * **Under 40% (Low Risk):** Maintain routine community sanitation.
-  * **40% - 70% (Medium Risk):** Distribute prophylactic packages (ORS, netting) to high-density zones.
+  * **40% - 70% (Medium Risk):** Share prevention advice, check bed nets are in use, and make sure ORS is available at health points for anyone with diarrhoea.
   * **Above 70% (High/Critical):** Disinfect major water wells, schedule anti-larval spraying, and notify emergency response teams.
 
 #### 2. Estimated Peak Window
@@ -240,7 +244,7 @@ HealthNex incorporates machine learning models to analyze climate data and histo
 * Analyzes environmental variables (e.g. Sanitation Coverage, Population Density, Stagnant Rainfall).
 * Identifies the primary driver (e.g. compromised sewers) so municipal interventions are targeted correctly.`,
       quiz: {
-        question: "What is the recommended protocol when an ML Outbreak Probability exceeds 70%?",
+        question: "Under the HealthNex suggested action levels, what is advised when the forecast probability is above 70%?",
         options: [
           "Continue routine monthly checkups only",
           "Immediately disinfect major wells and activate medical squads",
@@ -258,7 +262,7 @@ HealthNex incorporates machine learning models to analyze climate data and histo
       desc: 'What to do first: keep people apart, clean water sources, and alert the district.', 
       icon: AlertTriangle, 
       color: 'text-rose-500',
-      videoUrl: 'https://www.youtube.com/embed/Xt9xzg20S0c', // CDC NERD Academy Outbreak Investigation
+      videoUrl: 'https://www.youtube-nocookie.com/embed/Xt9xzg20S0c', // CDC NERD Academy Outbreak Investigation
       manualText: `### Outbreak Containment Guidelines
 
 When a vector-borne or waterborne outbreak is confirmed in your district, execute these containment protocols immediately.
@@ -267,8 +271,9 @@ When a vector-borne or waterborne outbreak is confirmed in your district, execut
 * Cut off public access to suspected water sources. Mark the site with hazard warnings.
 * Set up temporary chlorinated water distribution hubs for the community.
 
-#### Step 2: Patient Quarantine
-* Isolate suspected cholera or dysentery cases in dedicated quarantine units to prevent secondary fecal-oral transmission.
+#### Step 2: Care for patients
+* Send suspected cholera cases to a cholera treatment centre or the nearest health facility, and start rehydration (ORS, or drip if severely dehydrated) straight away.
+* Keep people with diarrhoea apart from others where possible, and wash hands and disinfect soiled items to stop the spread.
 * Provide healthcare workers with protective gear, and enforce strict disinfection of medical waste.
 
 #### Step 3: Broadcast Advisory Warnings
@@ -276,17 +281,17 @@ When a vector-borne or waterborne outbreak is confirmed in your district, execut
 * Outline symptoms, specify affected containment coordinates, and share disinfection instructions.
 
 #### Step 4: Vector Sanitation Campaigns
-* Spray standing water pools with larvicide within a 500-meter radius of confirmed vector cases.
-* Distribute insecticide-treated mosquito nets (ITNs) to all local households.`,
+* Treat or drain standing water near confirmed vector-borne cases, as advised by your district vector control officer.
+* In malaria areas, make sure households have insecticide-treated mosquito nets and use them.`,
       quiz: {
         question: "What is the immediate primary step when an outbreak is suspected in a village?",
         options: [
           "Order vaccine imports from global centers",
-          "Isolate suspected patient and cut off access to contaminated water sources",
+          "Tell the district health officer and stop people using the suspected water source",
           "Publish a statistical trend chart",
           "Conduct a census of the local population density"
         ],
-        correct: "Isolate suspected patient and cut off access to contaminated water sources"
+        correct: "Tell the district health officer and stop people using the suspected water source"
       }
     }
   ];
@@ -319,7 +324,11 @@ When a vector-borne or waterborne outbreak is confirmed in your district, execut
       setQuizError(false);
       toast.success("Validation Succeeded!", { description: "Checkpoint cleared. Course badge unlocked!" });
       if (!completedModules.includes(selectedModule.id)) {
-        setCompletedModules(prev => [...prev, selectedModule.id]);
+        const next = [...completedModules, selectedModule.id];
+        setCompletedModules(next);
+        if (progressKey) {
+          try { localStorage.setItem(progressKey, JSON.stringify(next)); } catch { /* storage full or blocked */ }
+        }
       }
       if (token) trackUsage({ token, feature: 'education_module', status: 'success' }).catch(() => {});
     } else {
@@ -333,7 +342,7 @@ When a vector-borne or waterborne outbreak is confirmed in your district, execut
       <div className="flex flex-col gap-6 text-left">
         <header className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Learn</h1>
+            <h1 className="text-2xl font-semibold tracking-tight">{t('nav_learn')}</h1>
             <p className="text-sm text-muted-foreground mt-1">Short lessons and quick checks on spotting and preventing disease.</p>
           </div>
           <p className="text-sm text-muted-foreground tabular-nums">{completedModules.length} of {modules.length} lessons completed</p>
@@ -438,7 +447,7 @@ When a vector-borne or waterborne outbreak is confirmed in your district, execut
                         ) : (
                           <iframe
                             src={selectedModule.videoUrl}
-                            title={selectedModule.title}
+                            title={`${selectedModule.title} (lesson video)`}
                             className="w-full h-full border-0"
                             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                             allowFullScreen

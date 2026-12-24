@@ -20,10 +20,14 @@ import { api } from '../../../convex/_generated/api';
 import { toast } from 'sonner';
 import Link from 'next/link';
 import { format } from 'date-fns';
+import { isEmergencyText, EMERGENCY_ADVICE } from '@/lib/emergency';
+
+const MAX_LEN = 1000;
 
 interface Message {
   sender: 'user' | 'assistant';
   text: string;
+  note?: string;
   timestamp: Date;
 }
 
@@ -72,6 +76,11 @@ export default function DedicatedChatbotPage() {
       timestamp: new Date()
     }]);
 
+    // Same emergency banner as the server, shown even if the request fails.
+    if (isEmergencyText(userMessageText)) {
+      setMessages(prev => [...prev, { sender: 'assistant', text: EMERGENCY_ADVICE, timestamp: new Date() }]);
+    }
+
     setLoading(true);
 
     try {
@@ -82,7 +91,12 @@ export default function DedicatedChatbotPage() {
       });
 
       if (!response.ok) {
-        throw new Error("Failed to communicate with Health Assistant API.");
+        const msg =
+          response.status === 400 ? 'That message could not be sent. Please shorten it (up to 1000 characters) and try again.'
+          : response.status === 429 ? 'You have asked many questions in a short time. Please try again in a minute.'
+          : 'The assistant had a problem on our side. Please try again in a little while.';
+        setMessages(prev => [...prev, { sender: 'assistant', text: msg, timestamp: new Date() }]);
+        return;
       }
 
       const contentType = response.headers.get('content-type') || '';
@@ -103,7 +117,7 @@ export default function DedicatedChatbotPage() {
         for (;;) {
           const { value, done } = await reader.read();
           accumText += decoder.decode(value, { stream: !done });
-          const text = accumText; // snapshot: the updater below runs later, after accumText may have grown
+          const text = isEmergencyText(userMessageText) ? accumText.replace(EMERGENCY_ADVICE, '').trimStart() : accumText; // snapshot: the updater below runs later, after accumText may have grown
           setMessages(prev => {
             const updated = [...prev];
             if (updated.length > 0) {
@@ -119,22 +133,22 @@ export default function DedicatedChatbotPage() {
         const data = await response.json();
         setMessages(prev => [...prev, {
           sender: 'assistant',
-          text: data.response || data.error || 'No response compiled by assistant.',
+          // The server already put the emergency advice first; avoid showing it twice.
+          text: data.emergency ? String(data.response || '').replace(EMERGENCY_ADVICE, '').trim() : data.response || data.error || 'No response compiled by assistant.',
+          note: data.fallback ? 'The AI service is not available right now. This is a general answer.' : undefined,
           timestamp: new Date()
         }]);
       }
     } catch (error: any) {
       console.error("Chatbot transmission failed:", error);
+      const offline = typeof navigator !== 'undefined' && !navigator.onLine;
       setMessages(prev => [...prev, {
         sender: 'assistant',
-        text: language === 'hi' 
-          ? 'क्षमा करें, संदेश संसाधित करने में समस्या हुई। कृपया पुनः प्रयास करें।'
-          : language === 'bn'
-          ? 'দুঃখিত, বার্তাটি প্রক্রিয়াকরণ করতে সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।'
-          : 'I apologize, but I encountered an error processing your query. Please verify your connection and try again.',
+        text: offline
+          ? 'You appear to be offline. Check your connection and try again.'
+          : 'The assistant could not be reached. Please try again in a little while.',
         timestamp: new Date()
       }]);
-      toast.error("Transmission Error", { description: error.message });
     } finally {
       setLoading(false);
     }
@@ -277,6 +291,7 @@ export default function DedicatedChatbotPage() {
                         )}
                       </div>
                       
+                      {msg.note && <p className="text-xs text-muted-foreground px-1">{msg.note}</p>}
                       {/* Timestamp */}
                       <div className="text-xs text-muted-foreground/60 flex items-center gap-1 px-1 justify-end">
                         <Clock className="w-2.5 h-2.5" />
@@ -335,6 +350,8 @@ export default function DedicatedChatbotPage() {
               <Input
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
+                maxLength={MAX_LEN}
+                aria-label="Your health question"
                 placeholder={isListening ? "Listening…" : "Ask a health question"}
                 disabled={loading}
                 className="flex-1 h-11 bg-secondary border border-border px-3 rounded-xl text-xs focus:ring-1 focus:ring-primary text-foreground placeholder:text-muted-foreground/60"
@@ -350,6 +367,11 @@ export default function DedicatedChatbotPage() {
               </Button>
             </form>
             
+            {input.length >= MAX_LEN - 100 && (
+              <p className={`mt-2 text-right text-xs ${input.length >= MAX_LEN ? 'text-destructive' : 'text-muted-foreground'}`} aria-live="polite">
+                {input.length}/{MAX_LEN} characters{input.length >= MAX_LEN ? ' (limit reached)' : ''}
+              </p>
+            )}
             <p className="mt-3 text-center text-sm text-muted-foreground">General information only, not medical advice. In an emergency call 108.</p>
           </div>
         </div>

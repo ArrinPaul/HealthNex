@@ -74,5 +74,19 @@
   "speechRate": "Speaking speed",
   "speechPitch": "Voice pitch",
   "volume": "Volume",
-  "testVoice": "Test voice"
+  "testVoice": "Test voice",
+  "nav_trends": "Trends and forecasts",
+  "nav_assistant": "Assistant",
+  "nav_sendAlerts": "Send alerts",
+  "nav_learn": "Learn",
+  "nav_records": "My records",
+  "nav_nearbyCare": "Nearby care",
+  "nav_symptomChecker": "Symptom checker",
+  "nav_users": "Users",
+  "nav_admin": "Admin",
+  "nav_help": "Help",
+  "display": "Display",
+  "textSize": "Text size",
+  "highContrast": "High contrast",
+  "interfaceLanguage": "Interface language"
 }

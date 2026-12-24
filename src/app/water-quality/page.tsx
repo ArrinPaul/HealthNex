@@ -28,7 +28,7 @@ export default function WaterQualityPage() {
     <ProtectedRoute allowedRoles={['admin', 'health-worker']}>
       <div className="flex flex-col gap-6 animate-in fade-in duration-500 relative">
         <header>
-          <h1 className="text-2xl font-semibold tracking-tight">Water quality</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">{t('waterQuality')}</h1>
           <p className="text-sm text-muted-foreground mt-1 max-w-2xl">Enter a place to estimate water contamination risk from current rain, humidity and temperature. This is an estimate, not a lab test of the water.</p>
         </header>
 

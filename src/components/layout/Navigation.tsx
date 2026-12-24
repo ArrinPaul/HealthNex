@@ -29,27 +29,28 @@ import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import ThemeToggle from './ThemeToggle';
+import { useTranslation } from 'react-i18next';
 
 const allNavItems = [
-  { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, roles: ['admin', 'health-worker', 'public-user'] },
-  { href: '/health-data', label: 'Health Data', icon: FileText, roles: ['admin', 'health-worker'] },
-  { href: '/water-quality', label: 'Water Quality', icon: Droplet, roles: ['admin', 'health-worker'] },
-  { href: '/ai-features', label: 'Trends and forecasts', icon: Activity, roles: ['admin', 'health-worker'] },
-  { href: '/chatbot', label: 'Assistant', icon: Bot, roles: ['admin', 'health-worker', 'public-user'] },
-  { href: '/alerts', label: 'Send alerts', icon: Bell, roles: ['admin', 'health-worker'] },
-  { href: '/education', label: 'Learn', icon: BookOpen, roles: ['admin', 'health-worker', 'public-user'] },
-  { href: '/community-reports', label: 'Community Reports', icon: MessageSquare, roles: ['admin', 'health-worker', 'public-user'] },
-  { href: '/vault', label: 'My records', icon: Lock, roles: ['admin', 'health-worker', 'public-user'] },
-  { href: '/resources', label: 'Nearby care', icon: Heart, roles: ['admin', 'health-worker', 'public-user'] },
-  { href: '/symptom-checker', label: 'Symptom checker', icon: Activity, roles: ['admin', 'health-worker', 'public-user'] },
-  { href: '/user-management', label: 'Users', icon: Users, roles: ['admin'] },
-  { href: '/admin', label: 'Admin', icon: Shield, roles: ['admin'] },
+  { href: '/dashboard', key: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, roles: ['admin', 'health-worker', 'public-user'] },
+  { href: '/health-data', key: 'healthData', label: 'Health Data', icon: FileText, roles: ['admin', 'health-worker'] },
+  { href: '/water-quality', key: 'waterQuality', label: 'Water Quality', icon: Droplet, roles: ['admin', 'health-worker'] },
+  { href: '/ai-features', key: 'nav_trends', label: 'Trends and forecasts', icon: Activity, roles: ['admin', 'health-worker'] },
+  { href: '/chatbot', key: 'nav_assistant', label: 'Assistant', icon: Bot, roles: ['admin', 'health-worker', 'public-user'] },
+  { href: '/alerts', key: 'nav_sendAlerts', label: 'Send alerts', icon: Bell, roles: ['admin', 'health-worker'] },
+  { href: '/education', key: 'nav_learn', label: 'Learn', icon: BookOpen, roles: ['admin', 'health-worker', 'public-user'] },
+  { href: '/community-reports', key: 'communityReports', label: 'Community Reports', icon: MessageSquare, roles: ['admin', 'health-worker', 'public-user'] },
+  { href: '/vault', key: 'nav_records', label: 'My records', icon: Lock, roles: ['admin', 'health-worker', 'public-user'] },
+  { href: '/resources', key: 'nav_nearbyCare', label: 'Nearby care', icon: Heart, roles: ['admin', 'health-worker', 'public-user'] },
+  { href: '/symptom-checker', key: 'nav_symptomChecker', label: 'Symptom checker', icon: Activity, roles: ['admin', 'health-worker', 'public-user'] },
+  { href: '/user-management', key: 'nav_users', label: 'Users', icon: Users, roles: ['admin'] },
+  { href: '/admin', key: 'nav_admin', label: 'Admin', icon: Shield, roles: ['admin'] },
 ];
 
 const allBottomNavItems = [
-  { href: '/profile', label: 'Profile', icon: User },
-  { href: '/settings', label: 'Settings', icon: Settings },
-  { href: '/help', label: 'Help', icon: HelpCircle },
+  { href: '/profile', key: 'profile', label: 'Profile', icon: User },
+  { href: '/settings', key: 'settings', label: 'Settings', icon: Settings },
+  { href: '/help', key: 'nav_help', label: 'Help', icon: HelpCircle },
 ];
 
 function NavContent({ 
@@ -60,6 +61,7 @@ function NavContent({
   onLinkClick: () => void;
 }) {
   const pathname = usePathname();
+  const { t } = useTranslation();
   const { user, logout } = useAuth();
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
 
@@ -90,7 +92,7 @@ function NavContent({
               onClick={onLinkClick}
               onMouseEnter={() => setHoveredItem(item.href)}
               onMouseLeave={() => setHoveredItem(null)}
-              title={isCollapsed ? item.label : ''}
+              title={isCollapsed ? t(item.key, item.label) : ''}
               className={`relative flex items-center gap-2.5 rounded-lg transition-colors group ${
  isActive
  ? 'bg-secondary text-foreground font-medium border border-transparent'
@@ -110,7 +112,7 @@ function NavContent({
               {!isCollapsed && (
                 <div className="flex-1 min-w-0">
                   <span className={`text-sm transition-all ${isActive ? 'text-foreground font-semibold' : 'font-medium'}`}>
-                    {item.label}
+                    {t(item.key, item.label)}
                   </span>
                 </div>
               )}
@@ -122,7 +124,7 @@ function NavContent({
                   animate={{ opacity: 1, x: 0 }}
                   className="absolute left-full ml-3 px-2.5 py-1 bg-card border border-border rounded-md z-50 pointer-events-none"
                 >
-                  <span className="text-xs font-medium text-foreground whitespace-nowrap">{item.label}</span>
+                  <span className="text-xs font-medium text-foreground whitespace-nowrap">{t(item.key, item.label)}</span>
                 </motion.div>
               )}
             </Link>
@@ -149,7 +151,7 @@ function NavContent({
               key={item.href}
               href={item.href}
               onClick={onLinkClick}
-              title={isCollapsed ? item.label : ''}
+              title={isCollapsed ? t(item.key, item.label) : ''}
               className={`relative flex items-center gap-2.5 rounded-lg transition-colors group ${
  isActive
  ? 'bg-secondary text-foreground border border-transparent'
@@ -164,7 +166,7 @@ function NavContent({
               <Icon className={`w-4 h-4 shrink-0 transition-all duration-200 ${isActive ? 'text-foreground' : 'text-muted-foreground/60 group-hover:text-foreground'}`} />
               {!isCollapsed && (
                 <span className={`text-sm font-medium transition-all ${isActive ? 'text-primary' : ''}`}>
-                  {item.label}
+                  {t(item.key, item.label)}
                 </span>
               )}
             </Link>

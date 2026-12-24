@@ -14,6 +14,25 @@ export default function PendingApprovalPage() {
     router.push('/login');
   };
 
+  if (user?.verificationStatus === 'rejected') {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center p-4">
+        <div className="w-full max-w-md space-y-6">
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight">Your health worker request was not approved</h1>
+            <p className="text-sm text-muted-foreground mt-2">
+              Your health worker request was not approved. You can keep using HealthNex as a citizen. Contact support if you think this is a mistake.
+            </p>
+          </div>
+          <div className="flex flex-col sm:flex-row gap-2">
+            <Button className="sm:flex-1" onClick={() => router.push('/dashboard')}>Continue as a citizen</Button>
+            <Button variant="outline" className="sm:flex-1 gap-2" onClick={handleLogout}><LogOut className="w-4 h-4" /> Sign out</Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
       <div className="w-full max-w-md space-y-6">

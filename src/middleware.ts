@@ -145,6 +145,7 @@ export async function middleware(request: NextRequest) {
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
+    "frame-src https://www.youtube-nocookie.com https://www.youtube.com", // lesson videos
     "frame-ancestors 'none'",
   ].join('; ');
   const headers = new Headers(request.headers);

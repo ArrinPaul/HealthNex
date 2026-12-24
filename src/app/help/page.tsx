@@ -13,7 +13,7 @@ const FAQ = [
   ['How do I report a health problem?', 'Sign in, open Community Reports and fill in the form. Add your location, what you saw and a photo if you can.'],
   ['How reliable are the outbreak estimates?', 'They come from an AI model using the numbers health workers enter. Treat them as a guide for planning, not as a forecast.'],
   ['What should I do after a water quality alert?', 'Do not drink from the affected source. Follow the steps in the alert and check for updates.'],
-  ['How do I change the language?', 'Open Settings and choose English, Hindi, Bengali or Assamese.'],
+  ['How do I change the language?', 'Open Settings and choose English, Hindi or Bengali (Hindi and Bengali are partly translated).'],
   ['Does it work offline?', 'Pages you have already opened stay available without a connection. New reports are sent when you are back online.'],
 ];
 

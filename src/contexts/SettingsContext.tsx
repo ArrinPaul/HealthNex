@@ -1,6 +1,8 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import i18n from '@/lib/i18n';
+import { normalizeLanguage } from '@/lib/languages';
 
 interface SettingsContextType {
   fontSize: 'small' | 'medium' | 'large';
@@ -50,7 +52,10 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
           document.documentElement.dataset.fontSize = initialFontSize;
           document.documentElement.dataset.contrast = initialContrast;
         }
-        if (storedLanguage) setLanguage(storedLanguage);
+        const initialLanguage = normalizeLanguage(storedLanguage);
+        setLanguage(initialLanguage);
+        i18n.changeLanguage(initialLanguage);
+        document.documentElement.lang = initialLanguage;
         const initialTheme: ThemeChoice = storedTheme === 'light' || storedTheme === 'dark' ? storedTheme : 'system';
         setTheme(initialTheme);
         setResolvedTheme(applyTheme(initialTheme));
@@ -80,8 +85,11 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const handleSetLanguage = (lang: string) => {
+  const handleSetLanguage = (code: string) => {
+    const lang = normalizeLanguage(code);
     setLanguage(lang);
+    i18n.changeLanguage(lang);
+    if (typeof document !== 'undefined') document.documentElement.lang = lang;
     if (typeof window !== 'undefined') {
       localStorage.setItem('language', lang);
     }
