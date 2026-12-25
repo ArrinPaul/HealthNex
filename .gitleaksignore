@@ -1,0 +1,2 @@
+# Test placeholder in a unit test, not a real secret.
+cebfd12eca6d1c2cf7a9f3e24b2f9aaca52d64a1:src/app/api/auth/me/route.test.ts:generic-api-key:4

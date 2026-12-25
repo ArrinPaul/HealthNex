@@ -84,16 +84,16 @@ export default function OnboardingPage() {
   const [located, setLocated] = useState(false);
   const [restored, setRestored] = useState(false);
 
-  // Keep the answers across a refresh; cleared on success.
+  // Keep the harmless answers across a refresh; cleared on success. Location, birth date and health details are never stored in the browser.
   useEffect(() => {
     try {
       const saved = JSON.parse(sessionStorage.getItem('onboarding-draft') || 'null');
-      if (saved?.form) { setForm(f => ({ ...f, ...saved.form })); setStep(Math.min(Math.max(Number(saved.step) || 0, 0), 3)); }
+      if (saved?.form) { setForm(f => ({ ...f, state: saved.form.state || f.state, district: saved.form.district || f.district, gender: saved.form.gender || f.gender, occupation: saved.form.occupation || f.occupation })); setStep(Math.min(Math.max(Number(saved.step) || 0, 0), 3)); }
     } catch { /* ignore a broken draft */ }
     setRestored(true);
   }, []);
   useEffect(() => {
-    if (restored) sessionStorage.setItem('onboarding-draft', JSON.stringify({ form, step }));
+    if (restored) sessionStorage.setItem('onboarding-draft', JSON.stringify({ form: { state: form.state, district: form.district, gender: form.gender, occupation: form.occupation }, step }));
   }, [form, step, restored]);
 
   useEffect(() => {

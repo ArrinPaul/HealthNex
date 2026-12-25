@@ -33,7 +33,9 @@ export default function LoginPage() {
       // ProtectedRoute handles onboarding/pending-approval/dashboard routing
       // Go back to the page the user wanted, but only to a path on this site.
       const wanted = new URLSearchParams(window.location.search).get('callbackUrl');
-      window.location.href = wanted && wanted.startsWith('/') && !wanted.startsWith('//') ? wanted : '/dashboard';
+      // Parsing against our own origin turns tricks like "/\\evil.com" into another origin, which we reject.
+      const target = new URL(wanted || '/dashboard', window.location.origin);
+      window.location.assign(target.origin === window.location.origin ? target.pathname + target.search + target.hash : '/dashboard');
     } catch (error: any) {
       console.error('Login failed:', error);
       setError(error?.message || 'Check your email and password and try again.');
