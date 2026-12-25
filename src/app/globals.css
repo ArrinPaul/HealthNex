@@ -12,6 +12,7 @@
   --font-sans: var(--font-instrument-sans);
   --font-display: var(--font-instrument-sans);
   --font-mono: var(--font-jetbrains-mono);
+  --font-serif: var(--font-newsreader), Georgia, serif;
   
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
@@ -335,3 +336,22 @@ nextjs-portal {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.35; }
 }
+
+/* Landing page: scroll reveal, highlighter sweep, meter fill. Only hidden when motion is allowed. */
+.sheet { background: var(--card); border: 2px solid color-mix(in oklab, var(--foreground) 22%, transparent); box-shadow: 8px 8px 0 var(--foreground); }
+.hl { font-style: normal; background: linear-gradient(transparent 62%, color-mix(in oklab, var(--primary) 38%, transparent) 62% 92%, transparent 92%) no-repeat 0 0 / 100% 100%; }
+.meter { height: 20px; border: 2px solid color-mix(in oklab, var(--foreground) 22%, transparent); background: var(--card); position: relative; overflow: hidden; }
+.meter > i { position: absolute; inset: 0 auto 0 0; width: var(--w); background: repeating-linear-gradient(-45deg, var(--primary) 0 8px, color-mix(in oklab, var(--primary) 70%, black) 8px 16px); }
+@media (prefers-reduced-motion: no-preference) {
+  .rv { opacity: 0; transform: translateY(14px); transition: opacity .5s ease-out, transform .5s ease-out; }
+  .rv.in { opacity: 1; transform: none; }
+  .hero-in > * { animation: hero-in .6s ease-out both; }
+  .hero-in > *:nth-child(2) { animation-delay: .08s; } .hero-in > *:nth-child(3) { animation-delay: .16s; } .hero-in > *:nth-child(4) { animation-delay: .24s; }
+  .hl { background-size: 0 100%; transition: background-size .8s ease-out .35s; }
+  .rv.in .hl, .hero-in .hl { background-size: 100% 100%; }
+  .meter > i { width: 0; transition: width 1s ease-out .2s; }
+  .rv.in .meter > i { width: var(--w); }
+  .sheet { transition: transform .2s ease-out, box-shadow .2s ease-out; }
+  .sheet:hover { transform: translate(-2px, -2px); box-shadow: 10px 10px 0 var(--foreground); }
+}
+@keyframes hero-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
