@@ -445,7 +445,8 @@ export const getAuditLogs = queryWithAuth({
       const u = await ctx.db.get(id as any);
       names.set(id as string, (u as any)?.name ?? "Unknown admin");
     }
-    return logs.map((l: any) => ({ ...l, adminName: names.get(l.userId) }));
+    // Old entries may hold very long text: cap what we send so the page stays usable.
+    return logs.map((l: any) => ({ ...l, details: String(l.details ?? '').slice(0, 500), adminName: names.get(l.userId) }));
   }
 });
 

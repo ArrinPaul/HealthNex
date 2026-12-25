@@ -45,7 +45,7 @@ export default function AuditLogPage() {
                 <p className="text-xs font-mono text-muted-foreground tabular-nums">{format(log.timestamp, 'd MMM yyyy, h:mm a')}</p>
                 <div className="min-w-0">
                   <p className="text-sm font-medium">{ACTIONS[log.action] ?? log.action.replace(/_/g, ' ').toLowerCase().replace(/^./, (c) => c.toUpperCase())} <span className="font-normal text-muted-foreground">by {log.adminName ?? 'a removed account'}</span></p>
-                  <p className="text-sm text-muted-foreground break-words">{clean(log.details)}</p>
+                  <p className="text-sm text-muted-foreground break-words">{clean(log.details).slice(0, 300)}</p>
                 </div>
               </li>
             ))}

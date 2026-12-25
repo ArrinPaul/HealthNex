@@ -1048,7 +1048,7 @@ export default function DashboardPage() {
                 </div>
               </div>
             ) : (
-              <div className="bg-card border border-border rounded-md p-5 flex flex-col  flex-1 min-h-[300px] justify-center gap-4">
+              <div className="bg-card border border-border rounded-md p-5 flex flex-col gap-4">
                 <h3 className="text-base font-semibold text-foreground">Questions about local health trends?</h3>
                 <p className="text-sm text-muted-foreground">Ask the health assistant.</p>
                 <Button onClick={() => router.push('/chatbot')} className="w-fit">Ask the health assistant</Button>

@@ -259,7 +259,7 @@ export default function Navigation({
       </div>
 
       {/* Desktop Fixed Sidebar */}
-      <aside className={`hidden lg:flex fixed left-0 top-0 bottom-[var(--cookie-h,0px)] bg-background border-r border-border flex-col z-40 transition-all duration-300 ${isCollapsed ? 'w-[60px]' : 'w-56'}`}>
+      <aside className={`hidden lg:flex fixed left-0 top-0 bottom-[var(--cookie-h,0px)] bg-background border-r border-border flex-col z-40 ${isCollapsed ? 'w-[60px]' : 'w-56'}`}>
         {/* Header with Logo */}
         <div className={`px-3 py-3 border-b border-border flex items-center relative ${isCollapsed ? 'justify-center' : 'justify-between'}`}>
           {!isCollapsed ? (
