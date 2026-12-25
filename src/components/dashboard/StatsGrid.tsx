@@ -31,8 +31,8 @@ export default function StatsGrid({ statsData }: StatsGridProps) {
     <>
       {stats.map((stat) => (
         <div key={stat.title} className="flex flex-col gap-1 py-4 first:pt-0 last:pb-0 md:py-0 md:px-6 md:first:pl-0 md:last:pr-0">
-          <div className="text-sm text-muted-foreground">{stat.title}</div>
-          <div className="text-3xl font-semibold tracking-tight tabular-nums text-foreground">
+          <div className="text-xs font-mono font-semibold text-muted-foreground">{stat.title}</div>
+          <div className="text-4xl font-mono font-semibold tracking-tight tabular-nums text-foreground">
             {currentStats ? (
               <NumberFlow
                 value={Number(stat.value)}

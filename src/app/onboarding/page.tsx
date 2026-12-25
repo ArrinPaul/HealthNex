@@ -403,21 +403,16 @@ export default function OnboardingPage() {
         {/* Progress bar */}
         <div className="mb-6">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-medium text-muted-foreground">Step {step + 1} of {totalSteps}</span>
-            <span className="text-xs font-medium text-primary">{Math.round(((step + 1) / totalSteps) * 100)}%</span>
+            <span className="text-xs font-mono font-semibold text-muted-foreground">Step {step + 1} of {totalSteps}</span>
+            <span className="text-xs font-mono font-semibold text-primary tabular-nums">{Math.round(((step + 1) / totalSteps) * 100)}%</span>
           </div>
-          <div className="h-1.5 rounded-full bg-secondary overflow-hidden">
-            <motion.div
-              className="h-full rounded-full bg-primary"
-              initial={{ width: 0 }}
-              animate={{ width: `${((step + 1) / totalSteps) * 100}%` }}
-              transition={{ duration: 0.3 }}
-            />
+          <div className="meter !h-3" role="progressbar" aria-valuemin={1} aria-valuemax={totalSteps} aria-valuenow={step + 1} aria-label="Setup progress">
+            <i style={{ '--w': `${((step + 1) / totalSteps) * 100}%` } as React.CSSProperties} />
           </div>
         </div>
 
         {/* Step content */}
-        <div className="rounded-2xl border border-border bg-card p-6 shadow-sm min-h-[420px] flex flex-col">
+        <div className="sheet dark:!shadow-[8px_8px_0_color-mix(in_oklab,var(--foreground)_22%,transparent)] border-border bg-card p-6 min-h-[420px] flex flex-col">
           <div className="flex-1">
             <AnimatePresence mode="wait" custom={direction}>
               <motion.div

@@ -186,9 +186,9 @@ export default function ReportForm() {
   };
 
   return (
-    <Card className="backdrop-blur-xl bg-card/50">
-      <CardHeader>
-        <CardTitle>{t('reportIssue')}</CardTitle>
+    <Card className="sheet dark:!shadow-[8px_8px_0_color-mix(in_oklab,var(--foreground)_22%,transparent)] dark:!shadow-[8px_8px_0_color-mix(in_oklab,var(--foreground)_22%,transparent)] rounded-md">
+      <CardHeader className="border-b-2 border-border">
+        <CardTitle className="text-sm font-mono font-semibold text-muted-foreground">{t('reportIssue')}</CardTitle>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-4">

@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { friendlyError } from "@/lib/friendlyError";
 import { toast } from "sonner";
-import { Check, X, Loader2, User, FileText } from "lucide-react";
+import { Check, X, Loader2, FileText } from "lucide-react";
 import { useState } from "react";
 
 export default function VerificationQueue() {
@@ -125,8 +125,8 @@ export default function VerificationQueue() {
 
   if (pendingUsers.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center p-12 bg-secondary/30 border border-dashed border-border rounded-2xl">
-         <div className="w-12 h-12 rounded-full bg-secondary flex items-center justify-center mb-4">
+      <div className="flex flex-col items-center justify-center p-12 bg-secondary/30 border border-dashed border-border ">
+         <div className="w-12 h-12 border-2 border-border flex items-center justify-center mb-4">
             <Check className="w-6 h-6 text-muted-foreground" />
          </div>
          <h3 className="text-sm font-semibold">Queue Clear</h3>
@@ -137,29 +137,24 @@ export default function VerificationQueue() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-3">
-         <h2 className="text-lg font-semibold">Pending Verifications</h2>
-         <span className="text-xs bg-amber-500/10 text-amber-600 px-2 py-0.5 rounded-full font-medium">{pendingUsers.length}</span>
+      <div className="flex items-center gap-3 pb-2 border-b-2 border-border">
+         <h2 className="text-xs font-mono font-semibold text-muted-foreground">Pending Verifications</h2>
+         <span className="text-xs font-mono font-semibold text-warning tabular-nums">{pendingUsers.length}</span>
       </div>
 
-      <div className="grid gap-4">
+      <ul className="divide-y divide-dashed divide-border">
         {pendingUsers.map((u: any) => (
-          <div key={u._id} className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 rounded-xl bg-card border border-border hover:border-primary/40 transition-colors">
-            <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-xl bg-amber-500/10 flex items-center justify-center text-amber-500">
-                <User className="w-6 h-6" />
-              </div>
-              <div>
+          <li key={u._id} className="flex flex-col md:flex-row md:items-center justify-between gap-4 py-5">
+            <div className="min-w-0">
                 <h4 className="font-semibold">{u.name}</h4>
-                <p className="text-sm text-muted-foreground">{u.email}</p>
-                <span className="text-xs text-amber-600 mt-1 inline-block">
+                <p className="text-xs font-mono text-muted-foreground break-all">{u.email}</p>
+                <span className="text-xs font-mono text-warning mt-1 inline-block">
                   Requesting: {u.requestedRole.replace('-', ' ')}
                 </span>
-              </div>
             </div>
 
             {confirming && confirming.id === u._id ? (
-              <div className="space-y-2" role="group" aria-label="Confirm">
+              <div className="space-y-2 border-2 border-border bg-card p-3" role="group" aria-label="Confirm">
                 <p className="text-sm font-medium">{confirming.kind === 'approve' ? `Approve ${u.name} as health worker?` : `Reject ${u.name}'s request?`}</p>
                 {confirming.kind === 'reject' && (
                   <Input aria-label="Reason (optional)" placeholder="Reason (optional, shown to the user)" maxLength={200} value={rejectReason} onChange={(e) => setRejectReason(e.target.value)} className="h-11" />
@@ -185,15 +180,15 @@ export default function VerificationQueue() {
                   <X className="w-4 h-4 mr-1" />
                   Reject
                </Button>
-               <Button size="sm" className="bg-emerald-600 hover:bg-emerald-700 text-white px-4 min-h-11" onClick={() => setConfirming({ id: u._id, kind: 'approve' })}>
+               <Button size="sm" className="px-4 min-h-11" onClick={() => setConfirming({ id: u._id, kind: 'approve' })}>
                   <Check className="w-4 h-4 mr-1" />
                   Approve
                </Button>
             </div>
             )}
-          </div>
+          </li>
         ))}
-      </div>
+      </ul>
     </div>
   );
 }

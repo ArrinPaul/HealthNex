@@ -5,6 +5,7 @@ import { useQuery } from "convex/react";
 import { api } from "../../../../convex/_generated/api";
 import ProtectedRoute from '@/components/layout/ProtectedRoute';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { PageHeader } from '@/components/ui/page-header';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ArrowLeft, Stethoscope, User, MapPin, Calendar, Activity, Database, Shield } from 'lucide-react';
@@ -30,88 +31,54 @@ export default function HealthDataDetailPage() {
     );
   }
 
+  const rows: [string, React.ReactNode][] = [
+    ['Patient name', <span key="n" className="break-words">{record.data.patientName}</span>],
+    ['Age / gender', `${record.data.age} / ${record.data.gender}`],
+    ['Location', <span key="l" className="break-words">{record.location?.address || 'Unknown Region'}</span>],
+    ['Reported on', format(record.timestamp, 'PPPP p')],
+  ];
+
   return (
     <ProtectedRoute allowedRoles={['admin', 'health-worker']}>
-      <div className="max-w-4xl mx-auto space-y-8">
+      <div className="max-w-4xl mx-auto space-y-6">
         <Button variant="ghost" onClick={() => router.back()} className="gap-2">
           <ArrowLeft className="w-4 h-4" /> Back to Records
         </Button>
 
-        <Card className="bg-card border border-border shadow-sm overflow-hidden">
-          <CardHeader className="bg-secondary/30 border-b border-border p-6 md:p-8">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-              <div className="flex items-center gap-4">
-                 <div className="w-14 h-14 rounded-xl bg-primary text-primary-foreground flex items-center justify-center shadow-sm">
-                    <Stethoscope className="w-7 h-7" />
-                 </div>
-                 <div>
-                    <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">Health Record</h1>
-                    <p className="text-muted-foreground font-mono text-xs mt-1">Record ID: {record._id.slice(-8).toUpperCase()}</p>
-                 </div>
+        <PageHeader
+          eyebrow={`Record ${record._id.slice(-8).toUpperCase()}`}
+          title="Health Record"
+          actions={record.verified === true ? <Badge variant="outline" className="h-9 px-4 text-xs font-mono font-semibold border-primary/30 text-primary">Verified</Badge> : undefined}
+        />
+
+        <section className="sheet dark:!shadow-[8px_8px_0_color-mix(in_oklab,var(--foreground)_22%,transparent)]">
+          <p className="text-xs font-mono font-semibold text-muted-foreground border-b-2 border-border px-5 py-3">Patient record</p>
+          <dl className="divide-y divide-dashed divide-border">
+            {rows.map(([k, v]) => (
+              <div key={k} className="grid sm:grid-cols-[10rem_1fr] gap-1 sm:gap-4 px-5 py-3">
+                <dt className="text-xs font-mono font-semibold text-muted-foreground">{k}</dt>
+                <dd className="font-mono tabular-nums text-sm text-foreground">{v}</dd>
               </div>
-              {record.verified === true && <Badge variant="outline" className="h-9 px-4 rounded-full text-xs font-semibold border-primary/30 text-primary bg-primary/5">Verified</Badge>}
+            ))}
+            <div className="grid sm:grid-cols-[10rem_1fr] gap-1 sm:gap-4 px-5 py-3 items-center">
+              <dt className="text-xs font-mono font-semibold text-muted-foreground">Severity</dt>
+              <dd className="flex items-center gap-3">
+                <div className="meter w-40" style={{ ['--w' as any]: `${(record.severity || 0) * 10}%`, height: 12 }} role="img" aria-label={`Severity ${record.severity || 0} of 10`}><i style={{ width: 'var(--w)' }} /></div>
+                <span className="font-mono font-semibold text-sm tabular-nums">{record.severity || 0}/10</span>
+              </dd>
             </div>
-          </CardHeader>
+          </dl>
+        </section>
 
-          <CardContent className="p-6 md:p-8 space-y-10">
-             <div className="grid md:grid-cols-3 gap-6">
-                <div className="space-y-1.5 p-5 rounded-xl bg-secondary/30 border border-border">
-                   <p className="text-xs font-medium text-muted-foreground">Patient Name</p>
-                   <p className="text-lg font-semibold text-foreground break-words">{record.data.patientName}</p>
-                </div>
-                <div className="space-y-1.5 p-5 rounded-xl bg-secondary/30 border border-border">
-                   <p className="text-xs font-medium text-muted-foreground">Age / Gender</p>
-                   <p className="text-lg font-semibold text-foreground">{record.data.age} / {record.data.gender}</p>
-                </div>
-                <div className="space-y-1.5 p-5 rounded-xl bg-secondary/30 border border-border">
-                   <p className="text-xs font-medium text-muted-foreground">Severity</p>
-                   <div className="flex items-center gap-2">
-                      <div className="h-2 w-24 bg-muted rounded-full overflow-hidden">
-                         <div className="h-full bg-primary" style={{ width: `${(record.severity || 0) * 10}%` }} />
-                      </div>
-                      <span className="font-semibold text-sm text-primary">{record.severity || 0}/10</span>
-                   </div>
-                </div>
-             </div>
+        <section className="border border-border bg-card">
+          <p className="flex items-center gap-2 text-xs font-mono font-semibold text-muted-foreground border-b-2 border-border px-5 py-3"><Activity className="w-4 h-4" /> Reported symptoms</p>
+          <p className="px-5 py-4 text-base leading-relaxed text-foreground break-words">"{record.notes}"</p>
+        </section>
 
-             <div className="space-y-4">
-                <div className="flex items-center gap-2 text-primary font-semibold text-xs ">
-                   <Activity className="w-4 h-4" /> Reported Symptoms
-                </div>
-                <div className="p-6 rounded-xl bg-secondary/30 border border-border">
-                   <p className="text-base leading-relaxed text-foreground break-words">"{record.notes}"</p>
-                </div>
-             </div>
-
-             <div className="grid md:grid-cols-2 gap-6">
-                <div className="p-6 rounded-xl border border-border space-y-3">
-                   <div className="flex items-center gap-2 text-muted-foreground">
-                      <MapPin className="w-4 h-4" />
-                      <span className="text-xs font-medium">Location</span>
-                   </div>
-                   <p className="font-semibold text-foreground break-words">{record.location?.address || 'Unknown Region'}</p>
-                </div>
-                <div className="p-6 rounded-xl border border-border space-y-3">
-                   <div className="flex items-center gap-2 text-muted-foreground">
-                      <Calendar className="w-4 h-4" />
-                      <span className="text-xs font-medium">Reported On</span>
-                   </div>
-                   <p className="font-semibold text-foreground">{format(record.timestamp, 'PPPP p')}</p>
-                </div>
-             </div>
-
-             <div className="pt-8 border-t border-border flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400">
-                   <Shield className="w-4 h-4" />
-                   <span className="text-xs font-medium">Encrypted in Transit (TLS)</span>
-                </div>
-                <div className="flex items-center gap-2 text-muted-foreground">
-                   <Database className="w-4 h-4" />
-                   <span className="text-xs font-medium">Synced with Convex</span>
-                </div>
-             </div>
-          </CardContent>
-        </Card>
+        <div className="pt-4 border-t border-dashed border-border flex flex-wrap items-center justify-between gap-3 text-xs font-mono text-muted-foreground">
+          <span className="flex items-center gap-2"><Shield className="w-4 h-4 text-success" /> Encrypted in Transit (TLS)</span>
+          <span className="flex items-center gap-2"><Database className="w-4 h-4" /> Synced with Convex</span>
+        </div>
       </div>
     </ProtectedRoute>
   );

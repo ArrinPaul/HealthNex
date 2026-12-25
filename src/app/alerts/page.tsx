@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import ProtectedRoute from '@/components/layout/ProtectedRoute';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { PageHeader } from '@/components/ui/page-header';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -164,31 +165,27 @@ export default function AlertBroadcastPage() {
     { id: 'high', label: 'High', dot: 'bg-orange-700 dark:bg-orange-400' },
     { id: 'critical', label: 'Critical', dot: 'bg-destructive' },
   ];
+  const edgeFor = (sev: string) => ({ low: 'border-l-success', medium: 'border-l-warning', high: 'border-l-orange-700 dark:border-l-orange-400', critical: 'border-l-destructive' } as Record<string, string>)[sev] ?? 'border-l-muted-foreground';
   const dotFor = (sev: string) => severityLevels.find(l => l.id === sev)?.dot ?? 'bg-muted-foreground';
   const typeLabel = (t: string) => alertTypes.find(x => x.id === t)?.label ?? t.replace('_', ' ');
 
   return (
     <ProtectedRoute allowedRoles={['admin', 'health-worker']}>
       <div className="flex flex-col gap-8 relative text-left">
-        <header className="space-y-2">
-          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">Send an alert</h1>
-          <p className="text-base text-muted-foreground max-w-2xl">
-            Alerts are shown to everyone signed in to HealthNex.
-          </p>
-        </header>
+        <PageHeader eyebrow="Broadcast" title="Send an alert" description="Alerts are shown to everyone signed in to HealthNex." />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <section className="lg:col-span-7 min-w-0" aria-labelledby="compose-heading">
-            <Card className="gap-0 py-0">
-              <CardHeader className="border-b border-border py-4 px-6">
-                <CardTitle id="compose-heading" className="text-base font-medium text-foreground">
+            <Card className="sheet dark:!shadow-[8px_8px_0_color-mix(in_oklab,var(--foreground)_22%,transparent)] dark:!shadow-[8px_8px_0_color-mix(in_oklab,var(--foreground)_22%,transparent)] gap-0 py-0 rounded-md">
+              <CardHeader className="border-b-2 border-border py-3 px-6">
+                <CardTitle id="compose-heading" className="text-xs font-mono font-semibold text-muted-foreground">
                   {editingAlertId ? 'Edit alert' : 'New alert'}
                 </CardTitle>
               </CardHeader>
               <CardContent className="p-6">
                 <form onSubmit={handleSubmit} className="space-y-6">
                   <fieldset className="space-y-2">
-                    <legend className="text-sm font-medium text-foreground mb-2">Type</legend>
+                    <legend className="text-xs font-mono font-semibold text-muted-foreground mb-2">Type</legend>
                     <div role="radiogroup" aria-label="Alert type" className="grid grid-cols-2 sm:grid-cols-4 gap-2" onKeyDown={(e) => onRadioKeys(e, alertTypes.map(t => t.id), formData.type, (id) => setFormData({ ...formData, type: id as any }))}>
                       {alertTypes.map(t => {
                         const isSelected = formData.type === t.id;
@@ -215,7 +212,7 @@ export default function AlertBroadcastPage() {
                   </fieldset>
 
                   <fieldset className="space-y-2">
-                    <legend className="text-sm font-medium text-foreground mb-2">Severity</legend>
+                    <legend className="text-xs font-mono font-semibold text-muted-foreground mb-2">Severity</legend>
                     <div role="radiogroup" aria-label="Severity" className="grid grid-cols-2 sm:grid-cols-4 gap-2" onKeyDown={(e) => onRadioKeys(e, severityLevels.map(l => l.id), formData.severity, (id) => setFormData({ ...formData, severity: id as any }))}>
                       {severityLevels.map(l => {
                         const isSelected = formData.severity === l.id;
@@ -241,7 +238,7 @@ export default function AlertBroadcastPage() {
                   </fieldset>
 
                   <div className="space-y-2">
-                    <Label htmlFor="title" className="text-sm font-medium text-foreground">Headline</Label>
+                    <Label htmlFor="title" className="text-xs font-mono font-semibold text-muted-foreground">Headline</Label>
                     <Input
                       id="title"
                       placeholder="e.g. Waterborne illness reported in Ward 4"
@@ -254,7 +251,7 @@ export default function AlertBroadcastPage() {
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="message" className="text-sm font-medium text-foreground">Message</Label>
+                    <Label htmlFor="message" className="text-xs font-mono font-semibold text-muted-foreground">Message</Label>
                     <Textarea
                       id="message"
                       placeholder="What is happening, who is affected and what people should do."
@@ -301,7 +298,7 @@ export default function AlertBroadcastPage() {
 
           <section className="lg:col-span-5 space-y-4 min-w-0" aria-labelledby="history-heading">
             <div className="flex items-center justify-between gap-3">
-              <h2 id="history-heading" className="text-base font-medium text-foreground">Sent alerts</h2>
+              <h2 id="history-heading" className="text-xs font-mono font-semibold text-muted-foreground">Sent alerts</h2>
               <div className="flex gap-1" role="group" aria-label="Show">
                 {[['Active', false], ['All', true]].map(([label, all]) => (
                   <button
@@ -319,15 +316,14 @@ export default function AlertBroadcastPage() {
               </div>
             </div>
 
-            <ul className="divide-y divide-border border-y border-border">
+            <ul className="divide-y divide-dashed divide-border border-y border-border">
               {alertsToDisplay?.map((alert) => (
-                <li key={alert._id} className={`min-w-0 py-4 space-y-2 ${!alert.isActive ? 'opacity-70' : ''}`}>
+                <li key={alert._id} className={`min-w-0 py-4 pl-4 border-l-4 space-y-2 ${alert.isActive ? edgeFor(alert.severity) : 'border-l-muted-foreground/30'} ${!alert.isActive ? 'opacity-70' : ''}`}>
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-start gap-3 min-w-0">
-                      <span className={`mt-2 w-2 h-2 rounded-full shrink-0 ${alert.isActive ? dotFor(alert.severity) : 'bg-muted-foreground/40'}`} aria-hidden />
-                      <div className="min-w-0">
+                                            <div className="min-w-0">
                         <h3 className="text-base font-medium text-foreground break-words">{alert.title}</h3>
-                        <p className="text-sm text-muted-foreground capitalize">
+                        <p className="text-xs font-mono font-semibold text-muted-foreground uppercase">
                           {alert.severity}{!alert.isActive ? ' · resolved' : ''}
                         </p>
                       </div>
@@ -381,14 +377,14 @@ export default function AlertBroadcastPage() {
                     </div>
                   </div>
                   {confirmingId === alert._id && (
-                    <div role="alertdialog" aria-label="Confirm resolve" className="pl-5 flex flex-wrap items-center gap-2 text-sm">
+                    <div role="alertdialog" aria-label="Confirm resolve" className=" flex flex-wrap items-center gap-2 text-sm">
                       <span>Mark this alert as resolved? It will disappear for everyone.</span>
                       <Button type="button" size="sm" className="max-md:h-11" onClick={() => handleDeactivate(alert._id)}>Yes, resolve</Button>
                       <Button type="button" size="sm" variant="outline" className="max-md:h-11" onClick={() => setConfirmingId(null)}>Cancel</Button>
                     </div>
                   )}
-                  <p className="text-sm text-muted-foreground leading-relaxed pl-5 break-words">{alert.message}</p>
-                  <p className="text-sm text-muted-foreground pl-5 tabular-nums">
+                  <p className="text-sm text-muted-foreground leading-relaxed break-words">{alert.message}</p>
+                  <p className="text-xs font-mono text-muted-foreground tabular-nums">
                     {typeLabel(alert.type)} · {format(alert.createdAt, 'd MMM, HH:mm')}
                   </p>
                 </li>

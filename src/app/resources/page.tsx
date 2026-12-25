@@ -2,6 +2,7 @@
 
 import ProtectedRoute from '@/components/layout/ProtectedRoute';
 import { Card, CardContent } from '@/components/ui/card';
+import { PageHeader } from '@/components/ui/page-header';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { 
@@ -32,18 +33,18 @@ interface Facility {
 }
 
 const FacilityCard = ({ facility }: { facility: Facility }) => (
-  <li className="py-4 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+  <li className="py-5 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
     <div className="min-w-0 space-y-1">
       <div className="flex items-center gap-2 flex-wrap">
-        <h3 className="font-medium text-base">{facility.name}</h3>
-        <span className="text-sm text-muted-foreground flex items-center gap-1">
+        <h3 className="font-sans text-base font-medium">{facility.name}</h3>
+        <span className="text-xs font-mono font-semibold text-muted-foreground flex items-center gap-1">
           {facility.type === 'pharmacy' ? <Pill className="w-3.5 h-3.5" /> : <Hospital className="w-3.5 h-3.5" />}
           {facility.type === 'pharmacy' ? 'Pharmacy' : 'Hospital'}
         </span>
       </div>
       {facility.address && <p className="text-sm text-muted-foreground">{facility.address}</p>}
-      <p className="text-sm text-muted-foreground tabular-nums">
-        {facility.distance} km away
+      <p className="text-xs font-mono font-semibold text-foreground tabular-nums">
+        {facility.distance} km away{facility.phone && <span className="text-muted-foreground"> · {facility.phone}</span>}
       </p>
       <p className="text-sm text-muted-foreground">{facility.openingHours ? `Hours: ${facility.openingHours}` : 'Hours not listed'}</p>
       {facility.specialties.length > 0 && (
@@ -201,23 +202,22 @@ export default function ResourcesPage() {
 
   return (
     <ProtectedRoute>
-      <div className="space-y-6 pb-6">
-        <header>
-          <h1 className="text-2xl font-semibold tracking-tight">Nearby care</h1>
-          <p className="text-muted-foreground text-sm mt-1">
-            Hospitals and pharmacies within 10 km of {locationLabel}.{' '}
-            <button onClick={() => setAskingCity(true)} className="text-primary underline underline-offset-2 inline-flex items-center min-h-11 sm:min-h-0">Change location</button>
-          </p>
-          {askingCity && (
-            <form className="mt-3 flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); handleManualLocation(); }}>
-              <Input aria-label="City name" autoFocus placeholder="City, e.g. Bangalore" value={cityInput} onChange={(e) => setCityInput(e.target.value)} className="h-11 w-full sm:w-64" />
-              <Button type="submit" className="h-11">Search</Button>
-              <Button type="button" variant="outline" className="h-11" onClick={() => setAskingCity(false)}>Cancel</Button>
-            </form>
-          )}
-        </header>
+      <div className="space-y-6 pb-6 -mt-0">
+        <PageHeader
+          eyebrow="Nearby care"
+          title="Hospitals and pharmacies"
+          description={<>Within 10 km of {locationLabel}.{' '}
+            <button onClick={() => setAskingCity(true)} className="text-primary underline underline-offset-2 inline-flex items-center min-h-11 sm:min-h-0">Change location</button></>}
+        />
+        {askingCity && (
+          <form className="flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); handleManualLocation(); }}>
+            <Input aria-label="City name" autoFocus placeholder="City, e.g. Bangalore" value={cityInput} onChange={(e) => setCityInput(e.target.value)} className="h-11 w-full sm:w-64 text-base md:text-sm" />
+            <Button type="submit" className="h-11">Search</Button>
+            <Button type="button" variant="outline" className="h-11" onClick={() => setAskingCity(false)}>Cancel</Button>
+          </form>
+        )}
 
-        <div className="rounded-lg border border-destructive/30 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div className="rounded-md border-2 border-destructive/50 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm">In an emergency, do not wait. Call the ambulance service.</p>
           <Button variant="destructive" size="lg" asChild><a href="tel:108"><Phone className="w-4 h-4" /> Call 108</a></Button>
         </div>
@@ -232,12 +232,12 @@ export default function ResourcesPage() {
           </div>
           <div className="relative w-full sm:w-72">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-            <Input aria-label="Search facilities" placeholder="Search by name or place" value={search} onChange={(e) => setSearch(e.target.value)} className="h-10 pl-9" />
+            <Input aria-label="Search facilities" placeholder="Search by name or place" value={search} onChange={(e) => setSearch(e.target.value)} className="h-11 sm:h-10 pl-9 text-base md:text-sm" />
           </div>
         </div>}
 
         {!loading && !error && (
-          <p className="text-sm text-muted-foreground tabular-nums">{filtered.length} found</p>
+          <p className="text-xs font-mono font-semibold text-muted-foreground tabular-nums">{filtered.length} found</p>
         )}
 
         {loading ? (
@@ -252,7 +252,7 @@ export default function ResourcesPage() {
         ) : filtered.length === 0 ? (
           <p className="py-12 text-sm text-muted-foreground">Nothing found. Try another search or change your location.</p>
         ) : (
-          <ul className="divide-y border-y">{filtered.map((f) => <FacilityCard key={f.id} facility={f} />)}</ul>
+          <ul className="divide-y divide-dashed divide-border border-y border-border">{filtered.map((f) => <FacilityCard key={f.id} facility={f} />)}</ul>
         )}
 
         <p className="text-sm text-muted-foreground">

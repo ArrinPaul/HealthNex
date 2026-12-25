@@ -112,10 +112,10 @@ export default function WaterSearch({ onResults, loading, setLoading }: WaterSea
   };
 
   return (
-    <div className="rounded-xl border p-5 space-y-3">
+    <div className="border border-border bg-card p-5 space-y-3">
       <div className="flex flex-col sm:flex-row gap-3 sm:items-end">
         <div className="flex-1 space-y-1.5">
-          <Label htmlFor="location" className="text-sm font-medium">Place to check</Label>
+          <Label htmlFor="location" className="text-xs font-mono font-semibold text-muted-foreground">Place to check</Label>
           <Input id="location" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="City or village name" className="h-11" onKeyDown={(e) => e.key === 'Enter' && handleSearch()} aria-invalid={!!error} />
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         </div>

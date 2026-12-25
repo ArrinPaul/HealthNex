@@ -2,6 +2,7 @@
 
 import { useQuery } from "convex/react";
 import { api } from "../../../../convex/_generated/api";
+import { PageHeader } from '@/components/ui/page-header';
 import ProtectedRoute from '@/components/layout/ProtectedRoute';
 import { useAuth } from '@/contexts/AuthContext';
 import { format } from 'date-fns';
@@ -33,20 +34,15 @@ export default function AuditLogPage() {
   return (
     <ProtectedRoute allowedRoles={['admin']}>
       <div className="space-y-6">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Activity log</h1>
-          <p className="text-muted-foreground text-sm mt-1">
-            Who changed what, and when. Newest first. Shows the latest 100 entries.
-          </p>
-        </div>
+        <PageHeader eyebrow="Admin" title="Activity log" description="Who changed what, and when. Newest first. Shows the latest 100 entries." />
 
         {logs.length === 0 ? (
           <p className="text-sm text-muted-foreground py-8">Nothing has been logged yet.</p>
         ) : (
-          <ul className="divide-y border-y">
+          <ul className="divide-y divide-dashed divide-border border-y-2 border-border">
             {logs.map((log: { _id: string; timestamp: number; action: string; details: string; adminName?: string }) => (
               <li key={log._id} className="py-3 grid sm:grid-cols-[11rem_1fr] gap-x-6 gap-y-1">
-                <p className="text-sm text-muted-foreground tabular-nums">{format(log.timestamp, 'd MMM yyyy, h:mm a')}</p>
+                <p className="text-xs font-mono text-muted-foreground tabular-nums">{format(log.timestamp, 'd MMM yyyy, h:mm a')}</p>
                 <div className="min-w-0">
                   <p className="text-sm font-medium">{ACTIONS[log.action] ?? log.action.replace(/_/g, ' ').toLowerCase().replace(/^./, (c) => c.toUpperCase())} <span className="font-normal text-muted-foreground">by {log.adminName ?? 'a removed account'}</span></p>
                   <p className="text-sm text-muted-foreground break-words">{clean(log.details)}</p>

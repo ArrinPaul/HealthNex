@@ -20,27 +20,25 @@ export default function ReportsList({ personalOnly = false }: { personalOnly?: b
     : allReports;
 
   return (
-    <Card className="backdrop-blur-xl bg-card/60 border border-[var(--border-soft)]">
-      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-7">
-        <CardTitle className="text-xl font-semibold tracking-tight">{personalOnly ? 'My Submissions' : 'Global Intelligence Feed'}</CardTitle>
-        <Badge variant="outline" className="px-4 py-1.5 rounded-full border-primary/30 text-primary font-mono text-sm">
+    <Card className="border border-border rounded-md">
+      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4 border-b-2 border-border">
+        <CardTitle className="text-sm font-mono font-semibold text-muted-foreground">{personalOnly ? 'My Submissions' : 'Global Intelligence Feed'}</CardTitle>
+        <Badge variant="outline" className="px-3 py-1 rounded-sm border-primary/30 text-primary font-mono text-xs">
           {reports?.length ?? 0} {personalOnly ? 'Contributions' : 'Reports Found'}
         </Badge>
       </CardHeader>
       <CardContent>
-        <div className="space-y-4">
+        <div className="divide-y divide-dashed divide-border">
           {reports?.map((report: any) => (
             <Link key={report._id} href={`/community-reports/${report._id}`} className="block min-w-0">
-              <Card className="backdrop-blur-xl bg-[var(--surface-1)]/70 border border-[var(--border-soft)] hover:border-primary/40 transition-all cursor-pointer group mb-4">
-                <CardContent className="pt-6">
+              <div className="py-5 px-1 hover:bg-secondary/40 transition-colors cursor-pointer group">
+                <div>
                   <div className="flex items-start gap-4">
-                    <div className={`p-3 rounded-lg transition-colors ${
- report.category === 'water' ? 'bg-sky-500/15 group-hover:bg-sky-500/25' : 'bg-amber-500/15 group-hover:bg-amber-500/25'
- }`}>
+                    <div className={`p-2 border border-border text-muted-foreground`}>
                       {report.category === 'water' ? (
-                        <Droplet className="w-6 h-6 text-sky-400" />
+                        <Droplet className="w-5 h-5" />
                       ) : (
-                        <AlertCircle className="w-6 h-6 text-amber-400" />
+                        <AlertCircle className="w-5 h-5" />
                       )}
                     </div>
 
@@ -68,7 +66,7 @@ export default function ReportsList({ personalOnly = false }: { personalOnly?: b
                       <p className="text-muted-foreground mb-3 line-clamp-2 break-words">{report.description}</p>
 
                       <div className="flex items-center justify-between">
-                         <div className="text-xs font-semibold text-muted-foreground">
+                         <div className="text-xs font-mono text-muted-foreground">
                            {new Date(report.createdAt).toLocaleDateString()}
                          </div>
                          <div className="flex items-center gap-1 text-xs font-semibold text-primary opacity-0 group-hover:opacity-100 transition-opacity">
@@ -77,8 +75,8 @@ export default function ReportsList({ personalOnly = false }: { personalOnly?: b
                       </div>
                     </div>
                   </div>
-                </CardContent>
-              </Card>
+                </div>
+              </div>
             </Link>
           ))}
           {reports?.length === 0 && (

@@ -5,6 +5,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import ProtectedRoute from '@/components/layout/ProtectedRoute';
 import ReportForm from '@/components/community/ReportForm';
 import ReportsList from '@/components/community/ReportsList';
+import { PageHeader } from '@/components/ui/page-header';
 import { useAuth } from '@/contexts/AuthContext';
 
 export default function CommunityReportsPage() {
@@ -15,13 +16,8 @@ export default function CommunityReportsPage() {
 
   return (
     <ProtectedRoute>
-      <div className="space-y-6">
-        <div>
-          <h1 className="text-3xl font-semibold">{t('communityReports')}</h1>
-          <p className="text-muted-foreground mt-2">
-            Report health issues and unsafe water sources in your community
-          </p>
-        </div>
+      <div className="space-y-2">
+        <PageHeader eyebrow="Community" title={t('communityReports')} description="Report health issues and unsafe water sources in your community" />
 
         <Tabs defaultValue={canSubmit ? "submit" : "reports"} className="space-y-6">
           <TabsList className={`grid w-full ${canSubmit ? 'grid-cols-3' : 'grid-cols-2'} md:w-auto md:inline-grid`}>

@@ -54,13 +54,13 @@ export default function HelpPage() {
   const field = 'h-11 text-base md:text-sm';
 
   return (
-    <InfoPage title="Help centre" lead="Find answers, or send a message to the team.">
+    <InfoPage eyebrow="Support" title="Help centre" lead="Find answers, or send a message to the team.">
       <InfoSection title="In an emergency">
         <p>If someone is in danger, call for help first. These numbers work across India.</p>
         <dl className="grid grid-cols-2 md:grid-cols-4 gap-6 pt-2">
           {EMERGENCY.map(([number, label]) => (
             <div key={number}>
-              <dt className="text-3xl font-semibold tabular-nums"><a href={`tel:${number}`} className="text-destructive underline underline-offset-4">{number}</a></dt>
+              <dt className="text-3xl font-mono font-semibold tabular-nums"><a href={`tel:${number}`} className="text-destructive underline underline-offset-4">{number}</a></dt>
               <dd className="mt-1 text-sm text-muted-foreground">{label}</dd>
             </div>
           ))}
@@ -68,7 +68,7 @@ export default function HelpPage() {
       </InfoSection>
 
       <InfoSection title="Common questions">
-        <div className="divide-y divide-border border-y border-border">
+        <div className="divide-y divide-dashed divide-border border-y border-border">
           {FAQ.map(([q, a]) => (
             <details key={q} className="group py-4">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-medium text-foreground [&::-webkit-details-marker]:hidden">
@@ -82,23 +82,23 @@ export default function HelpPage() {
       </InfoSection>
 
       <InfoSection title="Send us a message">
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form onSubmit={handleSubmit} className="sheet bg-card p-5 sm:p-6 space-y-5">
           <div className="grid sm:grid-cols-2 gap-5">
             <div className="space-y-2">
-              <Label htmlFor="name" className="text-sm font-medium text-foreground">Name</Label>
+              <Label htmlFor="name" className="font-mono text-xs font-semibold text-muted-foreground">Name</Label>
               <Input id="name" autoComplete="name" value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} required maxLength={100} className={field} />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="email" className="text-sm font-medium text-foreground">Email</Label>
+              <Label htmlFor="email" className="font-mono text-xs font-semibold text-muted-foreground">Email</Label>
               <Input id="email" type="email" autoComplete="email" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} required maxLength={255} className={field} />
             </div>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="subject" className="text-sm font-medium text-foreground">Subject</Label>
+            <Label htmlFor="subject" className="font-mono text-xs font-semibold text-muted-foreground">Subject</Label>
             <Input id="subject" value={formData.subject} onChange={(e) => setFormData({ ...formData, subject: e.target.value })} required maxLength={200} className={field} />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="message" className="text-sm font-medium text-foreground">Message</Label>
+            <Label htmlFor="message" className="font-mono text-xs font-semibold text-muted-foreground">Message</Label>
             <Textarea id="message" rows={6} value={formData.message} onChange={(e) => setFormData({ ...formData, message: e.target.value })} required maxLength={5000} className="text-base md:text-sm" />
           </div>
           <Button type="submit" size="lg" disabled={loading}>{loading ? 'Sending…' : 'Send message'}</Button>

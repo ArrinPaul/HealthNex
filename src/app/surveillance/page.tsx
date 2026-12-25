@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 export default function SurveillancePage() {
   return (
     <InfoPage
+      eyebrow="Platform"
       title="Disease surveillance"
       lead="See reported cases and outbreaks by place and how serious they are, updated as reports come in."
     >

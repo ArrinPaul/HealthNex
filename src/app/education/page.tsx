@@ -6,6 +6,7 @@ import ProtectedRoute from '@/components/layout/ProtectedRoute';
 import { useMutation } from 'convex/react';
 import { api } from '../../../convex/_generated/api';
 import { useAuth } from '@/contexts/AuthContext';
+import { PageHeader } from '@/components/ui/page-header';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -340,54 +341,56 @@ When a vector-borne or waterborne outbreak is confirmed in your district, execut
   return (
     <ProtectedRoute>
       <div className="flex flex-col gap-6 text-left">
-        <header className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">{t('nav_learn')}</h1>
-            <p className="text-sm text-muted-foreground mt-1">Short lessons and quick checks on spotting and preventing disease.</p>
-          </div>
-          <p className="text-sm text-muted-foreground tabular-nums">{completedModules.length} of {modules.length} lessons completed</p>
-        </header>
+        <PageHeader
+          eyebrow="Learn"
+          title={t('nav_learn')}
+          description="Short lessons and quick checks on spotting and preventing disease."
+          actions={<p className="text-xs font-mono font-semibold text-muted-foreground tabular-nums">{completedModules.length} of {modules.length} lessons completed</p>}
+        />
 
-        <ul className="divide-y border-y">
-          {modules.map((m) => {
+        <ol className="divide-y divide-dashed divide-border border-y border-border">
+          {modules.map((m, i) => {
             const isCompleted = completedModules.includes(m.id);
             return (
-              <li key={m.id} className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <h2 className="text-base font-medium">{m.title}</h2>
-                  <p className="text-sm text-muted-foreground mt-0.5">{m.desc}</p>
-                  <p className="text-sm text-muted-foreground mt-1">{m.type} · {m.duration}{isCompleted && <span className="text-success"> · Completed</span>}</p>
+              <li key={m.id} className="py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="min-w-0 flex gap-4">
+                  <span className="font-mono text-sm font-semibold text-muted-foreground tabular-nums pt-0.5" aria-hidden>{String(i + 1).padStart(2, '0')}</span>
+                  <div className="min-w-0">
+                    <h2 className="text-lg">{m.title}</h2>
+                    <p className="text-sm text-muted-foreground mt-0.5">{m.desc}</p>
+                    <p className="text-xs font-mono font-semibold text-muted-foreground mt-1.5">{m.type} · {m.duration}{isCompleted && <span className="text-success"> · Completed</span>}</p>
+                  </div>
                 </div>
-                <Button variant={isCompleted ? 'outline' : 'default'} size="sm" className="shrink-0 self-start sm:self-center" onClick={() => handleStartModule(m)}>
+                <Button variant={isCompleted ? 'outline' : 'default'} size="sm" className="shrink-0 self-start sm:self-center max-md:h-11" onClick={() => handleStartModule(m)}>
                   {isCompleted ? 'Review lesson' : 'Start lesson'}
                 </Button>
               </li>
             );
           })}
-        </ul>
+        </ol>
 
         {/* Interactive Lesson Overlay Modal */}
         <Dialog open={!!selectedModule} onOpenChange={(open) => { if (!open) setSelectedModule(null); }}>
           {selectedModule && (
-              <DialogContent showCloseButton={false} className="bg-card border border-border rounded-3xl w-full max-w-4xl sm:max-w-4xl max-h-[85vh] overflow-hidden flex flex-col gap-0 p-0 shadow-2xl relative text-left">
+              <DialogContent showCloseButton={false} className="bg-card border-2 border-border rounded-md w-full max-w-4xl sm:max-w-4xl max-h-[85vh] overflow-hidden flex flex-col gap-0 p-0 shadow-[8px_8px_0_color-mix(in_oklab,var(--foreground)_22%,transparent)] relative text-left">
                 <DialogDescription className="sr-only">Lesson: {selectedModule.title}</DialogDescription>
                 {/* Modal Close Button */}
                 <button
                   onClick={() => setSelectedModule(null)}
                   aria-label="Close lesson"
-                  className="absolute top-4 right-4 text-muted-foreground hover:text-foreground p-1 max-md:p-3 rounded-full bg-secondary hover:bg-secondary/80 border border-border transition-all"
+                  className="absolute top-4 right-4 text-muted-foreground hover:text-foreground p-2 max-md:p-3 rounded-md border border-border hover:bg-accent transition-colors"
                 >
                   <X className="w-4 h-4" />
                 </button>
 
                 {/* Modal Header */}
-                <div className="p-5 border-b border-border/40 bg-secondary/20 flex flex-row items-center gap-3.5">
-                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center bg-secondary ${selectedModule.color}`}>
+                <div className="p-5 pr-16 border-b-2 border-border flex flex-row items-center gap-3.5">
+                  <div className={`w-10 h-10 rounded-md border border-border flex items-center justify-center ${selectedModule.color}`}>
                     <selectedModule.icon className="w-5 h-5" />
                   </div>
                   <div>
-                    <DialogTitle className="text-base font-semibold text-foreground leading-tight break-words">{selectedModule.title}</DialogTitle>
-                    <p className="text-xs text-muted-foreground mt-1 ">{selectedModule.type} • {selectedModule.duration}</p>
+                    <DialogTitle className="text-lg text-foreground leading-tight break-words">{selectedModule.title}</DialogTitle>
+                    <p className="text-xs font-mono font-semibold text-muted-foreground mt-1">{selectedModule.type} • {selectedModule.duration}</p>
                   </div>
                 </div>
 
@@ -396,11 +399,11 @@ When a vector-borne or waterborne outbreak is confirmed in your district, execut
                   {/* Left Column (7 Cols): Video / Text Tabs */}
                   <div className="lg:col-span-7 space-y-4">
                     {/* Tab Navigation */}
-                    <div className="flex bg-secondary/50 border border-border p-1 rounded-xl w-fit gap-1">
+                    <div className="flex border border-border p-1 rounded-md w-fit gap-1">
                       <button
                         onClick={() => setActiveTab('video')}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 ${
- activeTab === 'video' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
+                        className={`px-3 min-h-11 sm:min-h-9 rounded-md text-xs font-mono font-semibold transition-colors flex items-center gap-1.5 ${
+ activeTab === 'video' ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground'
  }`}
                       >
                         <Video className="w-3.5 h-3.5" />
@@ -408,8 +411,8 @@ When a vector-borne or waterborne outbreak is confirmed in your district, execut
                       </button>
                       <button
                         onClick={() => setActiveTab('text')}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 ${
- activeTab === 'text' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
+                        className={`px-3 min-h-11 sm:min-h-9 rounded-md text-xs font-mono font-semibold transition-colors flex items-center gap-1.5 ${
+ activeTab === 'text' ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground'
  }`}
                       >
                         <FileText className="w-3.5 h-3.5" />
@@ -418,7 +421,7 @@ When a vector-borne or waterborne outbreak is confirmed in your district, execut
                     </div>
 
                     {/* Tab Content */}
-                    <div className="bg-secondary/20 rounded-2xl border border-border overflow-hidden h-[280px]">
+                    <div className="rounded-md border border-border overflow-hidden h-[280px]">
                       {activeTab === 'video' ? (
                         videoError ? (
                           <div className="w-full h-full flex flex-col items-center justify-center gap-3 text-center p-6">
@@ -429,7 +432,7 @@ When a vector-borne or waterborne outbreak is confirmed in your district, execut
                               <Button
                                 onClick={() => window.open(`https://www.youtube.com/results?search_query=${encodeURIComponent(selectedModule.title + ' public health training')}`, '_blank')}
                                 variant="outline"
-                                className="h-8 rounded-lg text-xs font-semibold border-border gap-1.5"
+                                className="min-h-11 sm:h-9 text-xs gap-1.5"
                               >
                                 <Video className="w-3.5 h-3.5" />
                                 Watch on YouTube
@@ -437,7 +440,7 @@ When a vector-borne or waterborne outbreak is confirmed in your district, execut
                               <Button
                                 onClick={() => setActiveTab('text')}
                                 variant="outline"
-                                className="h-8 rounded-lg text-xs font-semibold border-border gap-1.5"
+                                className="min-h-11 sm:h-9 text-xs gap-1.5"
                               >
                                 <FileText className="w-3.5 h-3.5" />
                                 Read the lesson
@@ -467,11 +470,11 @@ When a vector-borne or waterborne outbreak is confirmed in your district, execut
 
                   {/* Right Column (5 Cols): Interactive Checkpoint Quiz */}
                   <div className="lg:col-span-5 flex flex-col h-full justify-between">
-                    <Card className="border border-border/80 shadow bg-secondary/15 rounded-2xl text-left flex-1 flex flex-col justify-between p-4 min-h-[280px]">
+                    <Card className="border border-border shadow-none rounded-md text-left flex-1 flex flex-col justify-between p-4 min-h-[280px]">
                       <div>
-                        <div className="flex items-center gap-2 mb-3 pb-2 border-b border-border/40">
+                        <div className="flex items-center gap-2 mb-3 pb-2 border-b border-dashed border-border">
                           <HelpCircle className="w-4 h-4 text-primary shrink-0" />
-                          <h4 className="font-semibold text-xs text-foreground">Quick quiz</h4>
+                          <h4 className="font-mono font-semibold text-xs text-muted-foreground">Quick quiz</h4>
                         </div>
 
                         <p className="font-semibold text-foreground leading-normal mb-4">{selectedModule.quiz.question}</p>
@@ -482,10 +485,10 @@ When a vector-borne or waterborne outbreak is confirmed in your district, execut
                             return (
                               <label
                                 key={oIdx}
-                                className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all ${
+                                className={`flex items-center gap-3 p-3 min-h-11 rounded-md border cursor-pointer transition-colors ${
  isSelected 
- ? 'border-primary bg-primary/5 text-foreground font-semibold shadow-sm' 
- : 'border-border/60 bg-card hover:bg-secondary/40 text-muted-foreground'
+ ? 'border-foreground bg-accent text-foreground font-semibold' 
+ : 'border-border hover:bg-accent text-muted-foreground'
  }`}
                               >
                                 <input
@@ -512,14 +515,14 @@ When a vector-borne or waterborne outbreak is confirmed in your district, execut
                       {/* Quiz State Outputs & Submission */}
                       <div className="pt-4 mt-4 border-t border-border/30">
                         {quizSubmitted ? (
-                          <div className="flex items-center gap-2 text-emerald-400 bg-emerald-500/5 border border-emerald-500/20 p-3 rounded-xl">
+                          <div className="flex items-center gap-2 text-success border border-success/50 p-3 rounded-md">
                             <CheckCircle2 className="w-5 h-5 shrink-0" />
                             <span className="font-semibold">Correct! Lesson complete.</span>
                           </div>
                         ) : (
                           <div className="space-y-3">
                             {quizError && (
-                              <div className="flex items-center gap-2 text-rose-400 bg-rose-500/5 border border-rose-500/20 p-2.5 rounded-xl">
+                              <div className="flex items-center gap-2 text-destructive border border-destructive/50 p-2.5 rounded-md">
                                 <AlertTriangle className="w-4 h-4 shrink-0" />
                                 <span>Not quite. Read the lesson or watch the video again.</span>
                               </div>
@@ -527,7 +530,7 @@ When a vector-borne or waterborne outbreak is confirmed in your district, execut
                             <Button
                               onClick={handleQuizSubmit}
                               disabled={!quizAnswer}
-                              className="w-full h-10 rounded-xl text-xs font-semibold bg-primary text-primary-foreground shadow"
+                              className="w-full h-11"
                             >
                               Check my answer
                             </Button>
@@ -544,13 +547,13 @@ When a vector-borne or waterborne outbreak is confirmed in your district, execut
                   const hasPrev = currentIdx > 0;
                   const hasNext = currentIdx < modules.length - 1;
                   return (
-                    <div className="p-4 border-t border-border/40 bg-secondary/30 flex items-center justify-between shrink-0">
+                    <div className="p-4 border-t-2 border-border flex items-center justify-between shrink-0">
                       <div className="flex items-center gap-2">
                         <Button
                           onClick={() => navigateModule('prev')}
                           disabled={!hasPrev}
                           variant="outline"
-                          className="h-9 px-3 rounded-xl text-xs font-semibold border-border gap-1.5 disabled:opacity-30"
+                          className="min-h-11 sm:h-9 px-3 gap-1.5 disabled:opacity-30"
                         >
                           <ArrowRight className="w-3.5 h-3.5 rotate-180" />
                           Previous
@@ -559,7 +562,7 @@ When a vector-borne or waterborne outbreak is confirmed in your district, execut
                           onClick={() => navigateModule('next')}
                           disabled={!hasNext}
                           variant="outline"
-                          className="h-9 px-3 rounded-xl text-xs font-semibold border-border gap-1.5 disabled:opacity-30"
+                          className="min-h-11 sm:h-9 px-3 gap-1.5 disabled:opacity-30"
                         >
                           Next
                           <ArrowRight className="w-3.5 h-3.5" />
@@ -568,7 +571,7 @@ When a vector-borne or waterborne outbreak is confirmed in your district, execut
                       <Button
                         onClick={() => setSelectedModule(null)}
                         variant="outline"
-                        className="h-9 px-5 rounded-xl text-xs font-semibold border-border"
+                        className="min-h-11 sm:h-9 px-5"
                       >
                         Close lesson
                       </Button>

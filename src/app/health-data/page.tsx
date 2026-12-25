@@ -6,6 +6,7 @@ import ProtectedRoute from '@/components/layout/ProtectedRoute';
 import HealthReportForm from '@/components/health/HealthReportForm';
 import HealthReportsList from '@/components/health/HealthReportsList';
 
+import { PageHeader } from '@/components/ui/page-header';
 import { motion } from 'framer-motion';
 import { ActivitySquare, FileText, PlusCircle } from 'lucide-react';
 
@@ -14,13 +15,8 @@ export default function HealthDataPage() {
 
   return (
     <ProtectedRoute allowedRoles={['admin', 'health-worker']}>
-      <div className="space-y-8 pb-10">
-        <header>
-          <h1 className="text-2xl font-semibold tracking-tight">{t('healthData')}</h1>
-          <p className="text-muted-foreground text-sm mt-1 max-w-2xl">
-            Upload a patient report or type in the details. We read the values from the document and you check them before saving.
-          </p>
-        </header>
+      <div className="space-y-2 pb-10">
+        <PageHeader eyebrow="Records" title={t('healthData')} description="Upload a patient report or type in the details. We read the values from the document and you check them before saving." />
 
         <Tabs defaultValue="submit" className="space-y-8">
           <TabsList className="w-full justify-start overflow-x-auto">

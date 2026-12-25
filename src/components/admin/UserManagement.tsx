@@ -219,16 +219,16 @@ export default function UserManagement() {
   return (
     <div className="space-y-6 text-left relative">
       {pendingRequests > 0 && (
-        <div className="rounded-lg border px-4 py-3 text-sm">
+        <div className="border-2 border-border bg-card px-4 py-3 text-sm">
           <strong className="font-semibold">{pendingRequests}</strong> {pendingRequests === 1 ? 'person has' : 'people have'} asked to become a health worker. Check their documents in the Verification tab.
         </div>
       )}
 
-      <dl className="grid grid-cols-2 lg:grid-cols-4 divide-x divide-y lg:divide-y-0 border-y">
+      <dl className="grid grid-cols-2 lg:grid-cols-4 divide-x divide-y lg:divide-y-0 divide-dashed divide-border border-y-2 border-border">
         {[['Registered users', totalUsers], ['Administrators', adminCount], ['Health workers', workerCount], ['Community members', communityCount]].map(([label, n]) => (
           <div key={label as string} className="py-4 px-4">
-            <dt className="text-sm text-muted-foreground">{label}</dt>
-            <dd className="text-2xl font-semibold tabular-nums mt-1">{n}</dd>
+            <dt className="text-xs font-mono font-semibold text-muted-foreground">{label}</dt>
+            <dd className="text-2xl font-mono font-semibold tabular-nums mt-1">{n}</dd>
           </div>
         ))}
       </dl>
@@ -248,7 +248,7 @@ export default function UserManagement() {
           </div>
         </div>
 
-        <ul className="divide-y border-y">
+        <ul className="divide-y divide-dashed divide-border border-y-2 border-border">
           {filteredUsers.map((u: any) => {
             const availableRoles = getAvailableRoles(u);
             const canEdit = availableRoles.length > 0 && u._id !== currentUser.id;
@@ -256,12 +256,12 @@ export default function UserManagement() {
             return (
               <li key={u._id} className="py-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
                 <div className="min-w-0 space-y-1">
-                  <p className="font-medium">{u.name} <span className="font-normal text-sm text-muted-foreground capitalize">· {u.role.replace('-', ' ')}</span>{u.isActive === false && <span className="ml-2 text-sm font-medium text-destructive">Disabled</span>}</p>
-                  <p className="text-sm text-muted-foreground break-all">{u.email} · joined {format(u.createdAt, 'd MMM yyyy')}</p>
+                  <p className="font-medium">{u.name} <span className="font-normal text-sm text-muted-foreground capitalize">· {u.role.replace('-', ' ')}</span>{u.isActive === false && <span className="ml-2 text-xs font-mono font-semibold text-destructive">Disabled</span>}</p>
+                  <p className="text-xs font-mono text-muted-foreground break-all">{u.email} · joined {format(u.createdAt, 'd MMM yyyy')}</p>
                   {hasPendingRequest && <p className="text-sm">Asked to become {u.requestedRole.replace('-', ' ')}</p>}
                   {(hasPendingRequest || u.verificationStatus === 'pending') && (
                     confirming && confirming.id === u._id && (confirming.kind === 'approve' || confirming.kind === 'reject') ? (
-                      <div className="space-y-2 pt-1" role="group" aria-label="Confirm">
+                      <div className="space-y-2 pt-2 mt-1 border-t border-dashed border-border" role="group" aria-label="Confirm">
                         <p className="text-sm font-medium">{confirming.kind === 'approve' ? `Approve ${u.name} as health worker?` : `Reject ${u.name}'s request?`}</p>
                         {confirming.kind === 'reject' && (
                           <Input aria-label="Reason (optional)" placeholder="Reason (optional, shown to the user)" maxLength={200} value={rejectReason} onChange={(e) => setRejectReason(e.target.value)} className="h-11 max-w-sm" />
@@ -298,13 +298,13 @@ export default function UserManagement() {
                   )}
                   {canEdit ? (
                     <>
-                      <label htmlFor={`role-${u._id}`} className="text-sm text-muted-foreground">Role</label>
+                      <label htmlFor={`role-${u._id}`} className="text-xs font-mono font-semibold text-muted-foreground">Role</label>
                       <select
                         id={`role-${u._id}`}
                         disabled={loadingId === u._id}
                         value={u.role}
                         onChange={(e) => handleRoleChange(u._id, e.target.value)}
-                        className="h-11 rounded-md border bg-background px-3 text-sm capitalize"
+                        className="h-11 border-2 border-border bg-background px-3 text-sm font-mono capitalize"
                       >
                         <option value={u.role} disabled>{u.role.replace('-', ' ')}</option>
                         {availableRoles.map(r => <option key={r} value={r}>{r.replace('-', ' ')}</option>)}

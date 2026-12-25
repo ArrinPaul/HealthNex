@@ -6,6 +6,7 @@ import { useState, useEffect, useRef } from 'react';
 import ProtectedRoute from '@/components/layout/ProtectedRoute';
 import { Button } from '@/components/ui/button';
 import { useDiseaseData, useDashboardAggregates, usePendingOutbreaks, useApprovePending } from '@/services/healthDataService';
+import { PageHeader } from '@/components/ui/page-header';
 import StatsGrid from '@/components/dashboard/StatsGrid';
 import ChartsSection from '@/components/dashboard/ChartsSection';
 import DistributionSection from '@/components/dashboard/DistributionSection';
@@ -565,30 +566,26 @@ export default function DashboardPage() {
   return (
     <ProtectedRoute allowedRoles={['admin', 'health-worker', 'public-user']}>
       <div className="flex flex-col gap-8 relative">
-        <header className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-          <div className="space-y-2">
-            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
-              {user?.role === ROLES.PUBLIC_USER
-                ? 'Health alerts near you'
-                : user?.role === ROLES.HEALTH_WORKER
-                ? 'Field overview'
-                : 'Regional overview'}
-            </h1>
-            <p className="text-base text-muted-foreground max-w-2xl">
-              {user?.role === ROLES.PUBLIC_USER
-                ? 'Verified advisories and reported outbreaks in your region.'
-                : 'Reported cases, alerts and outbreaks across your region.'}
-            </p>
-            <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+        <PageHeader
+          eyebrow={user?.role === ROLES.PUBLIC_USER ? 'Citizen view' : user?.role === ROLES.HEALTH_WORKER ? 'Health worker' : 'Administrator'}
+          title={user?.role === ROLES.PUBLIC_USER
+            ? 'Health alerts near you'
+            : user?.role === ROLES.HEALTH_WORKER
+            ? 'Field overview'
+            : 'Regional overview'}
+          description={<>
+            {user?.role === ROLES.PUBLIC_USER
+              ? 'Verified advisories and reported outbreaks in your region.'
+              : 'Reported cases, alerts and outbreaks across your region.'}
+            <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-mono text-muted-foreground mt-3">
               <span className="flex items-center gap-2"><span className="live-dot" aria-hidden />Updates in real time</span>
               {diseaseData === undefined ? <span>Loading case records…</span> : (<>
               <span><span className="font-medium text-foreground tabular-nums">{getFilteredOutbreaks().length}</span> case records</span>
               <span><span className="font-medium text-foreground tabular-nums">{getFilteredOutbreaks().filter(h => h.severity === 'critical' || h.severity === 'high').length}</span> critical or high</span>
               </>)}
             </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
+          </>}
+          actions={<>
             <Button onClick={() => router.push('/community-reports')}>
               <Plus /> New incident report
             </Button>
@@ -656,18 +653,18 @@ export default function DashboardPage() {
                   </DropdownMenuContent>
                 </DropdownMenu>
               )}
-          </div>
-        </header>
+          </>}
+        />
 
         <div className="flex flex-wrap items-center gap-x-8 gap-y-3" role="group" aria-label="Filters">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-sm text-muted-foreground">Disease</span>
+            <span className="text-xs font-mono font-semibold text-muted-foreground">Disease</span>
             {activeCategories.map(cat => (
               <button
                 key={cat}
                 aria-pressed={selectedDiseaseFilter === cat}
                 onClick={() => { setSelectedDiseaseFilter(cat); setSelectedHotspot(null); }}
-                className={`h-8 max-md:h-11 px-3 rounded-md text-sm capitalize transition-colors ${
+                className={`h-8 max-md:h-11 px-3 rounded-md text-xs font-mono capitalize transition-colors ${
                   selectedDiseaseFilter === cat
                     ? "bg-foreground text-background"
                     : "text-muted-foreground hover:bg-accent hover:text-foreground"
@@ -678,13 +675,13 @@ export default function DashboardPage() {
             ))}
           </div>
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-sm text-muted-foreground">Severity</span>
+            <span className="text-xs font-mono font-semibold text-muted-foreground">Severity</span>
             {["all", "critical", "high", "medium", "low"].map(sev => (
               <button
                 key={sev}
                 aria-pressed={selectedSeverityFilter === sev}
                 onClick={() => { setSelectedSeverityFilter(sev); setSelectedHotspot(null); }}
-                className={`h-8 max-md:h-11 px-3 rounded-md text-sm capitalize transition-colors ${
+                className={`h-8 max-md:h-11 px-3 rounded-md text-xs font-mono capitalize transition-colors ${
                   selectedSeverityFilter === sev
                     ? "bg-foreground text-background"
                     : "text-muted-foreground hover:bg-accent hover:text-foreground"
@@ -708,15 +705,15 @@ export default function DashboardPage() {
             <motion.div 
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="bg-card border border-border rounded-2xl overflow-hidden flex flex-col relative shadow-xl"
+              className="bg-card border border-border rounded-md overflow-hidden flex flex-col relative "
             >
-              <div className="p-4 border-b border-border/60 flex items-center justify-between shrink-0 bg-secondary/30">
+              <div className="p-4 border-b border-border/60 flex flex-wrap items-center justify-between gap-2 shrink-0 bg-card">
                 <div className="flex items-center gap-2">
                   <MapIcon className="w-4 h-4 text-primary" />
-                  <h3 className="text-sm font-semibold text-foreground">Where cases are reported</h3>
+                  <h3 className="text-xs font-mono font-semibold text-muted-foreground">Where cases are reported</h3>
                 </div>
                 
-                <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                <div className="flex flex-wrap items-center gap-x-1 gap-y-1 text-xs text-muted-foreground">
                   {[['critical', 'Critical'], ['high', 'High'], ['medium', 'Medium'], ['low', 'Low']].map(([sev, label], n) => (
                     <div key={sev} className={`flex items-center gap-1 ${n ? 'ml-3' : ''}`}>
                       <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: SEVERITY_HEX[sev] }} /> {label}
@@ -748,7 +745,7 @@ export default function DashboardPage() {
                   initial={{ opacity: 0, x: 20 }}
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0, x: 20 }}
-                  className="bg-card border border-border rounded-2xl p-5 flex flex-col shadow-lg max-h-[480px] h-[480px] text-left relative overflow-hidden"
+                  className="bg-card border border-border rounded-md p-5 flex flex-col  max-h-[480px] h-[480px] text-left relative overflow-hidden"
                 >
                   <button 
                     onClick={() => setInspectedNodeId(null)}
@@ -862,17 +859,17 @@ export default function DashboardPage() {
                   initial={{ opacity: 0, x: -20 }}
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0, x: -20 }}
-                  className="bg-card border border-border rounded-2xl p-5 flex flex-col shadow-lg max-h-[480px] h-[480px]"
+                  className="bg-card border border-border rounded-md p-5 flex flex-col  max-h-[480px] h-[480px]"
                 >
                   <div className="flex items-center gap-2 mb-4 border-b border-border/40 pb-3 justify-between">
                     <div className="flex items-center gap-2">
                       <Activity className="w-4.5 h-4.5 text-primary" />
-                      <h3 className="text-sm font-semibold text-foreground">Reported cases</h3>
+                      <h3 className="text-xs font-mono font-semibold text-muted-foreground">Reported cases</h3>
                     </div>
                     <span className="text-sm text-muted-foreground ">{activeHotspots.length} areas</span>
                   </div>
                   
-                  <div className="space-y-2.5 overflow-y-auto flex-1 pr-1 text-left scrollbar-thin">
+                  <div className="divide-y divide-dashed divide-border overflow-y-auto flex-1 pr-1 text-left scrollbar-thin">
                     {activeHotspots.length === 0 ? (
                       <div className="text-center text-xs text-muted-foreground py-10 ">
                         No active reports found matching filters.
@@ -926,10 +923,10 @@ export default function DashboardPage() {
 
         {/* PENDING REPORTS QUEUE */}
         {(user?.role === ROLES.ADMIN || user?.role === ROLES.HEALTH_WORKER) && pendingOutbreaks && pendingOutbreaks.length > 0 && (
-          <div className="bg-card/70 border border-amber-500/30 backdrop-blur-md rounded-2xl p-5 md:p-6 shadow-sm mb-6">
+          <div className="bg-card border border-amber-500/30  rounded-md p-5 md:p-6 shadow-sm mb-6">
             <div className="flex items-center gap-2 mb-4">
               <ShieldAlert className="w-5 h-5 text-amber-500" />
-              <h3 className="text-sm font-semibold text-foreground">Community Moderation Queue (Pending User Reports)</h3>
+              <h3 className="text-xs font-mono font-semibold text-muted-foreground">Community Moderation Queue (Pending User Reports)</h3>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {pendingOutbreaks.map((pending: any) => (
@@ -972,7 +969,7 @@ export default function DashboardPage() {
           {/* Citizen Quick Guidance for Public Users OR Ask about local health trends for Staff/Admin */}
           <div className="lg:col-span-4 flex flex-col">
             {user?.role === ROLES.PUBLIC_USER ? (
-              <div className="bg-card border border-border rounded-2xl p-5 flex flex-col shadow-lg flex-1 min-h-[300px] justify-between">
+              <div className="bg-card border border-border rounded-md p-5 flex flex-col  flex-1 min-h-[300px] justify-between">
                 <div>
                   <div className="flex items-center gap-2 mb-3 border-b border-border/40 pb-3 text-xs font-semibold text-foreground">
                     <ShieldCheck className="w-4 h-4 text-emerald-500" />
@@ -1051,7 +1048,7 @@ export default function DashboardPage() {
                 </div>
               </div>
             ) : (
-              <div className="bg-card border border-border rounded-2xl p-5 flex flex-col shadow-lg flex-1 min-h-[300px] justify-center gap-4">
+              <div className="bg-card border border-border rounded-md p-5 flex flex-col  flex-1 min-h-[300px] justify-center gap-4">
                 <h3 className="text-base font-semibold text-foreground">Questions about local health trends?</h3>
                 <p className="text-sm text-muted-foreground">Ask the health assistant.</p>
                 <Button onClick={() => router.push('/chatbot')} className="w-fit">Ask the health assistant</Button>
@@ -1062,10 +1059,10 @@ export default function DashboardPage() {
 
         {/* Global Distribution details + Hardware Node Toggles */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-6 bg-card border border-border rounded-2xl p-6 shadow-lg flex flex-col h-[300px]">
+          <div className="lg:col-span-6 bg-card border border-border rounded-md p-6  flex flex-col h-[300px]">
              <div className="flex items-center gap-2 mb-4 border-b border-border/40 pb-3">
                <Activity className="w-4.5 h-4.5 text-violet-400" />
-               <h3 className="text-sm font-semibold text-foreground">Incidents Ratio</h3>
+               <h3 className="text-xs font-mono font-semibold text-muted-foreground">Incidents Ratio</h3>
              </div>
              <div className="flex-1 min-h-0">
                 <DistributionSection compact distributionData={getDynamicDistribution()} />
@@ -1073,7 +1070,7 @@ export default function DashboardPage() {
           </div>
 
           {/* Node Controllers (HUD switches / WHO Feed) */}
-          <div className="lg:col-span-6 bg-card border border-border rounded-2xl p-6 shadow-lg flex flex-col justify-between text-left min-h-[300px]">
+          <div className="lg:col-span-6 bg-card border border-border rounded-md p-6  flex flex-col justify-between text-left min-h-[300px]">
             <div>
               <div className="flex items-center gap-2.5 mb-3 border-b border-border/40 pb-3 justify-between">
                 <div className="flex gap-3 text-xs">
@@ -1260,7 +1257,7 @@ export default function DashboardPage() {
                     </Button>
                     <Button 
                       type="submit" 
-                      className="flex-1 h-11 rounded-xl text-sm font-semibold bg-primary text-primary-foreground shadow-lg"
+                      className="flex-1 h-11 rounded-xl text-sm font-semibold bg-primary text-primary-foreground "
                     >
                       Report Case
                     </Button>

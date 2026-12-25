@@ -31,7 +31,7 @@ export default function GlobalHUDAlert() {
     <div
       role={urgent ? "alert" : undefined}
       aria-live={urgent ? undefined : "polite"}
-      className={`mb-6 flex items-start gap-3 rounded-xl border p-4 text-white ${
+      className={`mb-6 flex items-start gap-3 rounded-sm border-2 p-4 text-white ${
         alert.severity === "critical" ? "bg-rose-700 border-rose-500" : alert.severity === "high" ? "bg-orange-700 border-orange-500" : "bg-primary border-primary/40"
       }`}
     >
@@ -48,7 +48,7 @@ export default function GlobalHUDAlert() {
           {more > 0 && <span>+{more} more</span>}
         </div>
       </div>
-      <button type="button" onClick={dismiss} aria-label="Dismiss alert" className="grid size-11 shrink-0 place-items-center rounded-full hover:bg-white/10">
+      <button type="button" onClick={dismiss} aria-label="Dismiss alert" className="grid size-11 shrink-0 place-items-center rounded-sm hover:bg-white/10">
         <X className="size-5" />
       </button>
     </div>

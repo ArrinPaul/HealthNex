@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Check, Loader2 } from 'lucide-react';
+import { PageHeader } from '@/components/ui/page-header';
 import ProtectedRoute from '@/components/layout/ProtectedRoute';
 import PasswordStrengthIndicator from '@/components/ui/PasswordStrengthIndicator';
 import { validatePassword } from '@/lib/passwordValidation';
@@ -139,35 +140,32 @@ export default function ProfilePage() {
   return (
     <ProtectedRoute>
       <div className="space-y-8 max-w-5xl">
-        <header className="flex flex-wrap items-start justify-between gap-4">
-          <div className="min-w-0">
-            <h1 className="text-2xl font-semibold tracking-tight break-words">{user?.name}</h1>
-            <p className="text-sm text-muted-foreground mt-1 flex items-center gap-2 flex-wrap">{user?.email} {getRoleBadge()}</p>
-          </div>
-          <div className="flex gap-2">
-            <Button onClick={handleSave} disabled={loading}>{loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />} {loading ? 'Saving…' : 'Save changes'}</Button>
-          </div>
-        </header>
+        <PageHeader
+          eyebrow="Your account"
+          title={<span className="break-words">{user?.name}</span>}
+          description={<span className="flex items-center gap-2 flex-wrap">{user?.email} {getRoleBadge()}</span>}
+          actions={<Button onClick={handleSave} disabled={loading}>{loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />} {loading ? 'Saving…' : 'Save changes'}</Button>}
+        />
 
         <div className="grid lg:grid-cols-2 gap-x-12 gap-y-8 items-start">
-        <section className="space-y-4">
-          <h2 className="text-base font-semibold">Your details</h2>
+        <section className="sheet bg-card p-5 space-y-4 dark:!shadow-[8px_8px_0_color-mix(in_oklab,var(--foreground)_22%,transparent)]">
+          <h2 className="text-xs font-mono font-semibold text-muted-foreground pb-2 border-b-2 border-border">Your details</h2>
           <div className="grid gap-4">
-            <div className="space-y-1.5"><Label htmlFor="name" className="text-sm font-medium">Full name</Label><Input id="name"  value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} className="h-11"  /></div>
-            <div className="space-y-1.5"><Label htmlFor="email" className="text-sm font-medium">Email (cannot be changed)</Label><Input id="email" type="email" value={formData.email} disabled className="h-11" /></div>
-            <div className="space-y-1.5"><Label htmlFor="location" className="text-sm font-medium">Location</Label><Input id="location" placeholder="Town or district (optional)" value={formData.location} onChange={(e) => setFormData({ ...formData, location: e.target.value })} className="h-11"  /></div>
-            <div className="space-y-1.5"><Label htmlFor="phone" className="text-sm font-medium">Phone number</Label><Input id="phone" type="tel" value={formData.phone} onChange={(e) => setFormData({ ...formData, phone: e.target.value })} className="h-11" placeholder="Optional" maxLength={20} aria-invalid={!!phoneErr} />{phoneErr && <p role="alert" className="text-sm text-destructive">{phoneErr}</p>}</div>
+            <div className="space-y-1.5"><Label htmlFor="name" className="text-xs font-mono font-semibold text-muted-foreground">Full name</Label><Input id="name"  value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} className="h-11"  /></div>
+            <div className="space-y-1.5"><Label htmlFor="email" className="text-xs font-mono font-semibold text-muted-foreground">Email (cannot be changed)</Label><Input id="email" type="email" value={formData.email} disabled className="h-11" /></div>
+            <div className="space-y-1.5"><Label htmlFor="location" className="text-xs font-mono font-semibold text-muted-foreground">Location</Label><Input id="location" placeholder="Town or district (optional)" value={formData.location} onChange={(e) => setFormData({ ...formData, location: e.target.value })} className="h-11"  /></div>
+            <div className="space-y-1.5"><Label htmlFor="phone" className="text-xs font-mono font-semibold text-muted-foreground">Phone number</Label><Input id="phone" type="tel" value={formData.phone} onChange={(e) => setFormData({ ...formData, phone: e.target.value })} className="h-11" placeholder="Optional" maxLength={20} aria-invalid={!!phoneErr} />{phoneErr && <p role="alert" className="text-sm text-destructive">{phoneErr}</p>}</div>
           </div>
         </section>
 
         {editing && (
-          <section className="space-y-4">
-            <h2 className="text-base font-semibold">Change password</h2>
+          <section className="border-2 border-border bg-card p-5 space-y-4">
+            <h2 className="text-xs font-mono font-semibold text-muted-foreground pb-2 border-b-2 border-border">Change password</h2>
             <p className="text-sm text-muted-foreground">Leave these empty to keep your current password.</p>
             <div className="space-y-4 max-w-sm">
-              <div className="space-y-1.5"><Label htmlFor="currentPassword" className="text-sm font-medium">Current password</Label><Input id="currentPassword" type="password" autoComplete="current-password" value={formData.currentPassword} onChange={(e) => { setPwErr(''); setFormData({ ...formData, currentPassword: e.target.value }); }} className="h-11" aria-invalid={!!pwErr} />{pwErr && <p role="alert" className="text-sm text-destructive">{pwErr}</p>}</div>
-              <div className="space-y-1.5"><Label htmlFor="newPassword" className="text-sm font-medium">New password</Label><Input id="newPassword" type="password" autoComplete="new-password" value={formData.newPassword} onChange={(e) => setFormData({ ...formData, newPassword: e.target.value })} className="h-11" /><PasswordStrengthIndicator password={formData.newPassword} /></div>
-              <div className="space-y-1.5"><Label htmlFor="confirmPassword" className="text-sm font-medium">Confirm new password</Label><Input id="confirmPassword" type="password" autoComplete="new-password" value={formData.confirmPassword} onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })} className="h-11" /></div>
+              <div className="space-y-1.5"><Label htmlFor="currentPassword" className="text-xs font-mono font-semibold text-muted-foreground">Current password</Label><Input id="currentPassword" type="password" autoComplete="current-password" value={formData.currentPassword} onChange={(e) => { setPwErr(''); setFormData({ ...formData, currentPassword: e.target.value }); }} className="h-11" aria-invalid={!!pwErr} />{pwErr && <p role="alert" className="text-sm text-destructive">{pwErr}</p>}</div>
+              <div className="space-y-1.5"><Label htmlFor="newPassword" className="text-xs font-mono font-semibold text-muted-foreground">New password</Label><Input id="newPassword" type="password" autoComplete="new-password" value={formData.newPassword} onChange={(e) => setFormData({ ...formData, newPassword: e.target.value })} className="h-11" /><PasswordStrengthIndicator password={formData.newPassword} /></div>
+              <div className="space-y-1.5"><Label htmlFor="confirmPassword" className="text-xs font-mono font-semibold text-muted-foreground">Confirm new password</Label><Input id="confirmPassword" type="password" autoComplete="new-password" value={formData.confirmPassword} onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })} className="h-11" /></div>
             </div>
           </section>
         )}

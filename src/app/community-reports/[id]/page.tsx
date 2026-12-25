@@ -6,6 +6,7 @@ import { useQuery, useMutation } from "convex/react";
 import { api } from "../../../../convex/_generated/api";
 import ProtectedRoute from '@/components/layout/ProtectedRoute';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { PageHeader } from '@/components/ui/page-header';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Droplet, AlertCircle, ArrowLeft, MapPin, Calendar, Info, Image as ImageIcon, Download, Lock, Loader2 } from 'lucide-react';
@@ -129,82 +130,59 @@ export default function CommunityReportDetailPage() {
 
   return (
     <ProtectedRoute>
-      <div className="max-w-4xl mx-auto space-y-8">
+      <div className="max-w-4xl mx-auto space-y-6">
         <Button variant="ghost" onClick={() => router.back()} className="gap-2">
           <ArrowLeft className="w-4 h-4" /> Back to Feed
         </Button>
 
-        <Card className="backdrop-blur-xl bg-card/60 border border-[var(--border-soft)] shadow-2xl overflow-hidden">
-          <CardHeader className="bg-primary/5 border-b border-[var(--border-soft)] p-8 md:p-12">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-              <div className="flex min-w-0 items-center gap-6">
-                 <div className={`shrink-0 p-5 rounded-2xl ${report.category === 'water' ? 'bg-sky-500/20 text-sky-400' : 'bg-amber-500/20 text-amber-400'}`}>
-                    {report.category === 'water' ? <Droplet className="w-10 h-10" /> : <AlertCircle className="w-10 h-10" />}
-                 </div>
-                 <div className="min-w-0">
-                    <h1 className="text-2xl md:text-3xl font-semibold tracking-tight">{report.category === 'water' ? 'Unsafe Water Source' : 'Health Report'}</h1>
-                    <p className="text-muted-foreground font-semibold text-xs mt-2">Reference: {report._id.slice(-8).toUpperCase()}</p>
-                 </div>
-              </div>
-              <Badge variant={report.status === 'resolved' ? 'default' : 'secondary'} className="h-10 px-6 rounded-full text-sm font-semibold ">
-                {report.status}
-              </Badge>
-            </div>
-          </CardHeader>
+        <PageHeader
+          eyebrow={`Reference ${report._id.slice(-8).toUpperCase()}`}
+          title={report.category === 'water' ? 'Unsafe Water Source' : 'Health Report'}
+          actions={<Badge variant={report.status === 'resolved' ? 'default' : 'secondary'} className="h-9 px-4 rounded-sm text-xs font-mono font-semibold">{report.status}</Badge>}
+        />
 
-          <CardContent className="p-8 md:p-12 space-y-12">
-             <div className="grid md:grid-cols-2 gap-12">
-                <div className="min-w-0 space-y-8">
-                   <div className="space-y-4">
-                      <div className="flex items-center gap-3 text-primary font-semibold text-xs ">
-                         <Info className="w-4 h-4" /> Description
-                      </div>
-                      <p className="text-lg leading-relaxed break-words">{report.description}</p>
-                   </div>
-
-                   <div className="grid grid-cols-2 gap-6">
-                      <div className="p-5 rounded-2xl bg-[var(--surface-2)] border border-[var(--border-soft)]">
-                         <div className="flex items-center gap-3 text-muted-foreground mb-2">
-                            <MapPin className="w-4 h-4" />
-                            <span className="text-xs font-semibold ">Location</span>
-                         </div>
-                         <p className="font-semibold text-sm break-words">{report.location.address}</p>
-                      </div>
-                      <div className="p-5 rounded-2xl bg-[var(--surface-2)] border border-[var(--border-soft)]">
-                         <div className="flex items-center gap-3 text-muted-foreground mb-2">
-                            <Calendar className="w-4 h-4" />
-                            <span className="text-xs font-semibold ">Submitted</span>
-                         </div>
-                         <p className="font-semibold text-sm">{format(report.createdAt, 'MMM d, p')}</p>
-                      </div>
-                   </div>
-
+        <div className="grid md:grid-cols-2 gap-8 items-start">
+          <div className="min-w-0 space-y-6">
+            <section className="sheet dark:!shadow-[8px_8px_0_color-mix(in_oklab,var(--foreground)_22%,transparent)]">
+              <p className="flex items-center gap-2 text-xs font-mono font-semibold text-muted-foreground border-b-2 border-border px-5 py-3"><Info className="w-4 h-4" /> Description</p>
+              <p className="px-5 py-4 text-base leading-relaxed break-words">{report.description}</p>
+              <dl className="divide-y divide-dashed divide-border border-t border-border">
+                <div className="px-5 py-3">
+                  <dt className="flex items-center gap-2 text-xs font-mono font-semibold text-muted-foreground"><MapPin className="w-4 h-4" /> Location</dt>
+                  <dd className="text-sm break-words mt-1">{report.location.address}</dd>
+                </div>
+                <div className="px-5 py-3">
+                  <dt className="flex items-center gap-2 text-xs font-mono font-semibold text-muted-foreground"><Calendar className="w-4 h-4" /> Submitted</dt>
+                  <dd className="text-sm font-mono tabular-nums mt-1">{format(report.createdAt, 'MMM d, p')}</dd>
+                </div>
+              </dl>
+            </section>
                    {/* Attached Evidence Section */}
                    {report.hasAttachment && (
                      <div className="space-y-3">
-                       <div className="flex items-center gap-2 text-primary font-semibold text-xs ">
+                       <div className="flex items-center gap-2 text-xs font-mono font-semibold text-muted-foreground ">
                          <ImageIcon className="w-4 h-4" /> Photographic Evidence
                        </div>
 
                        {attachmentLoading && (
-                         <div className="p-6 border rounded-2xl bg-surface-2/30 flex items-center justify-center gap-2 text-sm text-muted-foreground">
+                         <div className="p-6 border rounded-md bg-surface-2/30 flex items-center justify-center gap-2 text-sm text-muted-foreground">
                            <Loader2 className="w-4 h-4 animate-spin" /> Retrieving verified attachment...
                          </div>
                        )}
 
                        {attachmentError && (
-                         <div className="p-4 border border-amber-500/30 rounded-2xl bg-amber-500/10 flex items-center gap-3 text-xs text-amber-600 dark:text-amber-400">
+                         <div className="p-4 border border-warning/40 rounded-md bg-warning/10 flex items-center gap-3 text-xs text-warning">
                            <Lock className="w-4 h-4 shrink-0" />
                            <span>{attachmentError}</span>
                          </div>
                        )}
 
                        {attachmentBlobUrl && (
-                         <div className="border rounded-2xl overflow-hidden bg-card/40 space-y-3 p-3">
+                         <div className="border rounded-md overflow-hidden bg-card/40 space-y-3 p-3">
                            <img
                              src={attachmentBlobUrl}
                              alt="Report Evidence"
-                             className="w-full max-h-80 object-cover rounded-xl"
+                             className="w-full max-h-80 object-cover rounded-md"
                            />
                            <div className="flex items-center justify-between px-1">
                              <span className="text-xs text-muted-foreground font-mono truncate max-w-[200px]">
@@ -222,37 +200,24 @@ export default function CommunityReportDetailPage() {
                        )}
                      </div>
                    )}
-                </div>
+          </div>
 
-                <div className="space-y-8">
-                   <div className="p-8 rounded-2xl bg-primary/5 border border-primary/20">
-                      <h4 className="font-semibold tracking-tight text-lg mb-4">Report Details</h4>
-                      <div className="space-y-4">
-                         <div className="flex justify-between items-center py-3 border-b border-white/5">
-                            <span className="text-sm text-muted-foreground">Severity Level</span>
-                            <Badge className="bg-primary/20 text-primary border-0">{report.severity} / 5</Badge>
-                         </div>
-                         <div className="flex justify-between items-center py-3 border-b border-white/5">
-                            <span className="text-sm text-muted-foreground">Verification Support</span>
-                            <span className="text-sm font-semibold">{report.upvotes} Consensus</span>
-                         </div>
-                         <div className="flex justify-between items-center py-3 border-b border-white/5">
-                            <span className="text-sm text-muted-foreground">Has Attachment</span>
-                            <span className="text-xs font-semibold ">{report.hasAttachment ? 'Yes (Photo)' : 'None'}</span>
-                         </div>
-                         <div className="flex justify-between items-center py-3">
-                            <span className="text-sm text-muted-foreground">Encryption Mode</span>
-                            <span className="text-xs font-semibold text-emerald-500">Active</span>
-                         </div>
-                      </div>
-                   </div>
-
+          <div className="space-y-6">
+            <section className="border border-border bg-card">
+              <h4 className="text-xs font-mono font-semibold text-muted-foreground border-b-2 border-border px-5 py-3">Report Details</h4>
+              <dl className="divide-y divide-dashed divide-border">
+                <div className="flex justify-between items-center px-5 py-3"><dt className="text-sm text-muted-foreground">Severity Level</dt><dd className="font-mono font-semibold text-sm tabular-nums">{report.severity} / 5</dd></div>
+                <div className="flex justify-between items-center px-5 py-3"><dt className="text-sm text-muted-foreground">Verification Support</dt><dd className="font-mono text-sm font-semibold tabular-nums">{report.upvotes} Consensus</dd></div>
+                <div className="flex justify-between items-center px-5 py-3"><dt className="text-sm text-muted-foreground">Has Attachment</dt><dd className="font-mono text-xs font-semibold">{report.hasAttachment ? 'Yes (Photo)' : 'None'}</dd></div>
+                <div className="flex justify-between items-center px-5 py-3"><dt className="text-sm text-muted-foreground">Encryption Mode</dt><dd className="font-mono text-xs font-semibold text-success">Active</dd></div>
+              </dl>
+            </section>
                    {(isStaff || canDelete) && (
-                     <div className="p-6 rounded-2xl border border-[var(--border-soft)] space-y-4">
-                       <h4 className="font-semibold tracking-tight text-lg">Manage report</h4>
+                     <div className="border border-border bg-card p-5 space-y-4">
+                       <h4 className="text-xs font-mono font-semibold text-muted-foreground border-b-2 border-border pb-2">Manage report</h4>
                        {isStaff && (
                          <div className="space-y-2">
-                           <label id="report-status-label" className="text-sm text-muted-foreground">Status</label>
+                           <label id="report-status-label" className="text-xs font-mono font-semibold text-muted-foreground">Status</label>
                            <Select value={report.status} onValueChange={changeStatus} disabled={busy}>
                              <SelectTrigger aria-labelledby="report-status-label" className="h-11"><SelectValue /></SelectTrigger>
                              <SelectContent>
@@ -276,14 +241,10 @@ export default function CommunityReportDetailPage() {
                        ))}
                      </div>
                    )}
-                </div>
-             </div>
+          </div>
+        </div>
 
-             <div className="pt-10 border-t border-[var(--border-soft)] text-center">
-                <p className="text-xs text-muted-foreground font-semibold ">Verified Community Health Report — For District Health Authority Use</p>
-             </div>
-          </CardContent>
-        </Card>
+        <p className="pt-4 border-t border-dashed border-border text-center text-xs font-mono text-muted-foreground">Verified Community Health Report — For District Health Authority Use</p>
       </div>
     </ProtectedRoute>
   );

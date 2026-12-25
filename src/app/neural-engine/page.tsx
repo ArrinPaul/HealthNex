@@ -13,14 +13,15 @@ const FEATURES = [
 export default function NeuralEnginePage() {
   return (
     <InfoPage
+      eyebrow="Platform"
       title="AI in HealthNex"
       lead="AI helps people understand their symptoms and helps health workers spot patterns. It gives suggestions, never a diagnosis."
     >
       <InfoSection title="What it does">
-        <ul className="divide-y divide-border border-y border-border">
+        <ul className="divide-y divide-dashed divide-border border-y border-border">
           {FEATURES.map(([name, text, href]) => (
             <li key={name} className="py-4 grid sm:grid-cols-[12rem_1fr] gap-1 sm:gap-6">
-              <Link href={href} className="font-medium text-foreground hover:text-primary hover:underline">{name}</Link>
+              <Link href={href} className="font-mono text-sm font-semibold text-foreground hover:text-primary hover:underline">{name}</Link>
               <span>{text}</span>
             </li>
           ))}

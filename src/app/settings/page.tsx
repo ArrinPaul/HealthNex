@@ -7,6 +7,7 @@ import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
 import { Sun, Moon } from 'lucide-react';
 import Link from 'next/link';
+import { PageHeader } from '@/components/ui/page-header';
 import ProtectedRoute from '@/components/layout/ProtectedRoute';
 import { LANGUAGES } from '@/lib/languages';
 
@@ -27,14 +28,11 @@ export default function SettingsPage() {
   return (
     <ProtectedRoute>
       <div className="max-w-3xl space-y-8">
-        <header>
-          <h1 className="text-2xl font-semibold tracking-tight">{t('settings')}</h1>
-          <p className="text-sm text-muted-foreground mt-1">Look, text size and language. Changes apply straight away on this device.</p>
-        </header>
+        <PageHeader eyebrow="Preferences" title={t('settings')} description="Look, text size and language. Changes apply straight away on this device." />
 
         <section>
-          <h2 className="text-base font-semibold pb-2 border-b">{t('display')}</h2>
-          <div className="divide-y">
+          <h2 className="text-xs font-mono font-semibold text-muted-foreground pb-2 border-b-2 border-border">{t('display')}</h2>
+          <div className="divide-y divide-dashed divide-border">
           <div className="flex items-center justify-between gap-4 py-4">
             <div className="min-w-0"><p className="text-base font-medium">Theme</p><p className="text-sm text-muted-foreground">Light, dark or match your device</p></div>
             <div className="flex flex-wrap justify-end gap-2" role="group" aria-label="Theme">
@@ -62,8 +60,8 @@ export default function SettingsPage() {
         </section>
 
         <section>
-          <h2 className="text-base font-semibold pb-2 border-b">{t('language')}</h2>
-          <div className="divide-y">
+          <h2 className="text-xs font-mono font-semibold text-muted-foreground pb-2 border-b-2 border-border">{t('language')}</h2>
+          <div className="divide-y divide-dashed divide-border">
           <div className="flex items-center justify-between gap-4 py-4">
             <div className="min-w-0"><p className="text-base font-medium">{t('interfaceLanguage')}</p><p className="text-sm text-muted-foreground">Applies to menus and labels. <Link href="/language-settings" className="underline underline-offset-2 text-primary">More language options</Link></p></div>
             <Select value={language} onValueChange={setLanguage}>
@@ -79,8 +77,8 @@ export default function SettingsPage() {
         </section>
 
         <section>
-          <h2 className="text-base font-semibold pb-2 border-b">Privacy</h2>
-          <div className="divide-y">
+          <h2 className="text-xs font-mono font-semibold text-muted-foreground pb-2 border-b-2 border-border">Privacy</h2>
+          <div className="divide-y divide-dashed divide-border">
           <div className="flex items-center justify-between gap-4 py-4">
             <div className="min-w-0"><p className="text-base font-medium">Privacy policy</p><p className="text-sm text-muted-foreground">What we collect and how long we keep it</p></div>
             <Button asChild variant="outline" size="sm"><Link href="?legal=privacy" scroll={false}>Read policy</Link></Button>

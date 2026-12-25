@@ -6,12 +6,10 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { motion, AnimatePresence } from 'framer-motion';
+import { PageHeader } from '@/components/ui/page-header';
 import { 
   MessageSquare, Send, Sparkles, AlertTriangle, 
-  Mic, MicOff, RefreshCw, Bot, HelpCircle, 
-  Clock, ArrowLeft, Volume2, ShieldCheck, Heart,
-  User as UserIcon
+  Mic, MicOff, RefreshCw, ArrowLeft, Volume2, ShieldCheck, Heart
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useSettings } from '@/contexts/SettingsContext';
@@ -229,111 +227,61 @@ export default function DedicatedChatbotPage() {
 
   return (
     <ProtectedRoute>
-      <div className="flex flex-col h-[calc(100vh-6rem)] max-h-[850px] gap-4 text-left animate-in fade-in duration-500 relative">
-                <div className="absolute bottom-0 left-1/4 w-80 h-80 bg-emerald-500/5 rounded-full blur-[100px] pointer-events-none -z-10" />
-
-        {/* Header section */}
-        <div className="flex items-center justify-between pb-3 border-b border-border/40 shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center border border-primary/20 shrink-0">
-              <Bot className="w-5.5 h-5.5 text-primary " />
+      <div className="flex flex-col md:h-[calc(100vh-6rem)] md:max-h-[850px] gap-4 text-left relative">
+        <PageHeader
+          eyebrow="Assistant"
+          title="Health assistant"
+          description="Automated community health advisory. Non-diagnostic. Emergency: dial 108."
+          actions={confirmClear ? (
+            <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Clear this conversation?">
+              <span className="text-xs font-mono font-semibold text-foreground">Clear this conversation?</span>
+              <Button size="sm" variant="destructive" onClick={clearChatHistory} className="h-11 sm:h-9">Clear</Button>
+              <Button size="sm" variant="outline" onClick={() => setConfirmClear(false)} className="h-11 sm:h-9">Cancel</Button>
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-xl font-semibold tracking-tight text-foreground">Health assistant</h1>
-              </div>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                Automated community health advisory · Non-diagnostic · Emergency: Dial 108
-              </p>
-            </div>
-          </div>
+          ) : (
+            <Button variant="outline" size="sm" onClick={() => setConfirmClear(true)} className="h-11 sm:h-9 gap-1.5">
+              <RefreshCw className="w-3.5 h-3.5 text-muted-foreground" />
+              Clear history
+            </Button>
+          )}
+        />
 
-          <div className="flex gap-2">
-            {confirmClear ? (
-              <div className="flex items-center gap-2" role="group" aria-label="Clear this conversation?">
-                <span className="text-xs font-semibold text-foreground">Clear this conversation?</span>
-                <Button size="sm" variant="destructive" onClick={clearChatHistory} className="h-9 rounded-xl text-xs">Clear</Button>
-                <Button size="sm" variant="outline" onClick={() => setConfirmClear(false)} className="h-9 rounded-xl text-xs">Cancel</Button>
-              </div>
-            ) : (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setConfirmClear(true)}
-                className="h-9 px-3 rounded-xl border-border text-xs font-semibold gap-1.5 hover:bg-secondary"
-              >
-                <RefreshCw className="w-3.5 h-3.5 text-muted-foreground" />
-                Clear history
-              </Button>
-            )}
-          </div>
-        </div>
-
-        {/* Chat Interface Container */}
-        <div className="flex-1 min-h-0 flex flex-col overflow-hidden rounded-xl border border-border/70 bg-card/40 shadow-sm">
-          {/* Scrollable message box */}
-          <div className="flex-1 overflow-y-auto p-5 space-y-4 scrollbar-thin text-xs">
-            <AnimatePresence initial={false}>
-              {messages.map((msg, idx) => {
-                const isUser = msg.sender === 'user';
-                return (
-                  <motion.div
-                    key={idx}
-                    initial={{ opacity: 0, y: 12, scale: 0.98 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    className={`flex gap-3.5 max-w-[85%] ${isUser ? 'ml-auto flex-row-reverse text-right' : 'mr-auto text-left'}`}
-                  >
-                    {/* Profile avatar */}
-                    <div className={`w-8 h-8 rounded-lg border flex items-center justify-center shrink-0 mt-0.5 ${
- isUser ? 'bg-primary/10 border-primary/20 text-primary' : 'bg-secondary border-border text-muted-foreground'
- }`}>
-                      {isUser ? <UserIcon className="w-4 h-4" /> : <Bot className="w-4 h-4" />}
-                    </div>
-
-                    <div className="space-y-1">
-                      {/* Message speech bubble */}
-                      <div className={`p-3.5 rounded-2xl border text-xs leading-relaxed font-semibold transition-all shadow-sm ${
- isUser 
- ? 'bg-primary text-primary-foreground border-primary' 
- : 'bg-secondary/40 text-foreground border-border/80'
- }`}>
-                        {msg.text ? (
-                          <div className="whitespace-pre-wrap font-medium">{msg.text}</div>
-                        ) : (
-                          <div className="flex items-center gap-1.5 py-1 text-muted-foreground">
-                            <span className="w-1.5 h-1.5 rounded-full bg-primary/70 " style={{ animationDelay: '0ms', animationDuration: '1s' }} />
-                            <span className="w-1.5 h-1.5 rounded-full bg-primary/70 " style={{ animationDelay: '200ms', animationDuration: '1s' }} />
-                            <span className="w-1.5 h-1.5 rounded-full bg-primary/70 " style={{ animationDelay: '400ms', animationDuration: '1s' }} />
-                          </div>
-                        )}
+        <div className="flex-1 min-h-[30rem] md:min-h-0 flex flex-col overflow-hidden rounded-md border border-border bg-card">
+          <div className="flex-1 overflow-y-auto p-5 space-y-5 scrollbar-thin" role="log" aria-live="polite" aria-label="Conversation">
+            {messages.map((msg, idx) => {
+              const isUser = msg.sender === 'user';
+              return (
+                <div key={idx} className={`max-w-[88%] space-y-1 ${isUser ? 'ml-auto' : 'mr-auto'}`}>
+                  <p className="text-xs font-mono font-semibold text-muted-foreground">
+                    {isUser ? 'You' : 'Assistant'} · <span className="tabular-nums">{format(msg.timestamp, 'HH:mm')}</span>
+                  </p>
+                  <div className={`text-sm leading-relaxed text-foreground ${isUser ? 'rounded-md border-2 border-border px-3.5 py-2.5' : 'border-l-2 border-border pl-4 py-1'}`}>
+                    {msg.text ? (
+                      <div className="whitespace-pre-wrap break-words">{msg.text}</div>
+                    ) : (
+                      <div className="flex items-center gap-1.5 py-1 text-muted-foreground" aria-label="Assistant is typing">
+                        <span className="w-1.5 h-1.5 rounded-full bg-primary/70" />
+                        <span className="w-1.5 h-1.5 rounded-full bg-primary/70" />
+                        <span className="w-1.5 h-1.5 rounded-full bg-primary/70" />
                       </div>
-                      
-                      {msg.note && <p className="text-xs text-muted-foreground px-1">{msg.note}</p>}
-                      {/* Timestamp */}
-                      <div className="text-xs text-muted-foreground/60 flex items-center gap-1 px-1 justify-end">
-                        <Clock className="w-2.5 h-2.5" />
-                        <span>{format(msg.timestamp, 'HH:mm')}</span>
-                      </div>
-                    </div>
-                  </motion.div>
-                );
-              })}
-            </AnimatePresence>
+                    )}
+                  </div>
+                  {msg.note && <p className="text-xs text-muted-foreground">{msg.note}</p>}
+                </div>
+              );
+            })}
             <div ref={messagesEndRef} />
           </div>
 
-          {/* Quick Suggestions Chips Drawer */}
-          <div className="px-5 py-2.5 border-t border-border/40 bg-secondary/10 shrink-0 flex flex-col gap-1.5">
-            <span className="text-xs text-muted-foreground font-semibold flex items-center gap-1">
-              <HelpCircle className="w-3 h-3 text-primary" /> Try asking
-            </span>
-            <div className="flex flex-wrap gap-1.5">
+          <div className="px-5 py-3 border-t border-dashed border-border shrink-0 flex flex-col gap-2">
+            <span className="text-xs font-mono font-semibold text-muted-foreground">Try asking</span>
+            <div className="flex flex-wrap gap-2 max-h-40 overflow-y-auto">
               {suggestionChips.map((chip, idx) => (
                 <button
                   key={idx}
                   onClick={() => handleSendMessage(chip.text)}
                   disabled={loading}
-                  className="px-2.5 py-1 min-h-11 sm:min-h-0 text-xs font-semibold text-primary hover:text-primary-foreground border border-primary/20 hover:border-primary bg-primary/5 hover:bg-primary rounded-lg transition-all truncate max-w-full"
+                  className="px-3 min-h-11 text-xs font-mono font-semibold text-foreground hover:bg-accent border border-border rounded-md transition-colors text-left disabled:opacity-50 max-w-full"
                 >
                   {chip.label}
                 </button>
@@ -341,27 +289,24 @@ export default function DedicatedChatbotPage() {
             </div>
           </div>
 
-          {/* Input control tray */}
-          <div className="p-4 border-t border-border/40 bg-secondary/35 shrink-0">
+          <div className="p-4 border-t-2 border-border shrink-0">
             <form
               onSubmit={(e) => {
                 e.preventDefault();
                 handleSendMessage();
               }}
-              className="flex gap-2.5 items-center"
+              className="flex gap-2 items-center"
             >
-              {/* Voice input */}
               <Button
                 type="button"
                 onClick={handleVoiceInput}
                 disabled={loading || isListening}
                 variant="outline"
-                className={`h-11 w-11 rounded-xl shrink-0 border-border hover:bg-secondary ${
- isListening ? 'border-rose-500 text-rose-400 bg-rose-500/5 ' : 'text-muted-foreground'
- }`}
+                className={`h-11 w-11 shrink-0 ${isListening ? 'border-destructive text-destructive' : 'text-muted-foreground'}`}
                 title="Voice Input"
+                aria-label="Voice input"
               >
-                {isListening ? <MicOff className="w-4 h-4 text-rose-500" /> : <Mic className="w-4 h-4 text-primary" />}
+                {isListening ? <MicOff className="w-4 h-4 text-destructive" /> : <Mic className="w-4 h-4 text-primary" />}
               </Button>
 
               <Input
@@ -371,25 +316,21 @@ export default function DedicatedChatbotPage() {
                 aria-label="Your health question"
                 placeholder={isListening ? "Listening…" : "Ask a health question"}
                 disabled={loading}
-                className="flex-1 h-11 bg-secondary border border-border px-3 rounded-xl text-xs focus:ring-1 focus:ring-primary text-foreground placeholder:text-muted-foreground/60"
+                className="flex-1 h-11 text-base md:text-sm"
               />
 
-              <Button
-                type="submit"
-                disabled={loading || !input.trim()}
-                className="h-11 px-4 rounded-xl bg-primary text-primary-foreground font-semibold text-xs flex items-center gap-2 transition-all shadow-md shrink-0"
-              >
+              <Button type="submit" disabled={loading || !input.trim()} className="h-11 px-4 gap-2 shrink-0">
                 <span>Send</span>
                 <Send className="w-3.5 h-3.5" />
               </Button>
             </form>
-            
+
             {input.length >= MAX_LEN - 100 && (
-              <p className={`mt-2 text-right text-xs ${input.length >= MAX_LEN ? 'text-destructive' : 'text-muted-foreground'}`} aria-live="polite">
+              <p className={`mt-2 text-right text-xs font-mono ${input.length >= MAX_LEN ? 'text-destructive' : 'text-muted-foreground'}`} aria-live="polite">
                 {input.length}/{MAX_LEN} characters{input.length >= MAX_LEN ? ' (limit reached)' : ''}
               </p>
             )}
-            <p className="mt-2 text-center text-xs text-muted-foreground">Conversations are not saved</p>
+            <p className="mt-2 text-center text-xs font-mono text-muted-foreground">Conversations are not saved</p>
             <p className="mt-1 text-center text-sm text-muted-foreground">General information only, not medical advice. In an emergency call 108.</p>
           </div>
         </div>

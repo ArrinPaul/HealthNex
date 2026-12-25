@@ -2,6 +2,7 @@
 
 import ProtectedRoute from '@/components/layout/ProtectedRoute';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { PageHeader } from '@/components/ui/page-header';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -32,10 +33,10 @@ import { ensureOnline } from '@/lib/offline';
 import { cleanHealthData, commonHealthError, MAX_NOTES } from '../../../convex/lib/healthValidation';
 
 const MetricCard = ({ label, value, unit, subtext }: any) => (
-  <div className="py-4 sm:px-5 first:sm:pl-0">
-    <dt className="text-sm text-muted-foreground">{label}</dt>
-    <dd className="mt-1 text-2xl font-semibold tabular-nums">{value} <span className="text-sm font-normal text-muted-foreground">{value !== '—' ? unit : ''}</span></dd>
-    <p className="text-sm text-muted-foreground">{subtext}</p>
+  <div className="p-4 sm:px-5">
+    <dt className="text-xs font-mono font-semibold text-muted-foreground">{label}</dt>
+    <dd className="mt-1 text-2xl font-mono font-semibold tabular-nums">{value} <span className="text-sm font-normal text-muted-foreground">{value !== '—' ? unit : ''}</span></dd>
+    <p className="text-xs font-mono text-muted-foreground">{subtext}</p>
   </div>
 );
 
@@ -299,15 +300,14 @@ export default function HealthVaultPage() {
   return (
     <ProtectedRoute>
       <div className="space-y-6 pb-6">
-        <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">{isAdmin ? 'All health records' : 'My health records'}</h1>
-            <p className="text-sm text-muted-foreground mt-1">{isAdmin ? "You are seeing every user's records as an administrator." : 'Log vitals, symptoms and test results. Only you and administrators can see them.'}</p>
-          </div>
-          <Button onClick={handleOpenAddDialog}><Plus className="w-4 h-4" /> Add a record</Button>
-        </header>
+        <PageHeader
+          eyebrow="Vault"
+          title={isAdmin ? 'All health records' : 'My health records'}
+          description={isAdmin ? "You are seeing every user's records as an administrator." : 'Log vitals, symptoms and test results. Only you and administrators can see them.'}
+          actions={<Button onClick={handleOpenAddDialog}><Plus className="w-4 h-4" /> Add a record</Button>}
+        />
 
-        {latestVitals && <dl className="grid grid-cols-2 lg:grid-cols-4 divide-x divide-y lg:divide-y-0 border-y">
+        {latestVitals && <dl className="sheet dark:!shadow-[8px_8px_0_color-mix(in_oklab,var(--foreground)_22%,transparent)] bg-card rounded-md grid grid-cols-2 lg:grid-cols-4 divide-x divide-y lg:divide-y-0 divide-dashed divide-border">
           <MetricCard label="Blood pressure" value={latestVitalsData.bloodPressure || "—"} unit="mmHg" subtext={latestVitals ? format(latestVitals.timestamp, 'd MMM yyyy') : 'Not logged yet'} />
           <MetricCard label="Heart rate" value={latestVitalsData.heartRate !== undefined ? String(latestVitalsData.heartRate) : "—"} unit="bpm" subtext={latestVitals ? format(latestVitals.timestamp, 'd MMM yyyy') : 'Not logged yet'} />
           <MetricCard label="Blood sugar" value={latestVitalsData.bloodSugar !== undefined ? String(latestVitalsData.bloodSugar) : "—"} unit="mg/dL" subtext={latestVitals ? format(latestVitals.timestamp, 'd MMM yyyy') : 'Not logged yet'} />
@@ -316,28 +316,28 @@ export default function HealthVaultPage() {
 
         <section>
           <div className="flex items-baseline justify-between gap-3 mb-2">
-            <h2 className="text-base font-semibold">Record history</h2>
-            <p className="text-sm text-muted-foreground">{isAdmin ? 'All users' : 'Your records'}</p>
+            <h2 className="font-mono text-xs font-semibold text-muted-foreground">Record history</h2>
+            <p className="text-xs font-mono text-muted-foreground">{isAdmin ? 'All users' : 'Your records'}</p>
           </div>
-          <ul className="divide-y border-y">
+          <ul className="space-y-3">
             {healthRecords?.map((record: any) => {
               const canEdit = record.userId === user?.id || isAdmin;
               return (
-                <li key={record._id} className="py-3 flex items-start justify-between gap-3 min-w-0">
+                <li key={record._id} className="flex items-start justify-between gap-3 min-w-0 rounded-md border border-border bg-card p-4">
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium capitalize break-words">
+                    <p className="text-base font-medium capitalize break-words">
                       {record.type.replace('_', ' ')}
                       {isAdmin && <span className="font-normal text-muted-foreground"> · {record.userName || 'User'}</span>}
                       {record.severity !== undefined && <span className="font-normal text-muted-foreground"> · severity {record.severity}/10</span>}
                     </p>
                     <p className="text-sm text-muted-foreground break-words">{getRecordDetails(record)}</p>
                     {record.location?.address && <p className="text-sm text-muted-foreground flex items-start gap-1 min-w-0"><MapPin className="w-3.5 h-3.5 shrink-0 mt-0.5" /><span className="min-w-0 break-words">{record.location.address}</span></p>}
-                    <p className="text-sm text-muted-foreground tabular-nums">{format(record.timestamp, 'd MMM yyyy, h:mm a')}</p>
+                    <p className="text-xs font-mono text-muted-foreground tabular-nums mt-1">{format(record.timestamp, 'd MMM yyyy, h:mm a')}</p>
                   </div>
                   {canEdit && (
-                    <div className="flex shrink-0 gap-2">
+                    <div className="flex shrink-0 gap-1 font-mono">
                       <Button variant="ghost" size="icon" aria-label="Edit record" className="max-md:size-11" onClick={() => handleOpenEditDialog(record)}><Pencil className="w-4 h-4" /></Button>
-                      <Button variant="ghost" size="icon" aria-label="Delete record" className="max-md:size-11 text-muted-foreground hover:text-red-600 hover:bg-red-500/10" onClick={() => handleDeleteRecord(record._id)}><Trash2 className="w-4 h-4" /></Button>
+                      <Button variant="ghost" size="icon" aria-label="Delete record" className="max-md:size-11 text-muted-foreground hover:text-destructive hover:bg-destructive/10" onClick={() => handleDeleteRecord(record._id)}><Trash2 className="w-4 h-4" /></Button>
                     </div>
                   )}
                 </li>
@@ -355,9 +355,9 @@ export default function HealthVaultPage() {
 
       {/* Unified Log/Edit Modal Dialog */}
       <Dialog open={isDialogOpen} onOpenChange={(open) => (open ? setIsDialogOpen(true) : requestClose())}>
-        <DialogContent className="max-w-md bg-card/95 border border-border backdrop-blur-xl text-left rounded-2xl shadow-2xl">
+        <DialogContent className="max-w-md bg-card border-2 border-border text-left rounded-md shadow-[8px_8px_0_color-mix(in_oklab,var(--foreground)_22%,transparent)]">
           <DialogHeader>
-            <DialogTitle className="text-lg font-semibold tracking-tight text-foreground ">
+            <DialogTitle className="text-xl text-foreground">
               {editingRecordId ? "Update Health Record" : "Log Health Record"}
             </DialogTitle>
             <DialogDescription className="text-xs text-muted-foreground">
@@ -368,16 +368,16 @@ export default function HealthVaultPage() {
           <form onSubmit={handleSubmit} onChange={() => setDirty(true)} className="space-y-4 pt-2">
             {/* Record type chooser (Only on creation, read-only on edit to avoid schema pollution) */}
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold text-muted-foreground">Record Type</Label>
+              <Label className="text-xs font-mono font-semibold text-muted-foreground">Record Type</Label>
               {editingRecordId ? (
-                <div className="p-3 bg-secondary/60 rounded-xl text-xs font-semibold border border-border/60">
+                <div className="p-3 rounded-md text-sm font-mono font-semibold border border-border">
                   {formType.replace('_', ' ')}
                 </div>
               ) : (
                 <select
                   value={formType}
                   onChange={(e) => setFormType(e.target.value as any)}
-                  className="w-full h-11 rounded-xl bg-secondary/50 border border-border px-3 py-2 text-xs font-semibold text-foreground focus:ring-1 focus:ring-primary outline-none"
+                  className="w-full h-11 rounded-md bg-background border border-border px-3 py-2 text-base md:text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring outline-none"
                 >
                   <option value="vitals">Vitals (BP, HR, Blood Sugar, Hydration)</option>
                   <option value="symptom">Symptom Snapshot</option>
@@ -391,18 +391,18 @@ export default function HealthVaultPage() {
             {formType === 'vitals' && (
               <div className="grid grid-cols-2 gap-3.5">
                 <div className="space-y-1">
-                  <Label htmlFor="bp" className="text-xs font-semibold text-muted-foreground">Blood Pressure</Label>
+                  <Label htmlFor="bp" className="text-xs font-mono font-semibold text-muted-foreground">Blood Pressure</Label>
                   <Input
                     id="bp"
                     placeholder="e.g. 120/80"
                     value={bp}
                     onChange={(e) => setBp(e.target.value)}
                     required
-                    className="h-10 rounded-xl bg-secondary/30 border-border text-xs font-semibold text-foreground placeholder:text-muted-foreground/60"
+                    className="h-11 border-border text-base md:text-sm text-foreground"
                   />
                 </div>
                 <div className="space-y-1">
-                  <Label htmlFor="hr" className="text-xs font-semibold text-muted-foreground">Heart Rate (BPM)</Label>
+                  <Label htmlFor="hr" className="text-xs font-mono font-semibold text-muted-foreground">Heart Rate (BPM)</Label>
                   <Input
                     id="hr"
                     type="number"
@@ -410,11 +410,11 @@ export default function HealthVaultPage() {
                     value={hr}
                     onChange={(e) => setHr(e.target.value)}
                     required
-                    className="h-10 rounded-xl bg-secondary/30 border-border text-xs font-semibold text-foreground"
+                    className="h-11 border-border text-base md:text-sm text-foreground"
                   />
                 </div>
                 <div className="space-y-1">
-                  <Label htmlFor="bs" className="text-xs font-semibold text-muted-foreground">Blood Sugar (mg/dL)</Label>
+                  <Label htmlFor="bs" className="text-xs font-mono font-semibold text-muted-foreground">Blood Sugar (mg/dL)</Label>
                   <Input
                     id="bs"
                     type="number"
@@ -422,11 +422,11 @@ export default function HealthVaultPage() {
                     value={bs}
                     onChange={(e) => setBs(e.target.value)}
                     required
-                    className="h-10 rounded-xl bg-secondary/30 border-border text-xs font-semibold text-foreground"
+                    className="h-11 border-border text-base md:text-sm text-foreground"
                   />
                 </div>
                 <div className="space-y-1">
-                  <Label htmlFor="hydration" className="text-xs font-semibold text-muted-foreground">Hydration (Liters)</Label>
+                  <Label htmlFor="hydration" className="text-xs font-mono font-semibold text-muted-foreground">Hydration (Liters)</Label>
                   <Input
                     id="hydration"
                     type="number"
@@ -435,7 +435,7 @@ export default function HealthVaultPage() {
                     value={hydration}
                     onChange={(e) => setHydration(e.target.value)}
                     required
-                    className="h-10 rounded-xl bg-secondary/30 border-border text-xs font-semibold text-foreground"
+                    className="h-11 border-border text-base md:text-sm text-foreground"
                   />
                 </div>
               </div>
@@ -445,18 +445,18 @@ export default function HealthVaultPage() {
               <div className="space-y-3.5">
                 <div className="grid grid-cols-2 gap-3.5">
                   <div className="space-y-1 col-span-2">
-                    <Label htmlFor="pName" className="text-xs font-semibold text-muted-foreground">Patient Name</Label>
+                    <Label htmlFor="pName" className="text-xs font-mono font-semibold text-muted-foreground">Patient Name</Label>
                     <Input
                       id="pName"
                       placeholder="e.g. Jane Doe"
                       value={patientName}
                       onChange={(e) => setPatientName(e.target.value)}
                       required
-                      className="h-10 rounded-xl bg-secondary/30 border-border text-xs font-semibold text-foreground"
+                      className="h-11 border-border text-base md:text-sm text-foreground"
                     />
                   </div>
                   <div className="space-y-1">
-                    <Label htmlFor="age" className="text-xs font-semibold text-muted-foreground">Age</Label>
+                    <Label htmlFor="age" className="text-xs font-mono font-semibold text-muted-foreground">Age</Label>
                     <Input
                       id="age"
                       type="number"
@@ -464,18 +464,18 @@ export default function HealthVaultPage() {
                       value={age}
                       onChange={(e) => setAge(e.target.value)}
                       required
-                      className="h-10 rounded-xl bg-secondary/30 border-border text-xs font-semibold text-foreground"
+                      className="h-11 border-border text-base md:text-sm text-foreground"
                     />
                   </div>
                   <div className="space-y-1">
-                    <Label htmlFor="gender" className="text-xs font-semibold text-muted-foreground">Gender</Label>
+                    <Label htmlFor="gender" className="text-xs font-mono font-semibold text-muted-foreground">Gender</Label>
                     <Input
                       id="gender"
                       placeholder="e.g. Female"
                       value={gender}
                       onChange={(e) => setGender(e.target.value)}
                       required
-                      className="h-10 rounded-xl bg-secondary/30 border-border text-xs font-semibold text-foreground"
+                      className="h-11 border-border text-base md:text-sm text-foreground"
                     />
                   </div>
                 </div>
@@ -485,37 +485,37 @@ export default function HealthVaultPage() {
             {formType === 'medication' && (
               <div className="space-y-3">
                 <div className="space-y-1">
-                  <Label htmlFor="medName" className="text-xs font-semibold text-muted-foreground">Medication Name</Label>
+                  <Label htmlFor="medName" className="text-xs font-mono font-semibold text-muted-foreground">Medication Name</Label>
                   <Input
                     id="medName"
                     placeholder="e.g. Paracetamol"
                     value={medName}
                     onChange={(e) => setMedName(e.target.value)}
                     required
-                    className="h-10 rounded-xl bg-secondary/30 border-border text-xs font-semibold text-foreground"
+                    className="h-11 border-border text-base md:text-sm text-foreground"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-3.5">
                   <div className="space-y-1">
-                    <Label htmlFor="dosage" className="text-xs font-semibold text-muted-foreground">Dosage</Label>
+                    <Label htmlFor="dosage" className="text-xs font-mono font-semibold text-muted-foreground">Dosage</Label>
                     <Input
                       id="dosage"
                       placeholder="e.g. 500mg"
                       value={dosage}
                       onChange={(e) => setDosage(e.target.value)}
                       required
-                      className="h-10 rounded-xl bg-secondary/30 border-border text-xs font-semibold text-foreground"
+                      className="h-11 border-border text-base md:text-sm text-foreground"
                     />
                   </div>
                   <div className="space-y-1">
-                    <Label htmlFor="freq" className="text-xs font-semibold text-muted-foreground">Frequency</Label>
+                    <Label htmlFor="freq" className="text-xs font-mono font-semibold text-muted-foreground">Frequency</Label>
                     <Input
                       id="freq"
                       placeholder="e.g. Twice Daily"
                       value={frequency}
                       onChange={(e) => setFrequency(e.target.value)}
                       required
-                      className="h-10 rounded-xl bg-secondary/30 border-border text-xs font-semibold text-foreground"
+                      className="h-11 border-border text-base md:text-sm text-foreground"
                     />
                   </div>
                 </div>
@@ -526,7 +526,7 @@ export default function HealthVaultPage() {
               <div className="space-y-3">
                 <div className="grid grid-cols-2 gap-3.5">
                   <div className="space-y-1">
-                    <Label htmlFor="ph" className="text-xs font-semibold text-muted-foreground">pH Level</Label>
+                    <Label htmlFor="ph" className="text-xs font-mono font-semibold text-muted-foreground">pH Level</Label>
                     <Input
                       id="ph"
                       type="number"
@@ -535,11 +535,11 @@ export default function HealthVaultPage() {
                       value={ph}
                       onChange={(e) => setPh(e.target.value)}
                       required
-                      className="h-10 rounded-xl bg-secondary/30 border-border text-xs font-semibold text-foreground"
+                      className="h-11 border-border text-base md:text-sm text-foreground"
                     />
                   </div>
                   <div className="space-y-1">
-                    <Label htmlFor="turbidity" className="text-xs font-semibold text-muted-foreground">Turbidity (NTU)</Label>
+                    <Label htmlFor="turbidity" className="text-xs font-mono font-semibold text-muted-foreground">Turbidity (NTU)</Label>
                     <Input
                       id="turbidity"
                       type="number"
@@ -548,19 +548,19 @@ export default function HealthVaultPage() {
                       value={turbidity}
                       onChange={(e) => setTurbidity(e.target.value)}
                       required
-                      className="h-10 rounded-xl bg-secondary/30 border-border text-xs font-semibold text-foreground"
+                      className="h-11 border-border text-base md:text-sm text-foreground"
                     />
                   </div>
                 </div>
                 <div className="space-y-1">
-                  <Label htmlFor="waterSource" className="text-xs font-semibold text-muted-foreground">Water Source</Label>
+                  <Label htmlFor="waterSource" className="text-xs font-mono font-semibold text-muted-foreground">Water Source</Label>
                   <Input
                     id="waterSource"
                     placeholder="e.g. River Inlet, Well, Tube-well"
                     value={waterSource}
                     onChange={(e) => setWaterSource(e.target.value)}
                     required
-                    className="h-10 rounded-xl bg-secondary/30 border-border text-xs font-semibold text-foreground"
+                    className="h-11 border-border text-base md:text-sm text-foreground"
                   />
                 </div>
               </div>
@@ -568,14 +568,14 @@ export default function HealthVaultPage() {
 
             {/* Common fields: Notes, Severity, Address */}
             <div className="space-y-1.5">
-              <Label htmlFor="notes" className="text-xs font-semibold text-muted-foreground">Description Notes</Label>
+              <Label htmlFor="notes" className="text-xs font-mono font-semibold text-muted-foreground">Description Notes</Label>
               <Textarea
                 id="notes"
                 placeholder="Add any other details..."
                 value={notes}
                 maxLength={MAX_NOTES}
                 onChange={(e) => setNotes(e.target.value)}
-                className="min-h-[70px] rounded-xl bg-secondary/30 border-border text-xs text-foreground placeholder:text-muted-foreground/60 resize-none focus:ring-1 focus:ring-primary"
+                className="min-h-[70px] border-border text-base md:text-sm text-foreground resize-none"
               />
             </div>
 
@@ -591,20 +591,20 @@ export default function HealthVaultPage() {
                 step="1"
                 value={severity}
                 onChange={(e) => setSeverity(Number(e.target.value))}
-                className="w-full accent-primary h-1 bg-secondary rounded-lg appearance-none cursor-pointer"
+                className="w-full accent-primary h-1 bg-secondary rounded-md appearance-none cursor-pointer"
               />
             </div>
 
             {(
               <div className="space-y-1.5">
-                <Label htmlFor="address" className="text-xs font-semibold text-muted-foreground">Place (optional)</Label>
+                <Label htmlFor="address" className="text-xs font-mono font-semibold text-muted-foreground">Place (optional)</Label>
                 <Input
                   id="address"
                   placeholder="e.g. District A, Sector-3"
                   value={address}
                   maxLength={200}
                   onChange={(e) => setAddress(e.target.value)}
-                  className="h-10 rounded-xl bg-secondary/30 border-border text-xs text-foreground"
+                  className="h-11 border-border text-base md:text-sm text-foreground"
                 />
               </div>
             )}
@@ -612,7 +612,7 @@ export default function HealthVaultPage() {
             {formError && <p role="alert" className="text-sm text-destructive">{formError}</p>}
 
             {confirmDiscard && (
-              <div role="alert" className="rounded-xl border border-border p-3 space-y-2">
+              <div role="alert" className="rounded-md border border-border p-3 space-y-2">
                 <p className="text-sm font-medium">Discard what you typed?</p>
                 <div className="flex gap-2">
                   <Button type="button" size="sm" variant="destructive" onClick={() => { setConfirmDiscard(false); setDirty(false); setIsDialogOpen(false); }}>Discard</Button>
@@ -626,14 +626,14 @@ export default function HealthVaultPage() {
                 type="button"
                 variant="outline"
                 onClick={requestClose}
-                className="h-11 rounded-xl text-xs font-semibold border-border"
+                className="h-11"
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
                 disabled={loading}
-                className="h-11 rounded-xl text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/10 flex-1 flex items-center justify-center gap-2"
+                className="h-11 flex-1 gap-2"
               >
                 {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
                 {editingRecordId ? "Update Record" : "Save Record"}

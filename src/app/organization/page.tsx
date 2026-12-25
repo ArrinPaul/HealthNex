@@ -14,6 +14,7 @@ const SOURCES = [
 export default function OrganizationPage() {
   return (
     <InfoPage
+      eyebrow="Organisation"
       title="Organisation and data sources"
       lead="HealthNex is a regional health surveillance platform for citizens, health workers and health officials."
     >
@@ -25,10 +26,10 @@ export default function OrganizationPage() {
       </InfoSection>
 
       <InfoSection title="Where the data comes from">
-        <dl className="divide-y divide-border border-y border-border">
+        <dl className="divide-y divide-dashed divide-border border-y border-border">
           {SOURCES.map(([name, text]) => (
             <div key={name} className="py-4 grid sm:grid-cols-[14rem_1fr] gap-1 sm:gap-6">
-              <dt className="font-medium text-foreground">{name}</dt>
+              <dt className="font-mono text-sm font-semibold text-foreground">{name}</dt>
               <dd>{text}</dd>
             </div>
           ))}

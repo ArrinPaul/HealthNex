@@ -12,7 +12,7 @@ export default function ThemeToggle({ className }: { className?: string }) {
       variant="ghost"
       size="icon"
       onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
-      className={`w-10 h-10 rounded-xl border border-border/80 bg-secondary/50 text-foreground hover:border-primary/40 hover:text-primary transition-all ${className || ''}`}
+      className={`w-10 h-10 rounded-sm border border-border text-foreground hover:text-primary transition-colors ${className || ''}`}
       aria-label="Toggle theme"
     >
       {theme === 'light' ? (

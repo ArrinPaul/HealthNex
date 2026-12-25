@@ -157,12 +157,10 @@ export default function HealthReportForm() {
   };
 
   return (
-    <Card className="backdrop-blur-xl bg-card/60 border-border/50 shadow-xl overflow-hidden relative">
-      {/* Decorative gradient blob */}
-      <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl -mr-32 -mt-32 pointer-events-none" />
+    <Card className="sheet dark:!shadow-[8px_8px_0_color-mix(in_oklab,var(--foreground)_22%,transparent)] dark:!shadow-[8px_8px_0_color-mix(in_oklab,var(--foreground)_22%,transparent)] overflow-hidden relative rounded-md">
       
-      <CardHeader className="border-b border-border/40 bg-muted/20 pb-6">
-        <CardTitle className="text-xl flex items-center gap-2">
+      <CardHeader className="border-b-2 border-border pb-4">
+        <CardTitle className="text-sm font-mono font-semibold flex items-center gap-2">
           <Upload className="w-5 h-5 text-primary" />
           {t('submitReport')}
         </CardTitle>
@@ -173,7 +171,7 @@ export default function HealthReportForm() {
         <form onSubmit={handleSubmit} className="space-y-8">
           
           {/* AI Upload Section - Prominently featured */}
-          <div className="bg-secondary/20 rounded-xl p-1 border border-border/50">
+          <div className="p-1 border border-border">
             <div className="relative border-2 border-dashed border-primary/20 rounded-lg p-4 text-center hover:border-primary/50 hover:bg-primary/5 transition-all cursor-pointer group overflow-hidden">
               <input 
                 id="upload"

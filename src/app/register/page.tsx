@@ -112,7 +112,7 @@ export default function RegisterPage() {
         <div className="w-full space-y-8">
           <div className="space-y-2">
             <p className="text-sm text-muted-foreground tabular-nums">Step {step} of {role === 'health-worker' ? 3 : 2}</p>
-            <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+            <h1 className="text-2xl tracking-tight text-foreground">
               {step === 1 ? 'Create your account' : step === 2 ? 'Choose your role' : 'Verify your credentials'}
             </h1>
             <p className="text-sm text-muted-foreground">
@@ -131,7 +131,7 @@ export default function RegisterPage() {
                   className="space-y-4"
                 >
                   <div className="space-y-1.5">
-                    <Label htmlFor="name" className="text-sm font-medium">Full name</Label>
+                    <Label htmlFor="name" className="font-mono text-xs font-semibold text-muted-foreground">Full name</Label>
                     <Input
                       id="name"
                       value={name}
@@ -142,7 +142,7 @@ export default function RegisterPage() {
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <Label htmlFor="email" className="text-sm font-medium">Email</Label>
+                    <Label htmlFor="email" className="font-mono text-xs font-semibold text-muted-foreground">Email</Label>
                     <Input
                       id="email"
                       type="email"
@@ -176,7 +176,7 @@ export default function RegisterPage() {
                 >
                   <div className="space-y-3.5">
                     <div className="space-y-1.5">
-                      <Label htmlFor="password" className="text-sm font-medium">Password</Label>
+                      <Label htmlFor="password" className="font-mono text-xs font-semibold text-muted-foreground">Password</Label>
                       <PasswordInput
                         id="password"
                         value={password}
@@ -187,7 +187,7 @@ export default function RegisterPage() {
                       <PasswordStrengthIndicator password={password} />
                     </div>
                     <div className="space-y-1.5">
-                      <Label htmlFor="confirm" className="text-sm font-medium">Confirm password</Label>
+                      <Label htmlFor="confirm" className="font-mono text-xs font-semibold text-muted-foreground">Confirm password</Label>
                       <Input
                         id="confirm"
                         type="password"
@@ -199,7 +199,7 @@ export default function RegisterPage() {
                       />
                     </div>
                     <div className="space-y-2 pt-1">
-                      <Label className="text-sm font-medium">Role</Label>
+                      <Label className="font-mono text-xs font-semibold text-muted-foreground">Role</Label>
                       <div className="grid gap-2">
                         {roles.map((r) => (
                           <button
@@ -224,7 +224,7 @@ export default function RegisterPage() {
                       </div>
                     </div>
                     <div className="space-y-1.5 pt-1">
-                      <Label htmlFor="location" className="text-sm font-medium">District or area</Label>
+                      <Label htmlFor="location" className="font-mono text-xs font-semibold text-muted-foreground">District or area</Label>
                       <div className="relative">
                         <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                         <Input

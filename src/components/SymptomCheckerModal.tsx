@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "./ui/dialog";
-import { X, Send, Bot, User, Activity, AlertCircle, CheckCircle2 } from "lucide-react";
+import { X, Send, Activity, AlertCircle, CheckCircle2 } from "lucide-react";
 import { Button } from "./ui/button";
 import { useMutation } from "convex/react";
 import { api } from "../../convex/_generated/api";
@@ -97,27 +97,27 @@ export default function SymptomCheckerModal({ isOpen, onClose, onComplete, force
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}>
-      <DialogContent showCloseButton={false} className="w-full max-w-lg bg-card border border-border shadow-2xl rounded-2xl overflow-hidden flex flex-col gap-0 p-0 max-h-[85vh]">
+      <DialogContent showCloseButton={false} className="w-full max-w-lg bg-card border-2 border-border shadow-[8px_8px_0_color-mix(in_oklab,var(--foreground)_22%,transparent)] rounded-md overflow-hidden flex flex-col gap-0 p-0 max-h-[85vh]">
         <DialogDescription className="sr-only">Describe your symptoms and the assistant suggests what to discuss with a doctor.</DialogDescription>
-        <div className="flex items-center justify-between p-4 border-b border-border bg-secondary/30">
+        <div className="flex items-center justify-between px-4 py-3 border-b-2 border-border">
           <div className="flex items-center gap-2">
             <Activity className="w-5 h-5 text-primary" />
-            <DialogTitle className="font-semibold">AI Symptom Assessor</DialogTitle>
+            <DialogTitle className="text-xs font-mono font-semibold text-muted-foreground">AI Symptom Assessor</DialogTitle>
           </div>
           <button
             onClick={onClose}
             aria-label={forceOnboarding ? "Skip symptom check" : "Close"}
             title={forceOnboarding ? "Skip for now" : "Close"}
-            className="p-1.5 max-md:p-3 rounded-lg hover:bg-secondary text-muted-foreground transition-colors"
+            className="p-1.5 max-md:p-3 rounded-md hover:bg-accent text-muted-foreground transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {forceOnboarding && (
-          <div className="bg-amber-500/10 border-b border-amber-500/20 p-3 flex items-start gap-3">
-            <AlertCircle className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
-            <div className="text-xs text-amber-600/90 dark:text-amber-400">
+          <div className="bg-warning/10 border-b border-border p-3 flex items-start gap-3">
+            <AlertCircle className="w-5 h-5 text-warning shrink-0 mt-0.5" />
+            <div className="text-xs text-foreground">
               <strong className="block mb-0.5">Welcome to HealthNex!</strong>
               As a new community user, please complete this brief symptom check to personalize your experience.
             </div>
@@ -132,13 +132,13 @@ export default function SymptomCheckerModal({ isOpen, onClose, onComplete, force
 
         {result ? (
           <div className="flex-1 p-6 flex flex-col items-center justify-center text-center space-y-4">
-            <div className="w-16 h-16 bg-emerald-500/20 text-emerald-500 rounded-full flex items-center justify-center mb-2">
+            <div className="w-12 h-12 border-2 border-success text-success rounded-full flex items-center justify-center mb-2">
               <CheckCircle2 className="w-8 h-8" />
             </div>
-            <h3 className="text-xl font-semibold">Assessment Complete</h3>
-            <div className="p-4 bg-secondary/40 rounded-xl border border-border/50 w-full text-left">
-              <div className="text-xs text-muted-foreground font-semibold mb-1">Possible Condition (For Discussion with Doctor)</div>
-              <div className="text-lg font-semibold text-primary mb-3">{result.prediction}</div>
+            <h3 className="text-2xl">Assessment complete</h3>
+            <div className="p-4 rounded-md border-2 border-border w-full text-left">
+              <div className="text-xs font-mono font-semibold text-muted-foreground mb-1">Possible Condition (For Discussion with Doctor)</div>
+              <div className="text-lg font-semibold text-primary">{result.prediction}</div>
               
             </div>
             {result.reasoning && (
@@ -148,9 +148,9 @@ export default function SymptomCheckerModal({ isOpen, onClose, onComplete, force
             )}
 
             {/* Clinical Disclaimer */}
-            <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-xl text-left text-xs text-amber-600 dark:text-amber-400 w-full space-y-1">
+            <div className="p-3 border border-warning/50 rounded-md text-left text-xs text-foreground w-full space-y-1">
               <div className="flex items-start gap-2">
-                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-500" />
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-warning" />
                 <div>
                   <strong className="block font-semibold">Clinical Disclaimer</strong>
                   This automated assessment is provided for educational and triage guidance only. It is not a clinical diagnosis or treatment plan. Always consult a qualified medical professional for diagnosis. If you are experiencing severe symptoms or an emergency, call 108 immediately.
@@ -158,7 +158,7 @@ export default function SymptomCheckerModal({ isOpen, onClose, onComplete, force
               </div>
             </div>
 
-            <Button onClick={() => { onClose(); onComplete(); }} className="w-full mt-4 bg-primary text-primary-foreground font-semibold">
+            <Button onClick={() => { onClose(); onComplete(); }} className="w-full mt-4">
               {forceOnboarding ? "Continue to Dashboard" : "Close"}
             </Button>
           </div>
@@ -166,25 +166,17 @@ export default function SymptomCheckerModal({ isOpen, onClose, onComplete, force
           <>
             <div className="flex-1 p-4 overflow-y-auto space-y-4 scrollbar-thin flex flex-col h-[400px]">
               {messages.map((msg, i) => (
-                <div key={i} className={`flex gap-3 max-w-[85%] ${msg.role === "user" ? "ml-auto flex-row-reverse" : ""}`}>
-                  <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
- msg.role === "assistant" ? "bg-primary/20 text-primary" : "bg-secondary text-foreground"
-                  }`}>
-                    {msg.role === "assistant" ? <Bot className="w-4 h-4" /> : <User className="w-4 h-4" />}
-                  </div>
-                  <div className={`p-3 rounded-xl text-sm shadow-sm min-w-0 break-words ${
- msg.role === "assistant" ? "bg-secondary/40 border border-border/40 text-foreground" : "bg-primary text-primary-foreground"
+                <div key={i} className={`flex ${msg.role === "user" ? "ml-auto max-w-[85%]" : ""}`}>
+                  <div className={`p-3 text-sm min-w-0 break-words ${
+ msg.role === "assistant" ? "border-l-2 border-border pl-4 text-foreground" : "rounded-md border border-border bg-card text-foreground"
                   }`}>
                     {msg.content}
                   </div>
                 </div>
               ))}
               {isLoading && (
-                <div className="flex gap-3 max-w-[85%]">
-                  <div className="w-8 h-8 rounded-full bg-primary/20 text-primary flex items-center justify-center">
-                    <Bot className="w-4 h-4" />
-                  </div>
-                  <div className="p-3 rounded-xl bg-secondary/40 border border-border/40 flex gap-1.5 items-center">
+                <div className="flex">
+                  <div className="p-3 border-l-2 border-border pl-4 flex gap-1.5 items-center">
                     <span className="w-1.5 h-1.5 rounded-full bg-primary/70 " style={{ animationDelay: '0ms', animationDuration: '1s' }} />
                     <span className="w-1.5 h-1.5 rounded-full bg-primary/70 " style={{ animationDelay: '200ms', animationDuration: '1s' }} />
                     <span className="w-1.5 h-1.5 rounded-full bg-primary/70 " style={{ animationDelay: '400ms', animationDuration: '1s' }} />
@@ -194,15 +186,15 @@ export default function SymptomCheckerModal({ isOpen, onClose, onComplete, force
               <div ref={messagesEndRef} />
             </div>
 
-            <form onSubmit={handleSubmit} className="p-4 border-t border-border bg-secondary/10 flex gap-2">
+            <form onSubmit={handleSubmit} className="p-4 border-t-2 border-border flex gap-2">
               <input 
                 type="text" 
                 value={input}
                 onChange={e => setInput(e.target.value)}
                 placeholder="Type your response..."
-                className="flex-1 bg-card border border-border px-4 py-2.5 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 text-foreground placeholder:text-muted-foreground"
+                className="flex-1 bg-card border border-border px-4 min-h-11 rounded-md text-base md:text-sm focus:outline-none focus:ring-2 focus:ring-ring text-foreground placeholder:text-muted-foreground"
               />
-              <Button type="submit" disabled={!input.trim() || isLoading} className="h-auto w-12 shrink-0 rounded-xl bg-primary text-primary-foreground flex items-center justify-center p-0">
+              <Button type="submit" disabled={!input.trim() || isLoading} className="h-11 w-11 shrink-0 flex items-center justify-center p-0">
                 <Send className="w-4 h-4" />
               </Button>
             </form>

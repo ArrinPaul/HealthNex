@@ -11,12 +11,12 @@ const ROLES = [
 
 export default function DocumentationPage() {
   return (
-    <InfoPage title="Documentation" lead="How HealthNex works, who can do what, and what to do when something goes wrong.">
+    <InfoPage eyebrow="Guide" title="Documentation" lead="How HealthNex works, who can do what, and what to do when something goes wrong.">
       <InfoSection title="Roles">
-        <dl className="divide-y divide-border border-y border-border">
+        <dl className="divide-y divide-dashed divide-border border-y border-border">
           {ROLES.map(([name, text]) => (
             <div key={name} className="py-4 grid sm:grid-cols-[11rem_1fr] gap-1 sm:gap-6">
-              <dt className="font-medium text-foreground">{name}</dt><dd>{text}</dd>
+              <dt className="font-mono text-sm font-semibold text-foreground">{name}</dt><dd>{text}</dd>
             </div>
           ))}
         </dl>

@@ -13,6 +13,7 @@ const PRINCIPLES = [
 export default function MissionStatePage() {
   return (
     <InfoPage
+      eyebrow="About"
       title="About HealthNex"
       lead="Our aim is to give every community a fast, trusted way to report health problems, and to give health officials a clear picture they can act on."
     >
@@ -21,10 +22,10 @@ export default function MissionStatePage() {
       </InfoSection>
 
       <InfoSection title="How we work">
-        <dl className="divide-y divide-border border-y border-border">
+        <dl className="divide-y divide-dashed divide-border border-y border-border">
           {PRINCIPLES.map(([name, text]) => (
             <div key={name} className="py-4 grid sm:grid-cols-[14rem_1fr] gap-1 sm:gap-6">
-              <dt className="font-medium text-foreground">{name}</dt>
+              <dt className="font-mono text-sm font-semibold text-foreground">{name}</dt>
               <dd>{text}</dd>
             </div>
           ))}

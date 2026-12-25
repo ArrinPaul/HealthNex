@@ -51,13 +51,13 @@ export default function LoginPage() {
     >
       <div className="space-y-8">
         <div className="space-y-2">
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground">Sign in</h1>
+          <h1 className="text-2xl tracking-tight text-foreground">Sign in</h1>
           <p className="text-sm text-muted-foreground">Use the email you registered with.</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-5">
           <div className="space-y-2">
-            <Label htmlFor="email" className="text-sm font-medium text-foreground">Email</Label>
+            <Label htmlFor="email" className="font-mono text-xs font-semibold text-muted-foreground">Email</Label>
             <Input
               id="email"
               type="email"
@@ -70,7 +70,7 @@ export default function LoginPage() {
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="password" className="text-sm font-medium text-foreground">Password</Label>
+            <Label htmlFor="password" className="font-mono text-xs font-semibold text-muted-foreground">Password</Label>
             <div className="relative">
               <Input
                 id="password"
