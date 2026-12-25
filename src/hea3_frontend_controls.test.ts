@@ -8,12 +8,13 @@ describe('HEA-3: Interactive Controls, Form Validation & State Verification', ()
   };
 
   describe('1. Landing Page Interactive Controls (UI-01)', () => {
-    it('eliminates client-side destructive mock outbreak resolution buttons', () => {
+    it('shows no invented outbreak data or destructive mock buttons on the public landing page', () => {
       const pageCode = readSource('src/app/page.tsx');
-      expect(pageCode).not.toContain('setMockOutbreaks(prev => prev.filter');
+      expect(pageCode).not.toContain('setMockOutbreaks');
+      expect(pageCode).not.toContain('mockOutbreaks');
       expect(pageCode).not.toContain('All outbreaks resolved!');
-      expect(pageCode).toContain('handleSelectHotspot');
-      expect(pageCode).toContain('Inspect');
+      // the only numbers on the page come from the live stats query
+      expect(pageCode).toContain('api.stats.getLandingPageStats');
     });
   });
 
@@ -49,7 +50,7 @@ describe('HEA-3: Interactive Controls, Form Validation & State Verification', ()
       const vaultCode = readSource('src/app/vault/page.tsx');
       expect(vaultCode).not.toContain("toast.info('Feature coming soon')");
       expect(vaultCode).toContain('handleExportRecords');
-      expect(vaultCode).toContain('Export Health Records (JSON)');
+      expect(vaultCode).toContain('Download as JSON');
     });
   });
 
@@ -65,7 +66,7 @@ describe('HEA-3: Interactive Controls, Form Validation & State Verification', ()
     it('notifies user on login failure via accessible toast', () => {
       const loginCode = readSource('src/app/login/page.tsx');
       expect(loginCode).toContain('toast.error');
-      expect(loginCode).toContain('Authentication Failed');
+      expect(loginCode).toContain('Could not sign in');
     });
 
     it('notifies user on registration failure via accessible toast', () => {
@@ -76,22 +77,23 @@ describe('HEA-3: Interactive Controls, Form Validation & State Verification', ()
   });
 
   describe('7. Navigation & Call-to-Action Controls', () => {
-    it('links organization partner CTA directly to registration', () => {
+    it('sends partnership enquiries from the organization page to the working help centre form', () => {
       const orgCode = readSource('src/app/organization/page.tsx');
-      expect(orgCode).toContain('href="/register"');
-      expect(orgCode).toContain('Get Started');
+      expect(orgCode).toContain('href="/help"');
+      // no invented partners or network statistics
+      expect(orgCode).not.toMatch(/Partner Nations|Global Health Alliance|SafeWater Initiative|TechGov/);
     });
 
     it('links dashboard toolbar to community reports', () => {
       const dashCode = readSource('src/app/dashboard/page.tsx');
       expect(dashCode).toContain("router.push('/community-reports')");
-      expect(dashCode).toContain('Community Reports');
+      expect(dashCode).toContain('Community reports');
     });
 
     it('provides credential inspection stream in verification queue', () => {
       const queueCode = readSource('src/components/admin/VerificationQueue.tsx');
       expect(queueCode).toContain('handleViewCredential');
-      expect(queueCode).toContain('View Credential');
+      expect(queueCode).toContain('View document');
     });
   });
 });

@@ -16,6 +16,7 @@ export default defineSchema({
     verificationDocStorageId: v.optional(v.id("_storage")), // Dedicated Convex storage reference
     verificationDocName: v.optional(v.string()), // Sanitized document filename
     verificationStatus: v.optional(v.union(v.literal("none"), v.literal("pending"), v.literal("verified"), v.literal("rejected"))),
+    verificationNote: v.optional(v.string()), // admin's short reason when a request is rejected
     createdAt: v.number(),
     lastLoginAt: v.optional(v.number()),
     isActive: v.boolean(),
@@ -33,6 +34,7 @@ export default defineSchema({
     bloodGroup: v.optional(v.string()),
     medicalConditions: v.optional(v.array(v.string())),
     occupation: v.optional(v.string()),
+    phone: v.optional(v.string()),
   }).index("by_email", ["email"])
     .index("by_verification_status", ["verificationStatus"]),
 
@@ -107,7 +109,8 @@ export default defineSchema({
     .index("by_status", ["status"])
     .index("by_severity", ["severity"])
     .index("by_timestamp", ["timestamp"])
-    .index("by_status_and_timestamp", ["status", "timestamp"]),
+    .index("by_status_and_timestamp", ["status", "timestamp"])
+    .index("by_reportedBy", ["reportedBy"]),
 
   waterQuality: defineTable({
     location: v.object({
@@ -142,6 +145,7 @@ export default defineSchema({
     expiresAt: v.optional(v.number()),
     isActive: v.boolean(),
     source: v.union(v.literal("system"), v.literal("admin"), v.literal("ai_prediction")),
+    createdBy: v.optional(v.id("users")),
   }).index("by_type", ["type"])
     .index("by_severity", ["severity"])
     .index("by_active", ["isActive"])

@@ -38,14 +38,22 @@ export function checkRateLimit(
   return { allowed: true, remaining: maxRequests - entry.count, retryAfterMs: 0 };
 }
 
+// Never trust the first X-Forwarded-For value (the client controls it); the last one is added by the platform proxy.
 export function getClientIp(request: Request): string {
-  const forwarded = request.headers.get('x-forwarded-for');
-  if (forwarded) {
-    return forwarded.split(',')[0].trim();
-  }
-  const realIp = request.headers.get('x-real-ip');
-  if (realIp) {
-    return realIp;
-  }
-  return '127.0.0.1';
+  const realIp = request.headers.get('x-real-ip')?.trim();
+  if (realIp) return realIp;
+  const last = request.headers.get('x-forwarded-for')?.split(',').pop()?.trim();
+  return last || 'unknown';
+}
+
+// Friendly retry time for 429 messages.
+export function retryText(retryAfterMs: number): string {
+  const s = Math.max(1, Math.ceil(retryAfterMs / 1000));
+  return s < 90 ? `${s} seconds` : `${Math.ceil(s / 60)} minutes`;
+}
+
+// Give back one request (e.g. when the server, not the visitor, failed).
+export function refundRateLimit(key: string) {
+  const entry = store.get(key);
+  if (entry && entry.count > 0) entry.count--;
 }

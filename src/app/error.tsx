@@ -1,98 +1,21 @@
 'use client';
 
 import { useEffect } from 'react';
+import { Button } from '@/components/ui/button';
 
-export default function Error({
-  error,
-  reset,
-}: {
-  error: Error & { digest?: string };
-  reset: () => void;
-}) {
+export default function Error({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
     console.error('Page Error:', error);
   }, [error]);
 
   return (
-    <div style={{
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center',
-      justifyContent: 'center',
-      minHeight: '100vh',
-      padding: '20px',
-      fontFamily: 'system-ui, -apple-system, sans-serif',
-      backgroundColor: '#f9fafb',
-    }}>
-      <div style={{
-        maxWidth: '500px',
-        width: '100%',
-        padding: '40px',
-        backgroundColor: 'white',
-        borderRadius: '12px',
-        boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
-        textAlign: 'center',
-      }}>
-        <h2 style={{
-          fontSize: '24px',
-          fontWeight: 'bold',
-          color: '#ef4444',
-          marginBottom: '16px',
-        }}>
-          Something went wrong
-        </h2>
-        <p style={{
-          color: '#6b7280',
-          marginBottom: '16px',
-          lineHeight: '1.6',
-        }}>
-          We encountered an error while loading this page.
-        </p>
-        {error.message && (
-          <p style={{
-            fontSize: '12px',
-            color: '#9ca3af',
-            marginBottom: '24px',
-            fontFamily: 'monospace',
-            padding: '12px',
-            backgroundColor: '#f3f4f6',
-            borderRadius: '6px',
-            wordBreak: 'break-word',
-          }}>
-            {error.message}
-          </p>
-        )}
-        <button
-          onClick={() => reset()}
-          style={{
-            backgroundColor: '#3b82f6',
-            color: 'white',
-            padding: '12px 24px',
-            borderRadius: '8px',
-            border: 'none',
-            fontSize: '16px',
-            fontWeight: '500',
-            cursor: 'pointer',
-            marginRight: '12px',
-          }}
-        >
-          Try Again
-        </button>
-        <button
-          onClick={() => window.location.href = '/'}
-          style={{
-            backgroundColor: '#6b7280',
-            color: 'white',
-            padding: '12px 24px',
-            borderRadius: '8px',
-            border: 'none',
-            fontSize: '16px',
-            fontWeight: '500',
-            cursor: 'pointer',
-          }}
-        >
-          Go Home
-        </button>
+    <div className="mx-auto flex min-h-[70vh] max-w-lg flex-col justify-center px-6 py-16">
+      <span className="mb-4 font-mono text-sm font-semibold text-destructive">Something went wrong</span>
+      <h1 className="font-serif text-4xl font-semibold leading-tight tracking-tight text-foreground">This page could not load.</h1>
+      <p className="mt-4 text-base leading-relaxed text-muted-foreground">Please try again. If it keeps happening, go back to the home page and open the page from there.</p>
+      <div className="mt-8 flex flex-wrap gap-3">
+        <Button onClick={() => reset()} className="h-11 px-6">Try again</Button>
+        <Button variant="outline" onClick={() => { window.location.href = '/'; }} className="h-11 px-6">Go to home page</Button>
       </div>
     </div>
   );

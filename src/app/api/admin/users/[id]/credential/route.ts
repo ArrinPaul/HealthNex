@@ -29,6 +29,11 @@ export async function GET(
       );
     }
 
+    // Convex ids are letters and digits; a short or odd value cannot be a user.
+    if (!/^[A-Za-z0-9_-]{5,64}$/.test(targetUserId)) {
+      return privateJsonResponse({ error: 'User not found' }, { status: 404 });
+    }
+
     const result = await convex.query(api.users.getVerificationDocumentUrl, {
       token,
       targetUserId: targetUserId as any,
@@ -42,7 +47,7 @@ export async function GET(
           {
             error: result?.isLegacy
               ? 'Legacy registration: Document was not stored in cloud storage'
-              : 'No verification document found for this user',
+              : 'No document was uploaded with this request',
             isLegacy: Boolean(result?.isLegacy),
             fileName: result?.fileName || null,
           },
@@ -86,6 +91,10 @@ export async function GET(
       isLegacy: Boolean(result?.isLegacy),
     });
   } catch (error: any) {
+    // A well-formed id that is not a user (or not an id for this table) is "not found", not a server error.
+    if (/Target user not found|ArgumentValidationError|Invalid argument/i.test(String(error?.message))) {
+      return privateJsonResponse({ error: 'User not found' }, { status: 404 });
+    }
     console.error('Failed to retrieve credential document URL:', error);
     return privateJsonResponse(
       { error: 'Failed to retrieve verification document' },

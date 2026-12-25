@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { readJsonBody } from '@/lib/safeJson';
 import { PredictionRequestSchema } from '@/lib/validations';
 import { getGeminiModel, generateJSONResponse } from '@/lib/ai';
+import { normalizePrediction } from '@/lib/forecast';
 import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
 
 export const runtime = 'edge';
@@ -11,10 +13,9 @@ export async function POST(request: NextRequest) {
     if (!checkRateLimit(`predict:${getClientIp(request)}`, 10, 60000).allowed) {
       return NextResponse.json({ error: 'Too many requests. Please try again later.' }, { status: 429 });
     }
-    const json = await request.json().catch(() => null);
-    if (!json || typeof json !== 'object') {
-      return NextResponse.json({ error: 'Invalid prediction request' }, { status: 400 });
-    }
+    const parsed = await readJsonBody(request);
+    if (parsed.error) return parsed.error;
+    const json = parsed.data;
     
     // Normalize payload to conform with Zod schema if it comes in flat format from client
     let normalizedPayload = json;
@@ -71,9 +72,13 @@ No extra text or markdown code blocks. Return ONLY valid JSON.
 
       const aiData = await generateJSONResponse(model, prompt);
       // Guarantee safety invariants and prominent disclaimer
+      const safe = normalizePrediction(aiData);
+      if (!safe) {
+        return NextResponse.json({ error: 'The prediction could not be prepared. Try again later.', status: 'unavailable' }, { status: 503 });
+      }
       const validatedData = {
-        ...aiData,
-        disclaimer: aiData?.disclaimer || "Disclaimer: This epidemiological model provides statistical projections for public health planning and does not constitute guaranteed event forecasting or individual medical advice."
+        ...safe,
+        disclaimer: safe.disclaimer || "Disclaimer: This epidemiological model provides statistical projections for public health planning and does not constitute guaranteed event forecasting or individual medical advice."
       };
       return NextResponse.json(validatedData);
     } catch (aiError) {

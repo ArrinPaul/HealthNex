@@ -2,22 +2,26 @@
 
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
-import { User, Mail, MapPin, Shield, Save, Phone, Calendar, Activity, FileText, Bell, Edit3, X, Check } from 'lucide-react';
+import { Check, Loader2 } from 'lucide-react';
+import { PageHeader } from '@/components/ui/page-header';
 import ProtectedRoute from '@/components/layout/ProtectedRoute';
 import PasswordStrengthIndicator from '@/components/ui/PasswordStrengthIndicator';
 import { validatePassword } from '@/lib/passwordValidation';
-import { motion } from 'framer-motion';
 import { toast } from 'sonner';
+import { ensureOnline } from '@/lib/offline';
+import { friendlyError } from '@/lib/friendlyError';
+import { phoneError } from '../../../convex/lib/onboardingValidation';
 
 export default function ProfilePage() {
   const { user, refreshUser } = useAuth();
-  const [editing, setEditing] = useState(false);
+  const editing = true;
   const [loading, setLoading] = useState(false);
+  const [phoneErr, setPhoneErr] = useState('');
+  const [pwErr, setPwErr] = useState('');
   
   const [formData, setFormData] = useState({
     name: user?.name || '',
@@ -36,11 +40,34 @@ export default function ProfilePage() {
         name: user.name || '',
         email: user.email || '',
         location: user.location || '',
+        phone: user.phone || '',
       }));
     }
   }, [user]);
 
+  const dirty =
+    !!user &&
+    (formData.name !== (user.name || '') ||
+      formData.location !== (user.location || '') ||
+      formData.phone !== (user.phone || '') ||
+      !!formData.currentPassword ||
+      !!formData.newPassword ||
+      !!formData.confirmPassword);
+
+  // Warn before closing or reloading the tab only while there are unsaved changes.
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ''; };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [dirty]);
+
   const handleSave = async () => {
+    setPwErr('');
+    const phoneProblem = formData.phone.trim() ? phoneError(formData.phone.trim()) : null;
+    setPhoneErr(phoneProblem || '');
+    if (phoneProblem) return;
+    if (!ensureOnline()) return;
     setLoading(true);
     
     if (formData.newPassword) {
@@ -66,27 +93,32 @@ export default function ProfilePage() {
         body: JSON.stringify({
           name: formData.name,
           location: formData.location,
+          phone: formData.phone.trim(),
           newPassword: formData.newPassword || undefined,
           currentPassword: formData.newPassword ? formData.currentPassword : undefined,
         })
       });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
+        if (res.status === 403 && /current password/i.test(String(data.error))) {
+          setPwErr('Current password is incorrect.');
+        }
         throw new Error(data.error || 'Failed to update profile.');
       }
 
       if (data.reauth) {
         toast.success('Password changed. Please sign in again.');
-        window.location.href = '/login';
+        setFormData(prev => ({ ...prev, currentPassword: '', newPassword: '', confirmPassword: '' }));
+        // Short pause so the message can be read before the redirect.
+        setTimeout(() => { window.location.href = '/login'; }, 1500);
         return;
       }
       await refreshUser();
-      setEditing(false);
       setFormData(prev => ({ ...prev, currentPassword: '', newPassword: '', confirmPassword: '' }));
       toast.success('Profile updated successfully!');
     } catch (err: any) {
-      toast.error('Update Failed', { description: err.message || 'Could not save profile changes.' });
+      toast.error('Update Failed', { description: err?.message && !/fetch|network/i.test(err.message) ? err.message : friendlyError(err, 'Could not save profile changes.') });
     } finally {
       setLoading(false);
     }
@@ -95,296 +127,52 @@ export default function ProfilePage() {
   const getRoleBadge = () => {
     switch (user?.role) {
       case 'admin':
-        return <Badge className="bg-violet-500/15 text-violet-400 border border-violet-500/25 text-[10px] font-bold uppercase tracking-wider">Admin</Badge>;
+        return <Badge className="bg-secondary text-foreground border border-border text-xs font-medium ">Admin</Badge>;
       case 'health-worker':
-        return <Badge className="bg-sky-500/15 text-sky-400 border border-sky-500/25 text-[10px] font-bold uppercase tracking-wider">Health Worker</Badge>;
+        return <Badge className="bg-secondary text-foreground border border-border text-xs font-medium ">Health worker</Badge>;
       case 'public-user':
-        return <Badge className="bg-emerald-500/15 text-emerald-400 border border-emerald-500/25 text-[10px] font-bold uppercase tracking-wider">Public User</Badge>;
+        return <Badge className="bg-secondary text-foreground border border-border text-xs font-medium ">Community member</Badge>;
       default:
-        return <Badge className="bg-muted text-muted-foreground border border-border text-[10px] font-bold uppercase tracking-wider">User</Badge>;
+        return <Badge className="bg-muted text-muted-foreground border border-border text-xs font-semibold ">User</Badge>;
     }
   };
 
   return (
     <ProtectedRoute>
-      <div className="flex flex-col gap-6 animate-in fade-in duration-500 relative">
-                
-        {/* Page Header */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-border/40">
-          <div>
-            <div className="flex items-center gap-2 mb-1.5">
-              <span className="w-2 h-2 rounded-full bg-primary" />
-              <span className="text-[10px] text-primary font-bold uppercase tracking-wider">Account Settings</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">Profile</h1>
-            <p className="text-xs text-muted-foreground mt-1">Manage your account information and preferences</p>
+      <div className="space-y-8 max-w-5xl">
+        <PageHeader
+          eyebrow="Your account"
+          title={<span className="break-words">{user?.name}</span>}
+          description={<span className="flex items-center gap-2 flex-wrap">{user?.email} {getRoleBadge()}</span>}
+          actions={<Button onClick={handleSave} disabled={loading}>{loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />} {loading ? 'Saving…' : 'Save changes'}</Button>}
+        />
+
+        <div className="grid lg:grid-cols-2 gap-x-12 gap-y-8 items-start">
+        <section className="sheet bg-card p-5 space-y-4 dark:!shadow-[8px_8px_0_color-mix(in_oklab,var(--foreground)_22%,transparent)]">
+          <h2 className="text-xs font-mono font-semibold text-muted-foreground pb-2 border-b-2 border-border">Your details</h2>
+          <div className="grid gap-4">
+            <div className="space-y-1.5"><Label htmlFor="name" className="text-xs font-mono font-semibold text-muted-foreground">Full name</Label><Input id="name"  value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} className="h-11"  /></div>
+            <div className="space-y-1.5"><Label htmlFor="email" className="text-xs font-mono font-semibold text-muted-foreground">Email (cannot be changed)</Label><Input id="email" type="email" value={formData.email} disabled className="h-11" /></div>
+            <div className="space-y-1.5"><Label htmlFor="location" className="text-xs font-mono font-semibold text-muted-foreground">Location</Label><Input id="location" placeholder="Town or district (optional)" value={formData.location} onChange={(e) => setFormData({ ...formData, location: e.target.value })} className="h-11"  /></div>
+            <div className="space-y-1.5"><Label htmlFor="phone" className="text-xs font-mono font-semibold text-muted-foreground">Phone number</Label><Input id="phone" type="tel" value={formData.phone} onChange={(e) => setFormData({ ...formData, phone: e.target.value })} className="h-11" placeholder="Optional" maxLength={20} aria-invalid={!!phoneErr} />{phoneErr && <p role="alert" className="text-sm text-destructive">{phoneErr}</p>}</div>
           </div>
-          
-          <div className="flex items-center gap-2">
-            {!editing ? (
-              <Button 
-                onClick={() => setEditing(true)}
-                className="h-9 px-4 rounded-lg text-[11px] font-semibold bg-primary text-primary-foreground hover:bg-primary/90 transition-colors flex items-center gap-1.5 shadow-sm"
-              >
-                <Edit3 className="w-3.5 h-3.5" />
-                Edit Profile
-              </Button>
-            ) : (
-              <>
-                <Button 
-                  onClick={() => { setEditing(false); setFormData(prev => ({ ...prev, currentPassword: '', newPassword: '', confirmPassword: '' })); }}
-                  variant="outline"
-                  className="h-9 px-3 rounded-xl text-[11px] font-semibold border-border/60 hover:bg-secondary/80 flex items-center gap-1.5"
-                >
-                  <X className="w-3.5 h-3.5" />
-                  Cancel
-                </Button>
-                <Button 
-                  onClick={handleSave} 
-                  disabled={loading}
-                  className="h-9 px-4 rounded-lg text-[11px] font-semibold bg-primary text-primary-foreground hover:bg-primary/90 transition-colors flex items-center gap-1.5 shadow-sm"
-                >
-                  {loading ? (
-                    <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                  ) : (
-                    <Check className="w-3.5 h-3.5" />
-                  )}
-                  {loading ? 'Saving...' : 'Save Changes'}
-                </Button>
-              </>
-            )}
-          </div>
-        </div>
+        </section>
 
-        {/* Profile Header Card */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-        >
-          <Card className="bg-card border border-border/80 rounded-2xl overflow-hidden shadow-lg">
-            <div className="relative">
-              <div className="h-24 bg-primary/10" />
-              <div className="px-6 pb-5">
-                <div className="flex items-end gap-4 -mt-8">
-                  <div className="relative">
-                    <div className="w-20 h-20 bg-primary text-primary-foreground flex items-center justify-center rounded-2xl font-bold text-2xl shadow-sm border-4 border-card">
-                      {user?.name?.charAt(0).toUpperCase()}
-                    </div>
-                    <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-emerald-400 border-2 border-card rounded-full shadow-sm" />
-                  </div>
-                  <div className="flex-1 pb-1">
-                    <h2 className="text-xl font-bold text-foreground">{user?.name}</h2>
-                    <div className="flex items-center gap-2 mt-1">
-                      <span className="text-xs text-muted-foreground">{user?.email}</span>
-                      <span className="text-border">•</span>
-                      {getRoleBadge()}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </Card>
-        </motion.div>
-
-        {/* Personal Information */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-        >
-          <Card className="bg-card border border-border/80 rounded-2xl overflow-hidden shadow-lg">
-            <CardHeader className="border-b border-border/60 bg-secondary/20 py-4 px-6">
-              <div className="flex items-center gap-2">
-                <User className="w-4 h-4 text-primary" />
-                <CardTitle className="text-sm font-bold text-foreground">Personal Information</CardTitle>
-              </div>
-            </CardHeader>
-            <CardContent className="p-6 space-y-5">
-              <div className="grid md:grid-cols-2 gap-5">
-                <div className="space-y-2">
-                  <Label htmlFor="name" className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                    <User className="w-3 h-3" /> Full Name
-                  </Label>
-                  <Input
-                    id="name"
-                    value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    disabled={!editing}
-                    className="h-10 bg-secondary/50 border-border/60 text-sm font-medium disabled:opacity-60 focus:ring-primary/30"
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="email" className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                    <Mail className="w-3 h-3" /> Email Address <span className="text-[9px] text-muted-foreground font-normal lowercase">(read-only)</span>
-                  </Label>
-                  <Input
-                    id="email"
-                    type="email"
-                    value={formData.email}
-                    disabled={true}
-                    className="h-10 bg-secondary/30 border-border/40 text-sm font-medium opacity-60 cursor-not-allowed"
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="location" className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                    <MapPin className="w-3 h-3" /> Location
-                  </Label>
-                  <Input
-                    id="location"
-                    value={formData.location}
-                    onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-                    disabled={!editing}
-                    className="h-10 bg-secondary/50 border-border/60 text-sm font-medium disabled:opacity-60 focus:ring-primary/30"
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="phone" className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                    <Phone className="w-3 h-3" /> Phone Number
-                  </Label>
-                  <Input
-                    id="phone"
-                    type="tel"
-                    value={formData.phone}
-                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                    disabled={!editing}
-                    className="h-10 bg-secondary/50 border-border/60 text-sm font-medium disabled:opacity-60 focus:ring-primary/30"
-                    placeholder="+91 XXXXX XXXXX"
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <Label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                    <Shield className="w-3 h-3" /> Role
-                  </Label>
-                  <div className="h-10 bg-secondary/30 border border-border/40 rounded-md px-3 flex items-center text-sm font-medium text-muted-foreground">
-                    {user?.role?.replace('-', ' ')}
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <Label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                    <Calendar className="w-3 h-3" /> Member Since
-                  </Label>
-                  <div className="h-10 bg-secondary/30 border border-border/40 rounded-md px-3 flex items-center text-sm font-medium text-muted-foreground">
-                    {new Date().toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </motion.div>
-
-        {/* Change Password Section */}
         {editing && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.15 }}
-          >
-            <Card className="bg-card border border-border/80 rounded-2xl overflow-hidden shadow-lg">
-              <CardHeader className="border-b border-border/60 bg-secondary/20 py-4 px-6">
-                <div className="flex items-center gap-2">
-                  <Shield className="w-4 h-4 text-amber-400" />
-                  <CardTitle className="text-sm font-bold text-foreground">Change Password</CardTitle>
-                </div>
-              </CardHeader>
-              <CardContent className="p-6 space-y-5">
-                <div className="space-y-2 max-w-sm">
-                  <Label htmlFor="currentPassword" className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Current Password</Label>
-                  <Input
-                    id="currentPassword"
-                    type="password"
-                    autoComplete="current-password"
-                    value={formData.currentPassword}
-                    onChange={(e) => setFormData({ ...formData, currentPassword: e.target.value })}
-                    className="h-10 bg-secondary/50 border-border/60 text-sm font-medium focus:ring-primary/30"
-                    placeholder="••••••••"
-                  />
-                </div>
-                <div className="grid md:grid-cols-2 gap-5">
-                  <div className="space-y-2">
-                    <Label htmlFor="newPassword" className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">New Password</Label>
-                    <Input
-                      id="newPassword"
-                      type="password"
-                      value={formData.newPassword}
-                      onChange={(e) => setFormData({ ...formData, newPassword: e.target.value })}
-                      className="h-10 bg-secondary/50 border-border/60 text-sm font-medium focus:ring-primary/30"
-                      placeholder="••••••••"
-                    />
-                    <PasswordStrengthIndicator password={formData.newPassword} />
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="confirmPassword" className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Confirm Password</Label>
-                    <Input
-                      id="confirmPassword"
-                      type="password"
-                      value={formData.confirmPassword}
-                      onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
-                      className="h-10 bg-secondary/50 border-border/60 text-sm font-medium focus:ring-primary/30"
-                      placeholder="••••••••"
-                    />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </motion.div>
+          <section className="border-2 border-border bg-card p-5 space-y-4">
+            <h2 className="text-xs font-mono font-semibold text-muted-foreground pb-2 border-b-2 border-border">Change password</h2>
+            <p className="text-sm text-muted-foreground">Leave these empty to keep your current password.</p>
+            <div className="space-y-4 max-w-sm">
+              <div className="space-y-1.5"><Label htmlFor="currentPassword" className="text-xs font-mono font-semibold text-muted-foreground">Current password</Label><Input id="currentPassword" type="password" autoComplete="current-password" value={formData.currentPassword} onChange={(e) => { setPwErr(''); setFormData({ ...formData, currentPassword: e.target.value }); }} className="h-11" aria-invalid={!!pwErr} />{pwErr && <p role="alert" className="text-sm text-destructive">{pwErr}</p>}</div>
+              <div className="space-y-1.5"><Label htmlFor="newPassword" className="text-xs font-mono font-semibold text-muted-foreground">New password</Label><Input id="newPassword" type="password" autoComplete="new-password" value={formData.newPassword} onChange={(e) => setFormData({ ...formData, newPassword: e.target.value })} className="h-11" /><PasswordStrengthIndicator password={formData.newPassword} /></div>
+              <div className="space-y-1.5"><Label htmlFor="confirmPassword" className="text-xs font-mono font-semibold text-muted-foreground">Confirm new password</Label><Input id="confirmPassword" type="password" autoComplete="new-password" value={formData.confirmPassword} onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })} className="h-11" /></div>
+            </div>
+          </section>
         )}
-
-        {/* Account Stats */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-        >
-          <div className="grid md:grid-cols-3 gap-4">
-            <Card className="bg-card border border-border/80 rounded-2xl overflow-hidden shadow-lg hover:border-primary/20 transition-all duration-300">
-              <CardContent className="p-5">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-blue-500/15 flex items-center justify-center">
-                    <FileText className="w-5 h-5 text-blue-400" />
-                  </div>
-                  <div>
-                    <div className="text-2xl font-bold text-foreground">12</div>
-                    <div className="text-[11px] text-muted-foreground font-medium">Reports Submitted</div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-            
-            <Card className="bg-card border border-border/80 rounded-2xl overflow-hidden shadow-lg hover:border-primary/20 transition-all duration-300">
-              <CardContent className="p-5">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-amber-500/15 flex items-center justify-center">
-                    <Bell className="w-5 h-5 text-amber-400" />
-                  </div>
-                  <div>
-                    <div className="text-2xl font-bold text-foreground">5</div>
-                    <div className="text-[11px] text-muted-foreground font-medium">Active Alerts</div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-            
-            <Card className="bg-card border border-border/80 rounded-2xl overflow-hidden shadow-lg hover:border-primary/20 transition-all duration-300">
-              <CardContent className="p-5">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-emerald-500/15 flex items-center justify-center">
-                    <Activity className="w-5 h-5 text-emerald-400" />
-                  </div>
-                  <div>
-                    <div className="text-2xl font-bold text-foreground">3</div>
-                    <div className="text-[11px] text-muted-foreground font-medium">Months Active</div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        </motion.div>
+        <div className="lg:col-span-2">
+          <Button onClick={handleSave} disabled={loading} size="lg">{loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />} {loading ? 'Saving…' : 'Save changes'}</Button>
+        </div>
+        </div>
       </div>
     </ProtectedRoute>
   );

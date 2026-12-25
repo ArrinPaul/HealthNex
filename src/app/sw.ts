@@ -21,6 +21,12 @@ const runtimeCaching: RuntimeCaching[] = [
     matcher: ({ sameOrigin, url: { pathname } }) => sameOrigin && pathname.startsWith("/api/"),
     handler: new NetworkOnly(),
   },
+  // 1b. Page navigations are signed-in pages (health records, admin): never stored by the service worker.
+  // When the network is down the catch handler below serves the precached /offline.html instead.
+  {
+    matcher: ({ request, sameOrigin }) => sameOrigin && (request.mode === "navigate" || request.destination === "document"),
+    handler: new NetworkOnly(),
+  },
   // 2. Retain all non-API caching rules (static assets, fonts, images, pages, etc.)
   ...defaultCache.filter((entry) => {
     const handler = entry.handler as any;

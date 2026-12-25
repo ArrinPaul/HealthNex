@@ -9,13 +9,14 @@ const EMPTY_ARRAY: any[] = [];
 
 // Convex-based hooks
 export const useHealthData = (token: string | null) => {
-  const data = useQuery(api.healthData.getUserHealthData, token ? { token } : "skip");
+  // Admins get every user's records; everyone else gets their own (rule lives in getAllHealthData).
+  const data = useQuery(api.healthData.getAllHealthData, token ? { token } : "skip");
   return data || EMPTY_ARRAY;
 };
 
 export const useDiseaseData = (region?: string) => {
-  const data = useQuery(api.diseases.getDiseaseOutbreaks, { region });
-  return data || EMPTY_ARRAY;
+  // undefined while loading, so screens can tell "still loading" from "no records".
+  return useQuery(api.diseases.getDiseaseOutbreaks, { region });
 };
 
 export const useAlerts = () => {
@@ -57,8 +58,9 @@ export const useReportDisease = () => {
 };
 
 export const usePendingOutbreaks = () => {
-  const { token } = useAuth();
-  const data = useQuery(api.diseases.getPendingOutbreaks, token ? { token } : "skip");
+  const { token, user } = useAuth();
+  const isStaff = user?.role === 'admin' || user?.role === 'health-worker';
+  const data = useQuery(api.diseases.getPendingOutbreaks, token && isStaff ? { token } : "skip");
   return data || EMPTY_ARRAY;
 };
 

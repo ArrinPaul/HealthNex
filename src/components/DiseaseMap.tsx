@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import { severityHex } from '@/lib/severity';
 
 interface DiseaseMapProps {
   hotspots?: Array<{
@@ -11,9 +12,13 @@ interface DiseaseMapProps {
     cases: number;
     location: string;
     disease?: string;
+    severity?: string;
   }>;
   selectedHotspot?: { lat: number; lng: number } | null;
 }
+
+// Reports are written by users, so anything put into popup HTML must be escaped.
+const esc = (v: unknown) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
 
 export default function DiseaseMap({ hotspots = [], selectedHotspot = null }: DiseaseMapProps) {
   const mapRef = useRef<HTMLDivElement>(null);
@@ -26,7 +31,11 @@ export default function DiseaseMap({ hotspots = [], selectedHotspot = null }: Di
 
     const map = L.map(mapRef.current).setView([20.5937, 78.9629], 5); // Center of India
 
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    // Muted basemap with Latin-script labels so the case markers are what stands out.
+    // shortcut: OSM's public tile server is for light use (see its tile usage policy); switch to a paid or self-hosted tile provider before heavy traffic.
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      subdomains: 'abcd',
+      maxZoom: 19,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
     }).addTo(map);
 
@@ -55,18 +64,19 @@ export default function DiseaseMap({ hotspots = [], selectedHotspot = null }: Di
     );
 
     validHotspots.forEach((hotspot) => {
-      const severity = hotspot.cases > 30 ? 'high' : hotspot.cases > 15 ? 'medium' : 'low';
-      const color = severity === 'high' ? '#ef4444' : severity === 'medium' ? '#f59e0b' : '#10b981';
-      
+      const color = severityHex(hotspot.severity || 'low');
+      // Area grows with case count but is capped so one large cluster cannot cover its neighbours.
+      const size = Math.round(Math.min(44, 20 + Math.sqrt(Math.max(hotspot.cases, 0)) * 2.4));
+
       const icon = L.divIcon({
         className: 'custom-marker',
-        html: `<div style="background-color: ${color}; width: ${20 + hotspot.cases / 2}px; height: ${20 + hotspot.cases / 2}px; border-radius: 50%; border: 3px solid white; box-shadow: 0 2px 8px rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 11px;">${hotspot.cases}</div>`,
-        iconSize: [20 + hotspot.cases / 2, 20 + hotspot.cases / 2],
+        html: `<div style="background-color: ${color}; width: ${size}px; height: ${size}px; border-radius: 50%; border: 2px solid #fff; opacity: 0.92; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 600; font-size: 12px; font-variant-numeric: tabular-nums;">${Number(hotspot.cases) || 0}</div>`,
+        iconSize: [size, size],
       });
 
       const marker = L.marker([hotspot.lat, hotspot.lng], { icon })
         .addTo(map)
-        .bindPopup(`<strong>${hotspot.location}</strong><br/>Category: ${hotspot.disease || 'Unknown'}<br/>Active Cases: ${hotspot.cases}`);
+        .bindPopup(`<strong>${esc(hotspot.location)}</strong><br/>${esc(hotspot.disease || 'Unknown')}<br/>${Number(hotspot.cases) || 0} cases · ${esc(hotspot.severity || 'unknown')} severity`);
 
       markersRef.current.push(marker);
     });

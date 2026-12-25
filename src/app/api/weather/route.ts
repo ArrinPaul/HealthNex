@@ -1,7 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { checkRateLimit, getClientIp, retryText } from '@/lib/rateLimit';
 
 export async function GET(request: NextRequest) {
   try {
+    const limit = checkRateLimit(`weather:${getClientIp(request)}`, 60, 60000);
+    if (!limit.allowed) {
+      return NextResponse.json({ error: `Too many requests. Please try again in ${retryText(limit.retryAfterMs)}.` }, { status: 429 });
+    }
     const { searchParams } = new URL(request.url);
     const latitude = searchParams.get('lat');
     const longitude = searchParams.get('lon');

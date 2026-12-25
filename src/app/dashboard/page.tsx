@@ -6,6 +6,7 @@ import { useState, useEffect, useRef } from 'react';
 import ProtectedRoute from '@/components/layout/ProtectedRoute';
 import { Button } from '@/components/ui/button';
 import { useDiseaseData, useDashboardAggregates, usePendingOutbreaks, useApprovePending } from '@/services/healthDataService';
+import { PageHeader } from '@/components/ui/page-header';
 import StatsGrid from '@/components/dashboard/StatsGrid';
 import ChartsSection from '@/components/dashboard/ChartsSection';
 import DistributionSection from '@/components/dashboard/DistributionSection';
@@ -19,7 +20,10 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '@/contexts/AuthContext';
 import { ROLES } from '../../../convex/roles';
 import { useRouter } from 'next/navigation';
+import { exportRows, diseaseChips } from '@/lib/exportRows';
 import { toast } from 'sonner';
+import { friendlyError } from '@/lib/friendlyError';
+import { SEVERITY_CHIP, SEVERITY_HEX } from '@/lib/severity';
 
 import { useMutation } from "convex/react";
 import { api } from "../../../convex/_generated/api";
@@ -188,7 +192,6 @@ export default function DashboardPage() {
   
   // State for all active outbreaks (merged Convex + static default + custom overrides)
   const [outbreaks, setOutbreaks] = useState<any[]>([]);
-  const [escalatedList, setEscalatedList] = useState<string[]>([]);
   
   // Interactive Panel States
   const [selectedDiseaseFilter, setSelectedDiseaseFilter] = useState("all");
@@ -198,15 +201,9 @@ export default function DashboardPage() {
   const [nodeLogs, setNodeLogs] = useState<Record<string, string[]>>({});
   const [nodeLogInput, setNodeLogInput] = useState("");
   
-  // HUD controls
-  const [acousticScanner, setAcousticScanner] = useState(true);
-  const [ocrScanner, setOcrScanner] = useState(true);
-  const [heatmapInterpolation, setHeatmapInterpolation] = useState(false);
-  
   // Simulation and UI states
   const [isSimulateOpen, setIsSimulateOpen] = useState(false);
   const [isMitigatingAll, setIsMitigatingAll] = useState(false);
-  const [isRecording, setIsRecording] = useState(false);
   
   const [selectedState, setSelectedState] = useState<string>("Delhi (UT)");
   const [selectedDistrict, setSelectedDistrict] = useState<string>("New Delhi");
@@ -250,7 +247,7 @@ export default function DashboardPage() {
   };
 
   // WHO & Weather Telemetry States
-  const [configTab, setConfigTab] = useState<"hud" | "who">("hud");
+  const [configTab, setConfigTab] = useState<"hud" | "who">("who");
 
 
   const [whoRecords, setWhoRecords] = useState<any[]>([]);
@@ -307,27 +304,14 @@ export default function DashboardPage() {
     fetchWeather();
   }, [inspectedNodeId, outbreaks]);
 
-  // Terminal Logs
-  const [terminalInput, setTerminalInput] = useState("");
-  const [terminalLogs, setTerminalLogs] = useState<string[]>([
-    "HEALTHNEX COGNITIVE SURVEILLANCE v1.2.0",
-    "Type 'help' to review console triggers.",
-    "Ready for telemetry directives..."
-  ]);
-
-  const terminalEndRef = useRef<HTMLDivElement>(null);
   const diseaseData = useDiseaseData();
   const pendingOutbreaks = usePendingOutbreaks();
   const approvePending = useApprovePending();
   const aggregates = useDashboardAggregates();
   const { user, token } = useAuth();
 
-  useEffect(() => {
-    if (user?.role === ROLES.PUBLIC_USER && configTab === "hud") {
-      setConfigTab("who");
-    }
-  }, [user?.role, configTab]);
   const trackUsage = useMutation(api.usage.trackUsage as any);
+  const updateOutbreakStatus = useMutation(api.diseases.updateOutbreakStatus as any);
 
   // Track usage on mount
   useEffect(() => {
@@ -348,23 +332,20 @@ export default function DashboardPage() {
           location: d.location || 'Unknown',
           disease: d.disease || 'General',
           severity: d.severity || 'medium',
-          timestamp: d.timestamp || Date.now()
+          timestamp: d.timestamp || Date.now(),
+          status: d.status,
+          deaths: d.deaths || 0,
+          fromDb: true
         }));
       setOutbreaks(dbHotspots);
     }
   }, [diseaseData]);
 
-  useEffect(() => {
-    if (terminalEndRef.current) {
-      terminalEndRef.current.scrollIntoView({ behavior: 'smooth' });
-    }
-  }, [terminalLogs]);
-
   // Filters calculation
   const getFilteredOutbreaks = () => {
     let result = outbreaks;
     if (selectedDiseaseFilter !== "all") {
-      result = result.filter(h => h.disease.toLowerCase().includes(selectedDiseaseFilter.toLowerCase()));
+      result = result.filter(h => h.disease.toLowerCase() === selectedDiseaseFilter.toLowerCase());
     }
     if (selectedSeverityFilter !== "all") {
       result = result.filter(h => h.severity === selectedSeverityFilter);
@@ -376,16 +357,14 @@ export default function DashboardPage() {
 
   // Dynamic calculations feeding subcomponents
   const getDynamicStats = () => {
-    const totalCases = outbreaks.reduce((sum, h) => sum + h.cases, 0);
-    const activeAlerts = outbreaks.filter(h => h.severity === "critical" || h.severity === "high").length;
-    const aiInsightsCount = outbreaks.filter(h => h.severity === "critical").length;
+    const filtered = getFilteredOutbreaks();
+    const totalCases = filtered.reduce((sum, h) => sum + h.cases, 0);
+    const activeAlerts = filtered.filter(h => h.severity === "critical" || h.severity === "high").length;
+    const aiInsightsCount = filtered.filter(h => h.severity === "critical").length;
     
-    // Nodes calculation accounts for active scanners toggled online
-    let baseNodesCount = outbreaks.length;
-    if (acousticScanner) baseNodesCount += 4;
-    if (ocrScanner) baseNodesCount += 4;
-    if (heatmapInterpolation) baseNodesCount += 5;
-    
+    // Distinct reporting locations in the filtered data.
+    const baseNodesCount = new Set(filtered.map(h => h.location)).size;
+
     return {
       totalCases,
       activeAlerts,
@@ -418,25 +397,21 @@ export default function DashboardPage() {
   };
 
   // Actions
-  const handleResolveIncident = (id: string, location: string) => {
-    setOutbreaks(prev => prev.filter(o => o.id !== id));
-    toast.success(`Incident in ${location} marked as CONTAINED & RESOLVED.`);
-    setTerminalLogs(prev => [...prev, `[RESOLVED] incident solved at node: ${location}`]);
-    if (selectedHotspot && activeHotspots.find(h => h.id === id)) {
-      setSelectedHotspot(null);
+  // Saves the status in the database (the backend allows admins and health workers only), then updates the list.
+  const handleContainIncident = async (id: string, location: string) => {
+    const target = outbreaks.find(o => o.id === id);
+    if (!target) return;
+    if (!target.fromDb) {
+      // A simulated entry lives only on this screen.
+      setOutbreaks(prev => prev.filter(o => o.id !== id));
+      setInspectedNodeId(null);
+      return;
     }
-    if (inspectedNodeId === id) setInspectedNodeId(null);
-  };
-
-  const handleEscalateIncident = (id: string, location: string) => {
-    if (escalatedList.includes(id)) {
-      setEscalatedList(prev => prev.filter(item => item !== id));
-      toast.info(`Escalation caution flag removed for ${location}.`);
-      setTerminalLogs(prev => [...prev, `[STATUS] De-escalated warnings for node: ${location}`]);
-    } else {
-      setEscalatedList(prev => [...prev, id]);
-      toast.error(`[EMERGENCY] Escalating outbreak threats in ${location}! Alert broadcasted.`, { duration: 6000 });
-      setTerminalLogs(prev => [...prev, `[ESCALATION] Emergency signals dispatched to district: ${location}`]);
+    try {
+      await updateOutbreakStatus({ token: token || "", outbreakId: id as any, status: "contained" });
+      toast.success(`Outbreak in ${location} marked as contained.`);
+    } catch (err: any) {
+      toast.error("Could not update the outbreak", { description: friendlyError(err, "Please try again.") });
     }
   };
 
@@ -447,7 +422,6 @@ export default function DashboardPage() {
       return;
     }
     setIsMitigatingAll(true);
-    setTerminalLogs(prev => [...prev, "[SHUTDOWN] Starting emergency containment protocols..."]);
     
     // Resolve one by one
     const localOutbreaksCopy = [...outbreaks];
@@ -455,7 +429,6 @@ export default function DashboardPage() {
       await new Promise(resolve => setTimeout(resolve, 450));
       const target = localOutbreaksCopy[i];
       setOutbreaks(prev => prev.filter(o => o.id !== target.id));
-      setTerminalLogs(prev => [...prev, `[CONTAINED] Node cleared: ${target.location}`]);
       toast.success(`Contained: ${target.location}`);
     }
     
@@ -464,14 +437,12 @@ export default function DashboardPage() {
     setSelectedHotspot(null);
     setInspectedNodeId(null);
     toast.info("All regional disease parameters brought back to nominal levels.");
-    setTerminalLogs(prev => [...prev, "[SYSTEM] Threat levels nominal. 0 cases reported."]);
   };
 
   const handleApprovePending = async (outbreakId: string) => {
     try {
       await approvePending({ token: token || "", outbreakId: outbreakId as any });
       toast.success("User report approved and merged into live map data!");
-      setTerminalLogs(prev => [...prev, `[MODERATION] Approved pending user report ${outbreakId}`]);
     } catch (err: any) {
       toast.error("Failed to approve report: " + err.message);
     }
@@ -505,28 +476,23 @@ export default function DashboardPage() {
     setOutbreaks(prev => [simulatedIncident, ...prev]);
     setSelectedHotspot({ lat: targetCity.lat, lng: targetCity.lng });
     toast.warning(`[SIMULATION] Spontaneous ${disease} outbreak reported in ${targetCity.name}!`);
-    setTerminalLogs(prev => [...prev, `[SIM_ALERT] Ingested raw telemetry warning: ${cases} cases at ${targetCity.name}`]);
   };
 
   const [isScraping, setIsScraping] = useState(false);
   const handleRunScraper = async () => {
     try {
       setIsScraping(true);
-      setTerminalLogs(prev => [...prev, "[SCRAPER] Triggering autonomous AI news scraper..."]);
       const res = await fetch("/api/cron/scrape-diseases", {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
       const result = await res.json();
       if (result.success) {
         toast.success("AI Scraper ran successfully! Outbreaks extracted and plotted.");
-        setTerminalLogs(prev => [...prev, `[SCRAPER] Successfully ingested live unstructured intelligence.`]);
       } else {
         toast.error("Scraper failed: " + result.error);
-        setTerminalLogs(prev => [...prev, `[SCRAPER] Failure: ${result.error}`]);
       }
     } catch (err: any) {
       toast.error("Network error triggering scraper");
-      setTerminalLogs(prev => [...prev, `[SCRAPER] System connection error`]);
     } finally {
       setIsScraping(false);
     }
@@ -534,20 +500,16 @@ export default function DashboardPage() {
 
   const handleSeedIDSP = async () => {
     try {
-      setTerminalLogs(prev => [...prev, "[DATABASE] Ingesting IDSP CSV telemetry seed stream..."]);
       const res = await fetch("/api/health/seed-idsp", { method: "POST" });
       const result = await res.json();
       if (result.success) {
         toast.success(result.message || `Successfully seeded ${result.count} real historical IDSP outbreaks!`);
-        setTerminalLogs(prev => [...prev, `[DATABASE] Synced ${result.count} official IDSP telemetry records from CSV`]);
       } else {
         toast.error(result.error || "Failed to seed historical outbreaks");
-        setTerminalLogs(prev => [...prev, `[DATABASE] Seeding failure: ${result.error || "Unknown error"}`]);
       }
     } catch (err: any) {
       console.error(err);
       toast.error("Failed to seed real historical outbreaks");
-      setTerminalLogs(prev => [...prev, `[DATABASE] System connection error during seed transmission`]);
     }
   };
 
@@ -564,51 +526,11 @@ export default function DashboardPage() {
       };
     });
 
-    setTerminalLogs(prev => [...prev, `[LOG_RECORDED] Added comment to node ${inspectedNodeId}`]);
     setNodeLogInput("");
   };
 
-  // Audio speech synthesis simulation
-  const triggerAudioScanner = async () => {
-    setIsRecording(true);
-    setTerminalLogs(prev => [...prev, "[VOICE] Initializing acoustic recording sweep..."]);
-    
-    await new Promise(resolve => setTimeout(resolve, 1500));
-    const simulatedAudioInput = "High fever spike and respiratory coughs reported in Sualkuchi Sector 3 after drinking local canal water.";
-    setTerminalLogs(prev => [
-      ...prev, 
-      `[AUDIO_INGESTED] Raw speech: "${simulatedAudioInput}"`,
-      "[VOICE] Parsing speech parameters using Neural Parser..."
-    ]);
-
-    await new Promise(resolve => setTimeout(resolve, 1200));
-    
-    // Inject parsed data
-    const parsedOutbreak = {
-      id: `voice-${Date.now()}`,
-      lat: 28.5823,
-      lng: 77.0500,
-      cases: 26,
-      location: "Dwarka, Delhi (UT)",
-      disease: "Waterborne Cholera",
-      severity: "high",
-      timestamp: Date.now()
-    };
-    
-    setOutbreaks(prev => [parsedOutbreak, ...prev]);
-    setSelectedHotspot({ lat: 28.5823, lng: 77.0500 });
-    setIsRecording(false);
-    toast.success("Voice report processed! Outbreak parsed at Dwarka, Delhi (UT).");
-    setTerminalLogs(prev => [...prev, `[INGESTION] Plotted voice parsed node at lat: 28.58, lng: 77.05`]);
-  };
-
   const handleExportData = () => {
-    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({
-      userScope: user?.role,
-      telemetryNodesCount: outbreaks.length,
-      timestamp: Date.now(),
-      records: outbreaks
-    }, null, 2));
+    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(exportRows(getFilteredOutbreaks() as any), null, 2));
     
     const downloadAnchor = document.createElement('a');
     downloadAnchor.setAttribute("href", dataStr);
@@ -617,81 +539,6 @@ export default function DashboardPage() {
     downloadAnchor.click();
     downloadAnchor.remove();
     toast.success("Data exported successfully.");
-  };
-
-  // Terminal CLI submission
-  const handleTerminalSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!terminalInput.trim()) return;
-
-    const cmd = terminalInput.trim().toLowerCase();
-    const args = cmd.split(" ");
-    const primaryCmd = args[0];
-
-    let response = "";
-    
-    switch (primaryCmd) {
-      case 'help':
-        response = "Directives Menu:\n - help : List commands\n - scan : Run diagnostic sweep\n - alert <msg> : Broadcast Sonner warning\n - clear : Wipe logs\n - status : Show sync statistics\n - inject : Inject mock outbreak\n - resolve <city> : Solve outbreak by city\n - toggle <node> : Toggle scanner (acoustic/ocr/heatmap)";
-        break;
-      case 'scan':
-        response = `Scan completed. Scanned ${outbreaks.length} active reporting nodes. Detections count:\n - Waterborne: ${outbreaks.filter(o => o.disease === 'Cholera').length}\n - Vector-borne: ${outbreaks.filter(o => o.disease === 'Dengue' || o.disease === 'Malaria').length}`;
-        break;
-      case 'clear':
-        setTerminalLogs([]);
-        setTerminalInput("");
-        return;
-      case 'status':
-        response = `NODE_SOCKET://ONLINE\nCLOUD_LATENCY://18ms\nRECORDS_SYNCED://${outbreaks.length}\nSCANNERS://Acoustic:${acousticScanner ? 'ON':'OFF'}|OCR:${ocrScanner ? 'ON':'OFF'}`;
-        break;
-      case 'toggle':
-        const targetScanner = args[1];
-        if (targetScanner === 'acoustic') {
-          setAcousticScanner(prev => !prev);
-          response = `Acoustic scanner node set to ${!acousticScanner ? 'ON' : 'OFF'}`;
-        } else if (targetScanner === 'ocr') {
-          setOcrScanner(prev => !prev);
-          response = `OCR scanner node set to ${!ocrScanner ? 'ON' : 'OFF'}`;
-        } else if (targetScanner === 'heatmap') {
-          setHeatmapInterpolation(prev => !prev);
-          response = `Heatmap interpolation mode set to ${!heatmapInterpolation ? 'ON' : 'OFF'}`;
-        } else {
-          response = "Usage: toggle [acoustic | ocr | heatmap]";
-        }
-        break;
-      case 'alert':
-        const alertMsg = args.slice(1).join(" ");
-        if (alertMsg) {
-          toast.warning(`[COMMAND BROADCAST] ${alertMsg}`, { duration: 5000 });
-          response = `Dispatched message successfully: "${alertMsg}"`;
-        } else {
-          response = "Error: Please specify message. E.g. 'alert water hazard'";
-        }
-        break;
-      case 'inject':
-        simulateLiveEvent();
-        response = "Injected spontaneous simulated case node on Leaflet dashboard.";
-        break;
-      case 'resolve':
-        const searchCity = args.slice(1).join(" ");
-        if (searchCity) {
-          const target = outbreaks.find(o => o.location.toLowerCase() === searchCity.toLowerCase());
-          if (target) {
-            handleResolveIncident(target.id, target.location);
-            response = `Outbreak solved at node: ${target.location}`;
-          } else {
-            response = `Node mismatch: No outbreak found at '${searchCity}'`;
-          }
-        } else {
-          response = "Syntax Error: Use 'resolve <city_name>'. E.g. 'resolve guwahati'";
-        }
-        break;
-      default:
-        response = `Unknown Directive: '${primaryCmd}'. Type 'help' for instructions.`;
-    }
-
-    setTerminalLogs(prev => [...prev, `> ${terminalInput}`, response]);
-    setTerminalInput("");
   };
 
   const submitSimulationForm = (e: React.FormEvent) => {
@@ -711,98 +558,58 @@ export default function DashboardPage() {
     setSelectedHotspot({ lat: newHotspot.latitude, lng: newHotspot.longitude });
     setIsSimulateOpen(false);
     toast.success(`Outbreak successfully plotted in ${mockForm.location}!`);
-    setTerminalLogs(prev => [...prev, `[INGESTION] Plotted mock incident coordinates at ${mockForm.location}`]);
   };
 
-  const activeCategories = ["all", "cholera", "dengue", "covid", "flu", "malaria"];
+  const activeCategories = diseaseChips(outbreaks);
   const inspectedNode = outbreaks.find(o => o.id === inspectedNodeId);
 
   return (
     <ProtectedRoute allowedRoles={['admin', 'health-worker', 'public-user']}>
-      <div className="flex flex-col gap-6 animate-in fade-in duration-500 relative">
-        {/* Clean Architectural Header Section */}
-        <div className="rounded-2xl bg-card border border-border/70 p-6 lg:p-8 shadow-xs">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-            <div className="space-y-2.5">
-              {/* Status Badge */}
-              <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                <span className="text-[11px] font-semibold tracking-wide uppercase">Integrated Disease Surveillance Network</span>
-              </div>
-              
-              {/* Title & Role-Aware Subtitle */}
-              <div>
-                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-                  {user?.role === ROLES.PUBLIC_USER
-                    ? 'Public Health Advisory & Outbreak Surveillance'
-                    : user?.role === ROLES.HEALTH_WORKER
-                    ? 'Clinical Field Epidemiological Operations'
-                    : 'Surveillance Command & Institutional Administration'}
-                </h1>
-                <p className="text-sm text-muted-foreground mt-1 max-w-2xl leading-relaxed">
-                  {user?.role === ROLES.PUBLIC_USER
-                    ? 'Verified health advisories, active regional incident mapping, and immediate emergency referrals for citizens.'
-                    : 'Real-time telemetry, spatial incident triage, laboratory sync, and coordinated community countermeasures.'}
-                </p>
-              </div>
-              
-              {/* Operational Metrics */}
-              <div className="flex flex-wrap items-center gap-4 pt-1 text-xs text-muted-foreground">
-                <div className="flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-primary" />
-                  <span className="font-semibold text-foreground">{outbreaks.length}</span> Active Case Records
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-destructive" />
-                  <span className="font-semibold text-foreground">{outbreaks.filter(h => h.severity === 'critical' || h.severity === 'high').length}</span> Critical Advisories
-                </div>
-                <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-medium">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                  IDSP 24/7 Live Sync
-                </div>
-              </div>
-            </div>
-            
-            {/* Action Buttons */}
-            <motion.div 
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.15 }}
-              className="flex flex-wrap items-center gap-2"
-            >
-              <Button
-                onClick={() => router.push('/community-reports')}
-                variant="outline"
-                className="h-9 px-3 rounded-lg text-xs font-medium border-border hover:bg-secondary flex items-center gap-1.5"
-              >
-                <FileText className="w-3.5 h-3.5" />
-                Community Reports
-              </Button>
-              
-              <Button
-                onClick={handleExportData}
-                variant="outline"
-                className="h-9 px-3 rounded-lg text-xs font-medium border-border hover:bg-secondary flex items-center gap-1.5"
-              >
-                <Download className="w-3.5 h-3.5" />
-                Export
-              </Button>
-
-              {/* Sandbox & Tools Menu (Admin Only) */}
+      <div className="flex flex-col gap-8 relative">
+        <PageHeader
+          eyebrow={user?.role === ROLES.PUBLIC_USER ? 'Citizen view' : user?.role === ROLES.HEALTH_WORKER ? 'Health worker' : 'Administrator'}
+          title={user?.role === ROLES.PUBLIC_USER
+            ? 'Health alerts near you'
+            : user?.role === ROLES.HEALTH_WORKER
+            ? 'Field overview'
+            : 'Regional overview'}
+          description={<>
+            {user?.role === ROLES.PUBLIC_USER
+              ? 'Verified advisories and reported outbreaks in your region.'
+              : 'Reported cases, alerts and outbreaks across your region.'}
+            <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-mono text-muted-foreground mt-3">
+              <span className="flex items-center gap-2"><span className="live-dot" aria-hidden />Updates in real time</span>
+              {diseaseData === undefined ? <span>Loading case records…</span> : (<>
+              <span><span className="font-medium text-foreground tabular-nums">{getFilteredOutbreaks().length}</span> case records</span>
+              <span><span className="font-medium text-foreground tabular-nums">{getFilteredOutbreaks().filter(h => h.severity === 'critical' || h.severity === 'high').length}</span> critical or high</span>
+              </>)}
+            </p>
+          </>}
+          actions={<>
+            <Button onClick={() => router.push('/community-reports')}>
+              <Plus /> New incident report
+            </Button>
+            <Button onClick={() => router.push('/community-reports')} variant="outline">
+              <FileText /> Community reports
+            </Button>
+            <Button onClick={handleExportData} variant="outline">
+              <Download /> Export
+            </Button>
               {user?.role === ROLES.ADMIN && (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button
                       variant="outline"
-                      className="h-9 px-3 rounded-lg text-xs font-medium border-border hover:bg-secondary flex items-center gap-1.5 text-muted-foreground hover:text-foreground"
+                      size="sm"
+                      className="max-md:h-11"
                     >
                       <Sliders className="w-3.5 h-3.5" />
-                      <span>Tools & Sandbox</span>
+                      <span>Admin tools</span>
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-56">
-                    <DropdownMenuLabel className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
-                      Simulation & Seed Tools
+                    <DropdownMenuLabel className="text-xs font-semibold text-muted-foreground ">
+                      Admin tools
                     </DropdownMenuLabel>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem
@@ -846,89 +653,48 @@ export default function DashboardPage() {
                   </DropdownMenuContent>
                 </DropdownMenu>
               )}
-              
-              <Button
-                onClick={() => router.push('/community-reports')}
-                className="h-9 px-4 rounded-lg text-xs font-semibold bg-primary text-primary-foreground hover:bg-primary/90 transition-colors flex items-center gap-1.5 shadow-sm"
+          </>}
+        />
+
+        <div className="flex flex-wrap items-center gap-x-8 gap-y-3" role="group" aria-label="Filters">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="text-xs font-mono font-semibold text-muted-foreground">Disease</span>
+            {activeCategories.map(cat => (
+              <button
+                key={cat}
+                aria-pressed={selectedDiseaseFilter === cat}
+                onClick={() => { setSelectedDiseaseFilter(cat); setSelectedHotspot(null); }}
+                className={`h-8 max-md:h-11 px-3 rounded-md text-xs font-mono capitalize transition-colors ${
+                  selectedDiseaseFilter === cat
+                    ? "bg-foreground text-background"
+                    : "text-muted-foreground hover:bg-accent hover:text-foreground"
+                }`}
               >
-                <Plus className="w-3.5 h-3.5" />
-                New Incident Report
-              </Button>
-            </motion.div>
+                {cat}
+              </button>
+            ))}
+          </div>
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="text-xs font-mono font-semibold text-muted-foreground">Severity</span>
+            {["all", "critical", "high", "medium", "low"].map(sev => (
+              <button
+                key={sev}
+                aria-pressed={selectedSeverityFilter === sev}
+                onClick={() => { setSelectedSeverityFilter(sev); setSelectedHotspot(null); }}
+                className={`h-8 max-md:h-11 px-3 rounded-md text-xs font-mono capitalize transition-colors ${
+                  selectedSeverityFilter === sev
+                    ? "bg-foreground text-background"
+                    : "text-muted-foreground hover:bg-accent hover:text-foreground"
+                }`}
+              >
+                {sev}
+              </button>
+            ))}
           </div>
         </div>
 
-        {/* Dynamic Filters and Search toolbar */}
-        <div className="bg-secondary/45 border border-border/70 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4 text-xs font-medium">
-          <div className="flex flex-wrap items-center gap-4">
-            {/* Filter Category */}
-            <div className="flex items-center gap-2 bg-card p-1 rounded-xl border border-border/50 shadow-sm">
-              <span className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider px-2 flex items-center gap-1.5">
-                <Filter className="w-3 h-3" /> Category:
-              </span>
-              <div className="flex gap-1 flex-wrap">
-                {activeCategories.map(cat => (
-                  <button
-                    key={cat}
-                    onClick={() => {
-                      setSelectedDiseaseFilter(cat);
-                      setSelectedHotspot(null);
-                    }}
-                    className={`text-[10px] px-2.5 py-1 rounded-lg uppercase tracking-wide font-extrabold transition-all border ${
-                      selectedDiseaseFilter === cat 
-                        ? "bg-primary text-primary-foreground border-primary shadow-sm" 
-                        : "bg-secondary text-muted-foreground border-transparent hover:bg-muted"
-                    }`}
-                  >
-                    {cat}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Filter Severity */}
-            <div className="flex items-center gap-2 bg-card p-1 rounded-xl border border-border/50 shadow-sm">
-              <span className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider px-2 flex items-center gap-1.5">
-                <Sliders className="w-3 h-3" /> Severity:
-              </span>
-              <div className="flex gap-1 flex-wrap">
-                {["all", "critical", "high", "medium", "low"].map(sev => (
-                  <button
-                    key={sev}
-                    onClick={() => {
-                      setSelectedSeverityFilter(sev);
-                      setSelectedHotspot(null);
-                    }}
-                    className={`text-[10px] px-2.5 py-1 rounded-lg uppercase tracking-wide font-extrabold transition-all border ${
-                      selectedSeverityFilter === sev 
-                        ? "bg-primary text-primary-foreground border-primary shadow-sm" 
-                        : "bg-secondary text-muted-foreground border-transparent hover:bg-muted"
-                    }`}
-                  >
-                    {sev}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 text-[11px] font-medium text-muted-foreground bg-card px-3 py-1.5 rounded-lg border border-border/70">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-            <span className="uppercase tracking-wider text-[10px] font-semibold text-foreground">
-              {user?.role === ROLES.ADMIN
-                ? 'Role: System Administrator'
-                : user?.role === ROLES.HEALTH_WORKER
-                ? 'Role: Field Health Worker'
-                : 'Role: Public Citizen Access'}
-            </span>
-          </div>
-        </div>
-
-        {/* Dynamic Stats Grid */}
-        <div className="bg-card/70 border border-border/80 backdrop-blur-md rounded-2xl p-5 md:p-6 shadow-sm">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8 divide-y md:divide-y-0 md:divide-x divide-border/40">
-            <StatsGrid statsData={getDynamicStats()} />
-          </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8 border-y border-border py-6 divide-y sm:divide-y-0 lg:divide-x divide-border">
+          <StatsGrid statsData={getDynamicStats()} />
         </div>
 
         {/* Main Content Layout (Map + Incident List / Detail Inspector) */}
@@ -939,24 +705,21 @@ export default function DashboardPage() {
             <motion.div 
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="bg-card border border-border rounded-2xl overflow-hidden flex flex-col relative shadow-xl"
+              className="bg-card border border-border rounded-md overflow-hidden flex flex-col relative "
             >
-              <div className="p-4 border-b border-border/60 flex items-center justify-between shrink-0 bg-secondary/30">
+              <div className="p-4 border-b border-border/60 flex flex-wrap items-center justify-between gap-2 shrink-0 bg-card">
                 <div className="flex items-center gap-2">
                   <MapIcon className="w-4 h-4 text-primary" />
-                  <h3 className="text-sm font-bold text-foreground">Spatial Hazard Projection Map</h3>
+                  <h3 className="text-xs font-mono font-semibold text-muted-foreground">Where cases are reported</h3>
                 </div>
                 
-                <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
-                  <div className="flex items-center gap-1">
-                    <div className="w-2.5 h-2.5 rounded-full bg-[#ef4444]" /> Critical
-                  </div>
-                  <div className="flex items-center gap-1 ml-3">
-                    <div className="w-2.5 h-2.5 rounded-full bg-[#f59e0b]" /> High
-                  </div>
-                  <div className="flex items-center gap-1 ml-3">
-                    <div className="w-2.5 h-2.5 rounded-full bg-[#10b981]" /> Medium/Low
-                  </div>
+                <div className="flex flex-wrap items-center gap-x-1 gap-y-1 text-xs text-muted-foreground">
+                  {[['critical', 'Critical'], ['high', 'High'], ['medium', 'Medium'], ['low', 'Low']].map(([sev, label], n) => (
+                    <div key={sev} className={`flex items-center gap-1 ${n ? 'ml-3' : ''}`}>
+                      <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: SEVERITY_HEX[sev] }} /> {label}
+                    </div>
+                  ))}
+                  <span className="ml-3">Bigger dot = more cases</span>
                 </div>
               </div>
               
@@ -982,7 +745,7 @@ export default function DashboardPage() {
                   initial={{ opacity: 0, x: 20 }}
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0, x: 20 }}
-                  className="bg-card border border-border rounded-2xl p-5 flex flex-col shadow-lg max-h-[480px] h-[480px] text-left relative overflow-hidden"
+                  className="bg-card border border-border rounded-md p-5 flex flex-col  max-h-[480px] h-[480px] text-left relative overflow-hidden"
                 >
                   <button 
                     onClick={() => setInspectedNodeId(null)}
@@ -993,53 +756,53 @@ export default function DashboardPage() {
 
                   <div className="mb-4 pb-3 border-b border-border/40">
                     <div className="flex items-center gap-1.5 mb-1">
-                      <span className={`text-[8px] font-extrabold px-2 py-0.5 rounded-full uppercase ${
-                        inspectedNode.severity === 'critical' ? 'bg-red-500/15 text-red-500' :
-                        inspectedNode.severity === 'high' ? 'bg-amber-500/15 text-amber-500' :
-                        'bg-emerald-500/15 text-emerald-500'
-                      }`}>
+                      <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
+ inspectedNode.severity === 'critical' ? 'bg-red-500/15 text-red-500' :
+ inspectedNode.severity === 'high' ? 'bg-amber-500/15 text-amber-500' :
+ 'bg-emerald-500/15 text-emerald-500'
+ }`}>
                         {inspectedNode.severity} ALERT
                       </span>
                     </div>
-                    <h3 className="text-lg font-bold text-foreground">{inspectedNode.location}</h3>
+                    <h3 className="text-lg font-semibold text-foreground">{inspectedNode.location}</h3>
                   </div>
 
                   <div className="space-y-3 flex-1 overflow-y-auto mb-4 scrollbar-thin text-xs">
                     <div className="grid grid-cols-2 gap-2 bg-secondary/45 p-3 rounded-xl border border-border/55">
                       <div>
-                        <span className="text-[10px] text-muted-foreground block font-bold">DISEASE</span>
-                        <span className="font-bold text-foreground">{inspectedNode.disease}</span>
+                        <span className="text-xs text-muted-foreground block font-semibold">DISEASE</span>
+                        <span className="font-semibold text-foreground">{inspectedNode.disease}</span>
                       </div>
                       <div>
-                        <span className="text-[10px] text-muted-foreground block font-bold">CASES</span>
-                        <span className="font-bold text-foreground">{inspectedNode.cases} active</span>
+                        <span className="text-xs text-muted-foreground block font-semibold">CASES</span>
+                        <span className="font-semibold text-foreground">{inspectedNode.cases} active</span>
                       </div>
                     </div>
 
                     {/* Real-Time Climate Metrics */}
                     <div className="bg-primary/5 border border-primary/15 p-3 rounded-xl">
-                      <span className="text-[10px] text-primary block font-bold uppercase tracking-wider mb-1.5 flex items-center gap-1.5 font-sans">
+                      <span className="text-xs text-primary block font-semibold mb-1.5 flex items-center gap-1.5 font-sans">
                         <Droplet className="w-3.5 h-3.5" /> Environmental Conditions (Live)
                       </span>
                       {weatherLoading ? (
-                        <div className="text-[9px] text-muted-foreground animate-pulse font-mono">Loading weather data...</div>
+                        <div className="text-xs text-muted-foreground animate-pulse font-mono">Loading weather data...</div>
                       ) : nodeWeather ? (
-                        <div className="grid grid-cols-2 gap-2 text-[10px] font-mono text-foreground font-semibold">
-                          <div>Temp: <span className="text-primary font-bold">{nodeWeather.current.temperature}°C</span></div>
-                          <div>Humidity: <span className="text-primary font-bold">{nodeWeather.current.humidity}%</span></div>
-                          <div className="col-span-2">Condition: <span className="text-primary font-bold">{nodeWeather.current.condition}</span></div>
+                        <div className="grid grid-cols-2 gap-2 text-xs font-mono text-foreground font-semibold">
+                          <div>Temp: <span className="text-primary font-semibold">{nodeWeather.current.temperature}°C</span></div>
+                          <div>Humidity: <span className="text-primary font-semibold">{nodeWeather.current.humidity}%</span></div>
+                          <div className="col-span-2">Condition: <span className="text-primary font-semibold">{nodeWeather.current.condition}</span></div>
                         </div>
                       ) : (
-                        <div className="text-[9px] text-muted-foreground italic font-mono">Weather data unavailable</div>
+                        <div className="text-xs text-muted-foreground font-mono">Weather data unavailable</div>
                       )}
                     </div>
 
                     {/* Node logs / timeline updates */}
                     <div>
-                      <span className="text-[10px] font-bold text-muted-foreground uppercase block mb-1.5">Action Log Logbook</span>
-                      <div className="space-y-1.5 font-mono text-[9px] text-muted-foreground">
+                      <span className="text-xs font-semibold text-muted-foreground block mb-1.5">Action Log Logbook</span>
+                      <div className="space-y-1.5 font-mono text-xs text-muted-foreground">
                         {(nodeLogs[inspectedNode.id] || []).length === 0 ? (
-                          <div className="italic text-muted-foreground/60 py-2">No comments logged for this outbreak yet.</div>
+                          <div className=" text-muted-foreground/60 py-2">No comments logged for this outbreak yet.</div>
                         ) : (
                           nodeLogs[inspectedNode.id].map((log, index) => (
                             <div key={index} className="p-1.5 rounded bg-secondary/30 border border-border/40">
@@ -1054,7 +817,7 @@ export default function DashboardPage() {
                   {/* Role-Gated Action Controls */}
                   {user?.role === ROLES.PUBLIC_USER ? (
                     <div className="mt-auto pt-3 border-t border-border/40 text-center">
-                      <div className="p-2.5 rounded-xl bg-primary/5 border border-primary/15 text-[11px] text-muted-foreground flex items-center justify-center gap-2">
+                      <div className="p-2.5 rounded-xl bg-primary/5 border border-primary/15 text-xs text-muted-foreground flex items-center justify-center gap-2">
                         <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0" />
                         <span>Active public health advisory monitored by IDSP rapid response authorities.</span>
                       </div>
@@ -1068,26 +831,23 @@ export default function DashboardPage() {
                           placeholder="Log new countermeasure..."
                           className="flex-1 bg-secondary border border-border px-3 py-2 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-primary text-foreground placeholder:text-muted-foreground"
                         />
-                        <Button type="submit" className="h-8 px-3 rounded-xl text-[10px] font-bold bg-primary text-primary-foreground shrink-0">
+                        <Button type="submit" className="h-8 px-3 rounded-xl text-xs font-semibold bg-primary text-primary-foreground shrink-0">
                           Log
                         </Button>
                       </div>
 
                       <div className="flex gap-2 pt-1">
-                        <button
-                          type="button"
-                          onClick={() => handleResolveIncident(inspectedNode.id, inspectedNode.location)}
-                          className="flex-1 py-2 rounded-xl bg-emerald-500 text-white font-bold text-[10px] text-center hover:bg-emerald-600 transition-all"
-                        >
-                          Contain outbreak
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleEscalateIncident(inspectedNode.id, inspectedNode.location)}
-                          className="flex-1 py-2 rounded-xl bg-secondary hover:bg-secondary/80 border border-border font-bold text-[10px] text-center text-foreground transition-all"
-                        >
-                          {escalatedList.includes(inspectedNode.id) ? "De-escalate" : "Escalate Warnings"}
-                        </button>
+                        {inspectedNode.status === 'contained' ? (
+                          <p className="flex-1 py-2 text-xs text-center text-muted-foreground">Marked as contained</p>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => handleContainIncident(inspectedNode.id, inspectedNode.location)}
+                            className="flex-1 py-2 rounded-xl bg-emerald-500 text-white font-semibold text-xs text-center hover:bg-emerald-600 transition-all"
+                          >
+                            Contain outbreak
+                          </button>
+                        )}
                       </div>
                     </form>
                   )}
@@ -1099,25 +859,24 @@ export default function DashboardPage() {
                   initial={{ opacity: 0, x: -20 }}
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0, x: -20 }}
-                  className="bg-card border border-border rounded-2xl p-5 flex flex-col shadow-lg max-h-[480px] h-[480px]"
+                  className="bg-card border border-border rounded-md p-5 flex flex-col  max-h-[480px] h-[480px]"
                 >
                   <div className="flex items-center gap-2 mb-4 border-b border-border/40 pb-3 justify-between">
                     <div className="flex items-center gap-2">
                       <Activity className="w-4.5 h-4.5 text-primary" />
-                      <h3 className="text-sm font-bold text-foreground">Incident Directory</h3>
+                      <h3 className="text-xs font-mono font-semibold text-muted-foreground">Reported cases</h3>
                     </div>
-                    <span className="text-[10px] font-mono text-muted-foreground uppercase">{activeHotspots.length} Nodes</span>
+                    <span className="text-sm text-muted-foreground ">{activeHotspots.length} areas</span>
                   </div>
                   
-                  <div className="space-y-2.5 overflow-y-auto flex-1 pr-1 text-left scrollbar-thin">
+                  <div className="divide-y divide-dashed divide-border overflow-y-auto flex-1 pr-1 text-left scrollbar-thin">
                     {activeHotspots.length === 0 ? (
-                      <div className="text-center text-xs text-muted-foreground py-10 italic">
+                      <div className="text-center text-xs text-muted-foreground py-10 ">
                         No active reports found matching filters.
                       </div>
                     ) : (
                       activeHotspots.map((hotspot) => {
                         const isSelected = selectedHotspot?.lat === hotspot.lat && selectedHotspot?.lng === hotspot.lng;
-                        const isEscalated = escalatedList.includes(hotspot.id);
 
                         return (
                           <div 
@@ -1127,37 +886,27 @@ export default function DashboardPage() {
                               setInspectedNodeId(hotspot.id);
                             }}
                             className={`p-3 rounded-xl border text-left cursor-pointer transition-all relative overflow-hidden group/item ${
-                              isEscalated 
-                                ? "bg-red-500/5 border-red-500/40 shadow-sm animate-pulse-subtle" 
-                                : isSelected
+ isSelected
                                 ? "border-primary bg-primary/5 shadow-sm"
                                 : "border-border/60 bg-secondary/20 hover:bg-secondary/50 hover:border-border"
                             }`}
                           >
-                            {isEscalated && (
-                              <div className="absolute left-0 top-0 bottom-0 w-1 bg-red-500" />
-                            )}
-
                             <div className="flex justify-between items-start gap-2 mb-1">
-                              <span className="text-xs font-bold text-foreground">
+                              <span className="text-xs font-semibold text-foreground">
                                 {hotspot.location}
                               </span>
-                              <span className={`text-[8px] font-extrabold px-1.5 py-0.25 rounded uppercase leading-normal ${
-                                hotspot.severity === 'critical' ? 'bg-red-500/15 text-red-500' :
-                                hotspot.severity === 'high' ? 'bg-amber-500/15 text-amber-500' :
-                                'bg-emerald-500/15 text-emerald-500'
-                              }`}>
+                              <span className={`text-xs font-semibold px-1.5 py-0.25 rounded leading-normal ${SEVERITY_CHIP[hotspot.severity] ?? SEVERITY_CHIP.low}`}>
                                 {hotspot.severity}
                               </span>
                             </div>
                             
-                            <div className="flex justify-between items-center text-[10px] text-muted-foreground">
+                            <div className="flex justify-between items-center text-xs text-muted-foreground">
                               <span>{hotspot.disease}</span>
-                              <span className="font-mono font-bold text-foreground">{hotspot.cases} cases</span>
+                              <span className="font-mono font-semibold text-foreground">{hotspot.cases} cases</span>
                             </div>
 
                             {/* View Details hover trigger */}
-                            <div className="mt-2.5 pt-2 border-t border-border/30 flex justify-between items-center text-[9px] font-bold text-primary opacity-0 group-hover/item:opacity-100 transition-opacity">
+                            <div className="mt-2.5 pt-2 border-t border-border/30 flex justify-between items-center text-xs font-semibold text-primary opacity-0 group-hover/item:opacity-100 transition-opacity">
                               <span>Inspect Node Details</span>
                               <Eye className="w-3.5 h-3.5 text-primary" />
                             </div>
@@ -1174,30 +923,30 @@ export default function DashboardPage() {
 
         {/* PENDING REPORTS QUEUE */}
         {(user?.role === ROLES.ADMIN || user?.role === ROLES.HEALTH_WORKER) && pendingOutbreaks && pendingOutbreaks.length > 0 && (
-          <div className="bg-card/70 border border-amber-500/30 backdrop-blur-md rounded-2xl p-5 md:p-6 shadow-sm mb-6">
+          <div className="bg-card border border-amber-500/30  rounded-md p-5 md:p-6 shadow-sm mb-6">
             <div className="flex items-center gap-2 mb-4">
               <ShieldAlert className="w-5 h-5 text-amber-500" />
-              <h3 className="text-sm font-bold text-foreground">Community Moderation Queue (Pending User Reports)</h3>
+              <h3 className="text-xs font-mono font-semibold text-muted-foreground">Community Moderation Queue (Pending User Reports)</h3>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {pendingOutbreaks.map((pending: any) => (
                 <div key={pending._id} className="p-4 rounded-xl border border-border/60 bg-secondary/20 relative">
                   <div className="flex justify-between items-start mb-2">
-                    <span className="text-xs font-bold text-foreground">
+                    <span className="text-xs font-semibold text-foreground">
                       {pending.location}
                     </span>
-                    <span className="text-[10px] font-extrabold px-1.5 py-0.25 rounded bg-amber-500/15 text-amber-500 uppercase">
+                    <span className="text-xs font-semibold px-1.5 py-0.25 rounded bg-amber-500/15 text-amber-500 ">
                       PENDING
                     </span>
                   </div>
-                  <div className="text-[11px] text-muted-foreground mb-3 space-y-1">
+                  <div className="text-xs text-muted-foreground mb-3 space-y-1">
                     <div><span className="font-semibold">Disease:</span> {pending.disease}</div>
                     <div><span className="font-semibold">Reported Cases:</span> {pending.cases}</div>
                     {pending.notes && <div><span className="font-semibold">Notes:</span> {pending.notes}</div>}
                   </div>
                   <Button 
                     onClick={() => handleApprovePending(pending._id)}
-                    className="w-full h-8 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-500 text-[10px] font-bold border border-emerald-500/30"
+                    className="w-full h-8 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-500 text-xs font-semibold border border-emerald-500/30"
                   >
                     <Check className="w-3.5 h-3.5 mr-1" />
                     Approve & Merge to Map
@@ -1217,12 +966,12 @@ export default function DashboardPage() {
             />
           </div>
 
-          {/* Citizen Quick Guidance for Public Users OR AI Analysis Console for Staff/Admin */}
+          {/* Citizen Quick Guidance for Public Users OR Ask about local health trends for Staff/Admin */}
           <div className="lg:col-span-4 flex flex-col">
             {user?.role === ROLES.PUBLIC_USER ? (
-              <div className="bg-card border border-border rounded-2xl p-5 flex flex-col shadow-lg flex-1 min-h-[300px] justify-between">
+              <div className="bg-card border border-border rounded-md p-5 flex flex-col  flex-1 min-h-[300px] justify-between">
                 <div>
-                  <div className="flex items-center gap-2 mb-3 border-b border-border/40 pb-3 text-xs font-bold text-foreground">
+                  <div className="flex items-center gap-2 mb-3 border-b border-border/40 pb-3 text-xs font-semibold text-foreground">
                     <ShieldCheck className="w-4 h-4 text-emerald-500" />
                     <span>Citizen Public Health Guidance</span>
                   </div>
@@ -1232,17 +981,17 @@ export default function DashboardPage() {
                   <div className="space-y-2.5">
                     <div className="p-3 rounded-xl bg-destructive/10 border border-destructive/20 flex items-center justify-between">
                       <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-lg bg-destructive/20 text-destructive flex items-center justify-center font-bold text-xs">
+                        <div className="w-8 h-8 rounded-lg bg-destructive/20 text-destructive flex items-center justify-center font-semibold text-xs">
                           108
                         </div>
                         <div>
-                          <span className="text-xs font-bold text-foreground block">Emergency Dispatch</span>
-                          <span className="text-[10px] text-muted-foreground">National Ambulance Helpline</span>
+                          <span className="text-xs font-semibold text-foreground block">Emergency Dispatch</span>
+                          <span className="text-xs text-muted-foreground">National Ambulance Helpline</span>
                         </div>
                       </div>
                       <a 
                         href="tel:108"
-                        className="px-2.5 py-1 rounded-lg bg-destructive text-white text-[10px] font-bold hover:bg-destructive/90 transition-all shadow-xs"
+                        className="px-2.5 py-1 rounded-lg bg-destructive text-white text-xs font-semibold hover:bg-destructive/90 transition-all shadow-xs"
                       >
                         Call 108
                       </a>
@@ -1257,7 +1006,7 @@ export default function DashboardPage() {
                         <Bot className="w-4 h-4 text-primary" />
                         <div>
                           <span className="text-xs font-semibold text-foreground block">Health Assistant AI</span>
-                          <span className="text-[10px] text-muted-foreground">General wellness inquiries</span>
+                          <span className="text-xs text-muted-foreground">General wellness inquiries</span>
                         </div>
                       </div>
                       <ArrowRight className="w-3.5 h-3.5 text-muted-foreground" />
@@ -1272,7 +1021,7 @@ export default function DashboardPage() {
                         <Activity className="w-4 h-4 text-violet-400" />
                         <div>
                           <span className="text-xs font-semibold text-foreground block">Symptom Triage</span>
-                          <span className="text-[10px] text-muted-foreground">Assess severity & guidance</span>
+                          <span className="text-xs text-muted-foreground">Assess severity & guidance</span>
                         </div>
                       </div>
                       <ArrowRight className="w-3.5 h-3.5 text-muted-foreground" />
@@ -1287,62 +1036,22 @@ export default function DashboardPage() {
                         <FileText className="w-4 h-4 text-emerald-400" />
                         <div>
                           <span className="text-xs font-semibold text-foreground block">Health Education</span>
-                          <span className="text-[10px] text-muted-foreground">Disease prevention guides</span>
+                          <span className="text-xs text-muted-foreground">Disease prevention guides</span>
                         </div>
                       </div>
                       <ArrowRight className="w-3.5 h-3.5 text-muted-foreground" />
                     </button>
                   </div>
                 </div>
-                <div className="pt-3 border-t border-border/30 text-[10px] text-muted-foreground text-center">
+                <div className="pt-3 border-t border-border/30 text-xs text-muted-foreground text-center">
                   Verified public health information compliant with NDHM standards
                 </div>
               </div>
             ) : (
-              <div className="bg-card border border-border rounded-2xl p-5 flex flex-col shadow-lg flex-1 min-h-[300px]">
-                <div className="flex items-center justify-between mb-4 border-b border-border/40 pb-3">
-                  <div className="flex items-center gap-2 text-xs font-bold text-foreground">
-                    <TerminalIcon className="w-4 h-4 text-primary" /> AI Analysis Console
-                  </div>
-                  
-                  {/* Speech Micro Sensor Simulation Trigger */}
-                  <button
-                    onClick={triggerAudioScanner}
-                    disabled={isRecording}
-                    className={`w-7 h-7 rounded-lg flex items-center justify-center border transition-all ${
-                      isRecording 
-                        ? "bg-red-500 border-red-500 text-white animate-pulse" 
-                        : "bg-secondary hover:bg-secondary/80 border-border text-muted-foreground hover:text-foreground"
-                    }`}
-                    title="Simulate Voice Report Ingestion"
-                  >
-                    <Mic className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-                
-                <div className="flex-1 bg-secondary/40 rounded-xl border border-border p-4 font-mono text-[10px] text-muted-foreground flex flex-col justify-between h-[160px]">
-                  <div className="overflow-y-auto space-y-1.5 max-h-[140px] pr-1 scrollbar-thin">
-                    {terminalLogs.map((log, i) => (
-                      <div key={i} className="whitespace-pre-wrap leading-relaxed">
-                        {log}
-                      </div>
-                    ))}
-                    <div ref={terminalEndRef} />
-                  </div>
-                  
-                  <form onSubmit={handleTerminalSubmit} className="mt-3 pt-3 border-t border-border/40 flex items-center gap-2">
-                    <span className="text-primary font-bold">{`>`}</span>
-                    <input
-                      value={terminalInput}
-                      onChange={(e) => setTerminalInput(e.target.value)}
-                      placeholder="type directive..."
-                      className="flex-1 bg-transparent text-[10px] text-foreground focus:outline-none focus:ring-0 placeholder:text-muted-foreground/60 border-none p-0"
-                    />
-                    <button type="submit" className="text-primary hover:text-primary-foreground p-1 transition-all">
-                      <Send className="w-3.5 h-3.5" />
-                    </button>
-                  </form>
-                </div>
+              <div className="bg-card border border-border rounded-md p-5 flex flex-col gap-4">
+                <h3 className="text-base font-semibold text-foreground">Questions about local health trends?</h3>
+                <p className="text-sm text-muted-foreground">Ask the health assistant.</p>
+                <Button onClick={() => router.push('/chatbot')} className="w-fit">Ask the health assistant</Button>
               </div>
             )}
           </div>
@@ -1350,10 +1059,10 @@ export default function DashboardPage() {
 
         {/* Global Distribution details + Hardware Node Toggles */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-6 bg-card border border-border rounded-2xl p-6 shadow-lg flex flex-col h-[300px]">
+          <div className="lg:col-span-6 bg-card border border-border rounded-md p-6  flex flex-col h-[300px]">
              <div className="flex items-center gap-2 mb-4 border-b border-border/40 pb-3">
                <Activity className="w-4.5 h-4.5 text-violet-400" />
-               <h3 className="text-sm font-bold text-foreground">Incidents Ratio</h3>
+               <h3 className="text-xs font-mono font-semibold text-muted-foreground">Incidents Ratio</h3>
              </div>
              <div className="flex-1 min-h-0">
                 <DistributionSection compact distributionData={getDynamicDistribution()} />
@@ -1361,78 +1070,27 @@ export default function DashboardPage() {
           </div>
 
           {/* Node Controllers (HUD switches / WHO Feed) */}
-          <div className="lg:col-span-6 bg-card border border-border rounded-2xl p-6 shadow-lg flex flex-col justify-between text-left min-h-[300px]">
+          <div className="lg:col-span-6 bg-card border border-border rounded-md p-6  flex flex-col justify-between text-left min-h-[300px]">
             <div>
               <div className="flex items-center gap-2.5 mb-3 border-b border-border/40 pb-3 justify-between">
                 <div className="flex gap-3 text-xs">
-                  {(user?.role === ROLES.ADMIN || user?.role === ROLES.HEALTH_WORKER) && (
-                    <button 
-                      onClick={() => setConfigTab("hud")}
-                      className={`font-bold pb-1 border-b-2 transition-all ${configTab === 'hud' ? 'border-primary text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground'}`}
-                    >
-                      Sensory Config
-                    </button>
-                  )}
                   <button 
                     onClick={() => setConfigTab("who")}
-                    className={`font-bold pb-1 border-b-2 transition-all ${configTab === 'who' ? 'border-primary text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground'}`}
+                    className={`font-semibold pb-1 border-b-2 transition-all ${configTab === 'who' ? 'border-primary text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground'}`}
                   >
                     WHO Feed (IND)
                   </button>
                 </div>
-                <span className="text-[9px] font-mono text-muted-foreground uppercase">{configTab === 'hud' ? 'HUD CONTROL' : 'PUBLIC HEALTH DATA'}</span>
+                <span className="text-sm text-muted-foreground ">Public data</span>
               </div>
               
-              {configTab === 'hud' ? (
-                <div className="space-y-4 pt-2 text-xs font-semibold text-foreground">
-                  <div className="flex items-center justify-between">
-                    <span className="flex items-center gap-2"><Volume2 className="w-4 h-4 text-cyan-400" /> Acoustic Scanning Node</span>
-                    <input
-                      type="checkbox"
-                      checked={acousticScanner}
-                      onChange={(e) => {
-                        setAcousticScanner(e.target.checked);
-                        toast.info(`Acoustic scanning node set to ${e.target.checked ? 'ONLINE' : 'OFFLINE'}`);
-                        setTerminalLogs(prev => [...prev, `[CONFIG] Acoustic scanning hardware is now ${e.target.checked ? 'ACTIVE' : 'DEACTIVATED'}`]);
-                      }}
-                      className="w-4 h-4 text-primary bg-secondary border-border focus:ring-0 rounded cursor-pointer"
-                    />
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="flex items-center gap-2"><Eye className="w-4 h-4 text-violet-400" /> OCR Report Scan Node</span>
-                    <input
-                      type="checkbox"
-                      checked={ocrScanner}
-                      onChange={(e) => {
-                        setOcrScanner(e.target.checked);
-                        toast.info(`OCR scanner node set to ${e.target.checked ? 'ONLINE' : 'OFFLINE'}`);
-                        setTerminalLogs(prev => [...prev, `[CONFIG] Optical text reader node is now ${e.target.checked ? 'ONLINE' : 'DEACTIVATED'}`]);
-                      }}
-                      className="w-4 h-4 text-primary bg-secondary border-border focus:ring-0 rounded cursor-pointer"
-                    />
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="flex items-center gap-2"><Globe className="w-4 h-4 text-emerald-400" /> Heatmap Interpolation</span>
-                    <input
-                      type="checkbox"
-                      checked={heatmapInterpolation}
-                      onChange={(e) => {
-                        setHeatmapInterpolation(e.target.checked);
-                        toast.info(`Geospatial Heatmap Interpolation set to ${e.target.checked ? 'ENABLED' : 'DISABLED'}`);
-                        setTerminalLogs(prev => [...prev, `[CONFIG] Heatmap rendering algorithm set to ${e.target.checked ? 'INTERPOLATED' : 'DISCRETE'}`]);
-                      }}
-                      className="w-4 h-4 text-primary bg-secondary border-border focus:ring-0 rounded cursor-pointer"
-                    />
-                  </div>
-                </div>
-              ) : (
                 <div className="space-y-3 pt-1 text-xs">
                   <div className="flex justify-between items-center bg-secondary/30 p-1.5 rounded-lg border border-border/30">
-                    <span className="text-[10px] text-muted-foreground uppercase font-bold">Select Disease</span>
+                    <span className="text-xs text-muted-foreground font-semibold">Select Disease</span>
                     <select 
                       value={whoDisease}
                       onChange={(e) => setWhoDisease(e.target.value)}
-                      className="bg-background border border-border rounded px-2 py-1 text-[10px] text-foreground focus:outline-none"
+                      className="bg-background border border-border rounded px-2 py-1 text-xs text-foreground focus:outline-none"
                     >
                       <option value="cholera">Cholera cases</option>
                       <option value="malaria">Malaria cases</option>
@@ -1441,23 +1099,22 @@ export default function DashboardPage() {
                   
                   <div className="h-[120px] overflow-y-auto space-y-1.5 scrollbar-thin pr-1 text-left">
                     {whoLoading ? (
-                      <div className="text-center text-muted-foreground py-6 animate-pulse text-[10px]">Loading WHO Feed...</div>
+                      <div className="text-center text-muted-foreground py-6 animate-pulse text-xs">Loading WHO Feed...</div>
                     ) : whoRecords.length === 0 ? (
-                      <div className="text-center text-muted-foreground py-6 italic text-[10px]">No WHO records found.</div>
+                      <div className="text-center text-muted-foreground py-6 text-xs">WHO figures for India are not available right now.</div>
                     ) : (
                       whoRecords.map((r, i) => (
-                        <div key={i} className="flex justify-between items-center py-1 border-b border-border/20 text-[10px] font-mono">
+                        <div key={i} className="flex justify-between items-center py-1 border-b border-border/20 text-xs font-mono">
                           <span className="text-muted-foreground font-semibold">Year {r.year}</span>
-                          <span className="text-foreground font-bold">{r.cases.toLocaleString()} cases</span>
+                          <span className="text-foreground font-semibold">{r.cases.toLocaleString()} cases</span>
                         </div>
                       ))
                     )}
                   </div>
                 </div>
-              )}
             </div>
             
-            <div className="text-[10px] text-muted-foreground uppercase font-semibold tracking-wider pt-4 border-t border-border/40 mt-6 flex justify-between items-center">
+            <div className="text-xs text-muted-foreground font-semibold pt-4 border-t border-border/40 mt-6 flex justify-between items-center">
               <span>Data synced</span>
               <span className="text-emerald-500">● Live</span>
             </div>
@@ -1481,7 +1138,7 @@ export default function DashboardPage() {
                   <X className="w-5 h-5" />
                 </button>
                 
-                <h3 className="text-xl font-bold mb-1.5 flex items-center gap-2">
+                <h3 className="text-xl font-semibold mb-1.5 flex items-center gap-2">
                   <AlertOctagon className="w-5.5 h-5.5 text-primary" /> Simulated Case Report (Sandbox)
                 </h3>
                 <p className="text-xs text-muted-foreground mb-6">
@@ -1490,7 +1147,7 @@ export default function DashboardPage() {
 
                 <form onSubmit={submitSimulationForm} className="space-y-4">
                   <div>
-                    <label className="text-[10px] uppercase font-bold text-muted-foreground block mb-1">Disease</label>
+                    <label className="text-xs font-semibold text-muted-foreground block mb-1">Disease</label>
                     <select
                       value={mockForm.disease}
                       onChange={(e) => setMockForm(prev => ({ ...prev, disease: e.target.value }))}
@@ -1506,7 +1163,7 @@ export default function DashboardPage() {
 
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="text-[10px] uppercase font-bold text-muted-foreground block mb-1">Cases Count</label>
+                      <label className="text-xs font-semibold text-muted-foreground block mb-1">Cases Count</label>
                       <input
                         type="number"
                         value={mockForm.cases}
@@ -1515,7 +1172,7 @@ export default function DashboardPage() {
                       />
                     </div>
                     <div>
-                      <label className="text-[10px] uppercase font-bold text-muted-foreground block mb-1">Severity</label>
+                      <label className="text-xs font-semibold text-muted-foreground block mb-1">Severity</label>
                       <select
                         value={mockForm.severity}
                         onChange={(e) => setMockForm(prev => ({ ...prev, severity: e.target.value }))}
@@ -1531,7 +1188,7 @@ export default function DashboardPage() {
 
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="text-[10px] uppercase font-bold text-muted-foreground block mb-1">State</label>
+                      <label className="text-xs font-semibold text-muted-foreground block mb-1">State</label>
                       <select
                         value={selectedState}
                         onChange={(e) => handleStateChange(e.target.value)}
@@ -1543,7 +1200,7 @@ export default function DashboardPage() {
                       </select>
                     </div>
                     <div>
-                      <label className="text-[10px] uppercase font-bold text-muted-foreground block mb-1">District / City</label>
+                      <label className="text-xs font-semibold text-muted-foreground block mb-1">District / City</label>
                       <select
                         value={selectedDistrict}
                         onChange={(e) => handleDistrictChange(e.target.value)}
@@ -1557,7 +1214,7 @@ export default function DashboardPage() {
                   </div>
 
                   <div>
-                    <label className="text-[10px] uppercase font-bold text-muted-foreground block mb-1">Target Location Label</label>
+                    <label className="text-xs font-semibold text-muted-foreground block mb-1">Target Location Label</label>
                     <input
                       type="text"
                       value={mockForm.location}
@@ -1568,7 +1225,7 @@ export default function DashboardPage() {
 
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="text-[10px] uppercase font-bold text-muted-foreground block mb-1">Latitude</label>
+                      <label className="text-xs font-semibold text-muted-foreground block mb-1">Latitude</label>
                       <input
                         type="number"
                         step="0.0001"
@@ -1578,7 +1235,7 @@ export default function DashboardPage() {
                       />
                     </div>
                     <div>
-                      <label className="text-[10px] uppercase font-bold text-muted-foreground block mb-1">Longitude</label>
+                      <label className="text-xs font-semibold text-muted-foreground block mb-1">Longitude</label>
                       <input
                         type="number"
                         step="0.0001"
@@ -1594,13 +1251,13 @@ export default function DashboardPage() {
                       type="button" 
                       variant="outline" 
                       onClick={() => setIsSimulateOpen(false)}
-                      className="flex-1 h-11 rounded-xl text-sm font-bold border-border"
+                      className="flex-1 h-11 rounded-xl text-sm font-semibold border-border"
                     >
                       Cancel
                     </Button>
                     <Button 
                       type="submit" 
-                      className="flex-1 h-11 rounded-xl text-sm font-bold bg-primary text-primary-foreground shadow-lg"
+                      className="flex-1 h-11 rounded-xl text-sm font-semibold bg-primary text-primary-foreground "
                     >
                       Report Case
                     </Button>

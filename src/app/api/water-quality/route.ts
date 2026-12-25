@@ -1,7 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { waterRisk } from '@/lib/waterRisk';
+import { checkRateLimit, getClientIp, retryText } from '@/lib/rateLimit';
 
 export async function GET(request: NextRequest) {
   try {
+    const limit = checkRateLimit(`water:${getClientIp(request)}`, 60, 60000);
+    if (!limit.allowed) {
+      return NextResponse.json({ error: `Too many requests. Please try again in ${retryText(limit.retryAfterMs)}.` }, { status: 429 });
+    }
     const { searchParams } = new URL(request.url);
     const latStr = searchParams.get('lat');
     const lonStr = searchParams.get('lon');
@@ -10,10 +16,10 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'Missing latitude or longitude parameters' }, { status: 400 });
     }
 
-    const lat = parseFloat(latStr);
-    const lon = parseFloat(lonStr);
+    const lat = Number(latStr);
+    const lon = Number(lonStr);
 
-    if (isNaN(lat) || isNaN(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) {
+    if (!Number.isFinite(lat) || !Number.isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) {
       return NextResponse.json({ 
         error: 'Invalid coordinates. Latitude must be between -90 and 90, and longitude between -180 and 180.' 
       }, { status: 400 });
@@ -50,31 +56,21 @@ export async function GET(request: NextRequest) {
     const humidity = typeof weatherData.current.relative_humidity_2m === 'number' ? weatherData.current.relative_humidity_2m : 60;
     const rainfall = typeof weatherData.current.precipitation === 'number' ? weatherData.current.precipitation : 0.0;
 
-    // Mathematical runoff model estimating environmental risk parameters
-    // Note: These values are mathematical estimates, NOT direct laboratory or sensor observations
-    const coordSeed = Math.sin(lat) * Math.cos(lon);
-    let pH = 7.2 - Math.min(0.6, rainfall * 0.04) - (coordSeed * 0.25);
-    pH = Number(Math.max(6.0, Math.min(8.5, pH)).toFixed(2));
-
-    let turbidity = 1.2 + (rainfall * 2.1) + Math.abs(coordSeed * 1.5);
-    turbidity = Number(Math.max(0.5, Math.min(25.0, turbidity)).toFixed(2));
-
-    const riskLevel = (turbidity > 5.0 || pH < 6.5 || pH > 8.0) ? 'High' : 'Low';
+    const risk = waterRisk({ temperature: tempCelsius, rainfall, humidity });
 
     return NextResponse.json({
       provenance: {
         dataType: 'modeled_estimate',
         isDirectMeasurement: false,
-        model: 'meteorological_runoff_estimate',
-        description: 'Parameters are mathematically estimated from terrain coordinates and rainfall runoff telemetry. These are NOT direct laboratory or sensor measurements.',
+        model: 'weather_rule_estimate',
+        description: 'Risk is estimated with a simple rule from current temperature, rainfall and humidity. It is not a test of your water.',
         weatherSource: 'Open-Meteo API',
         stationCoordinates: { lat, lon },
         retrievedAt: new Date().toISOString()
       },
       waterQuality: {
-        pH,
-        turbidity,
-        riskLevel,
+        riskLevel: risk.level,
+        reason: risk.reason,
         isEstimated: true,
         dataType: 'modeled_estimate'
       },
@@ -90,7 +86,7 @@ export async function GET(request: NextRequest) {
   } catch (error: any) {
     console.error('Water Quality API error:', error);
     return NextResponse.json(
-      { error: 'Failed to fetch water quality data', details: error.message },
+      { error: 'Failed to fetch water quality data' },
       { status: 500 }
     );
   }

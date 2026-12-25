@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from 'react';
+import { Suspense, useEffect } from 'react';
 import { AuthProvider } from '@/contexts/AuthContext';
 
 import { SettingsProvider } from '@/contexts/SettingsContext';
@@ -8,6 +8,8 @@ import { SettingsProvider } from '@/contexts/SettingsContext';
 import { ConvexClientProvider } from './ConvexProvider';
 import AppLayout from '../layout/AppLayout';
 import { Toaster } from "@/components/ui/sonner";
+import LegalDialog from '@/components/legal/LegalDialog';
+import CookieNotice from '@/components/legal/CookieNotice';
 import '@/lib/i18n';
 
 export default function ClientProviders({ children }: { children: any }) {
@@ -33,7 +35,9 @@ export default function ClientProviders({ children }: { children: any }) {
           <AppLayout>
             {children}
           </AppLayout>
-          <Toaster position="top-right" richColors closeButton />
+          <Suspense fallback={null}><LegalDialog /></Suspense>
+          <CookieNotice />
+          <Toaster position="bottom-right" offset="calc(var(--cookie-h, 0px) + 16px)" mobileOffset="calc(var(--cookie-h, 0px) + 16px)" richColors closeButton />
         </AuthProvider>
       </SettingsProvider>
     </ConvexClientProvider>

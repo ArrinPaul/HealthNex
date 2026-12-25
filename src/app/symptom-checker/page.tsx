@@ -3,8 +3,9 @@
 import { useState } from "react";
 import ProtectedRoute from "@/components/layout/ProtectedRoute";
 import SymptomCheckerModal from "@/components/SymptomCheckerModal";
+import { PageHeader } from "@/components/ui/page-header";
 import { Button } from "@/components/ui/button";
-import { Activity, History, Stethoscope } from "lucide-react";
+import { Stethoscope } from "lucide-react";
 import { useQuery } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import { useAuth } from "@/contexts/AuthContext";
@@ -22,81 +23,38 @@ export default function SymptomCheckerPage() {
 
   return (
     <ProtectedRoute allowedRoles={["admin", "health-worker", "public-user"]}>
-      <div className="max-w-4xl mx-auto space-y-6">
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-            <div>
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground flex items-center gap-2">
-                <Activity className="w-6 h-6 text-primary" />
-                AI Symptom Checker
-              </h1>
-              <p className="text-sm text-muted-foreground mt-1">
-                Take our AI-driven assessment to understand your symptoms and explore potential conditions to discuss with your physician.
-              </p>
-            </div>
-            <Button onClick={() => setIsModalOpen(true)} className="bg-primary text-primary-foreground font-semibold shadow-sm rounded-lg">
-              <Stethoscope className="w-4 h-4 mr-2" />
-              Start New Assessment
-            </Button>
-          </div>
+      <div className="space-y-8">
+        <PageHeader
+          eyebrow="Symptom checker"
+          title="Check your symptoms"
+          description="Answer a few questions to see which conditions your symptoms may match, and when to see a doctor."
+          actions={<Button size="lg" onClick={() => setIsModalOpen(true)}><Stethoscope className="w-5 h-5" /> Start a check</Button>}
+        />
 
-          {/* Clinical Disclaimer Callout */}
-          <div className="p-3.5 bg-amber-500/10 border border-amber-500/20 rounded-xl text-xs text-amber-600 dark:text-amber-400 flex items-start gap-3">
-            <span className="font-bold uppercase tracking-wider text-[10px] bg-amber-500/20 px-2 py-0.5 rounded border border-amber-500/30 shrink-0">
-              Notice
-            </span>
-            <span>
-              HealthNex AI assessments provide triage and educational guidance only. They do not constitute certified clinical diagnoses or treatment prescriptions. Always seek professional evaluation from a doctor.
-            </span>
-          </div>
+        <p className="text-base border-l-4 border-destructive pl-4 py-1 max-w-2xl">
+          <strong className="font-semibold">Feeling very unwell? Call 108 now.</strong> <span className="text-muted-foreground">This check is general guidance, not a diagnosis.</span>
+        </p>
 
-          <div className="bg-card border border-border rounded-2xl p-6 shadow-sm">
-            <h2 className="text-sm font-bold flex items-center gap-2 border-b border-border/50 pb-3 mb-4">
-              <History className="w-4 h-4 text-primary" />
-              Assessment History
-            </h2>
-
-            {assessments === undefined ? (
-              <div className="text-xs text-muted-foreground animate-pulse py-8 text-center">Loading history...</div>
-            ) : assessments.length === 0 ? (
-              <div className="text-center py-10 bg-secondary/20 rounded-xl border border-dashed border-border/50">
-                <div className="w-12 h-12 bg-primary/10 text-primary rounded-full flex items-center justify-center mx-auto mb-3">
-                  <Activity className="w-6 h-6" />
-                </div>
-                <h3 className="text-sm font-bold text-foreground">No assessments yet</h3>
-                <p className="text-xs text-muted-foreground mt-1 mb-4">Take your first symptom assessment to keep track of your health.</p>
-                <Button onClick={() => setIsModalOpen(true)} variant="outline" className="text-xs font-bold">
-                  Start Assessment
-                </Button>
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {assessments.map((record: any) => (
-                  <div key={record._id} className="p-4 rounded-xl border border-border bg-secondary/10 flex flex-col md:flex-row gap-4 items-start md:items-center justify-between">
-                    <div>
-                      <div className="flex items-center gap-2 mb-1">
-                        <span className="text-sm font-bold text-primary">{record.predictedDisease}</span>
-                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 font-bold border border-emerald-500/20">
-                          {record.predictionScore}% Match
-                        </span>
-                      </div>
-                      <div className="text-xs text-muted-foreground flex items-center gap-1 mb-2">
-                        <span>Reported symptoms: {record.symptomsProvided.join(", ") || "None"}</span>
-                      </div>
-                      <div className="text-[10px] text-muted-foreground/80">
-                        {new Date(record.timestamp).toLocaleString()}
-                      </div>
-                    </div>
-                    {record.notes && (
-                      <div className="text-xs bg-secondary/50 p-2.5 rounded-lg max-w-sm italic border border-border/50">
-                        "{record.notes}"
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
+        <section aria-labelledby="past-heading" className="sheet dark:!shadow-[8px_8px_0_color-mix(in_oklab,var(--foreground)_22%,transparent)] bg-card rounded-md">
+          <h2 id="past-heading" className="font-mono text-xs font-semibold text-muted-foreground border-b-2 border-border px-6 py-3">Your past checks</h2>
+          {assessments === undefined ? (
+            <p className="text-sm text-muted-foreground p-6">Loading…</p>
+          ) : assessments.length === 0 ? (
+            <p className="text-sm text-muted-foreground p-6">You have not done a check yet.</p>
+          ) : (
+            <ul className="divide-y divide-dashed divide-border px-6">
+              {assessments.map((record: any) => (
+                <li key={record._id} className="py-4 space-y-1 min-w-0">
+                  <p className="text-base font-medium break-words">{record.predictedDisease}</p>
+                  <p className="text-sm text-muted-foreground break-words">Symptoms: {record.symptomsProvided.join(', ') || 'none listed'}</p>
+                  {record.notes && <p className="text-sm text-muted-foreground break-words">Note: {record.notes}</p>}
+                  <p className="text-xs font-mono text-muted-foreground tabular-nums">{new Date(record.timestamp).toLocaleString()}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
 
         <SymptomCheckerModal 
           isOpen={isModalOpen}

@@ -2,6 +2,7 @@
 
 import ProtectedRoute from '@/components/layout/ProtectedRoute';
 import { Card, CardContent } from '@/components/ui/card';
+import { PageHeader } from '@/components/ui/page-header';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { 
@@ -12,6 +13,7 @@ import {
 import { useState, useEffect, useCallback } from 'react';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
+import { cleanTel } from '@/lib/utils';
 import { lookupCoordsFromLocation } from '@/lib/location-utils';
 
 interface Facility {
@@ -24,7 +26,6 @@ interface Facility {
   lat: number;
   lng: number;
   distance: number;
-  isOpen: boolean | null;
   openingHours: string;
   specialties: string[];
   operator: string;
@@ -32,72 +33,35 @@ interface Facility {
 }
 
 const FacilityCard = ({ facility }: { facility: Facility }) => (
-  <div className="p-5 rounded-xl bg-card border border-border hover:border-primary/40 transition-all group">
-    <div className="flex items-start justify-between mb-4">
-      <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${
-        facility.type === 'hospital' ? 'bg-primary/10 text-primary' :
-        facility.type === 'pharmacy' ? 'bg-emerald-500/10 text-emerald-500' :
-        'bg-blue-500/10 text-blue-500'
-      }`}>
-        {facility.type === 'pharmacy' ? <Pill className="w-5 h-5" /> : <Hospital className="w-5 h-5" />}
-      </div>
-      <div className="text-right">
-        <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${
-          facility.isOpen === true ? 'bg-emerald-500/10 text-emerald-500' :
-          facility.isOpen === false ? 'bg-rose-500/10 text-rose-500' :
-          'bg-gray-500/10 text-gray-500'
-        }`}>
-          {facility.isOpen === true ? 'Open' : facility.isOpen === false ? 'Closed' : 'Hours N/A'}
+  <li className="py-5 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+    <div className="min-w-0 space-y-1">
+      <div className="flex items-center gap-2 flex-wrap">
+        <h3 className="font-sans text-base font-medium">{facility.name}</h3>
+        <span className="text-xs font-mono font-semibold text-muted-foreground flex items-center gap-1">
+          {facility.type === 'pharmacy' ? <Pill className="w-3.5 h-3.5" /> : <Hospital className="w-3.5 h-3.5" />}
+          {facility.type === 'pharmacy' ? 'Pharmacy' : 'Hospital'}
         </span>
-        <p className="text-xs text-muted-foreground mt-1">{facility.distance} km</p>
       </div>
-    </div>
-
-    <div className="space-y-1 mb-4">
-      <h4 className="font-semibold text-sm">{facility.name}</h4>
-      {facility.address && (
-        <div className="flex items-center gap-1.5 text-muted-foreground">
-          <MapPin className="w-3 h-3 shrink-0" />
-          <p className="text-xs">{facility.address}</p>
-        </div>
-      )}
+      {facility.address && <p className="text-sm text-muted-foreground">{facility.address}</p>}
+      <p className="text-xs font-mono font-semibold text-foreground tabular-nums">
+        {facility.distance} km away{facility.phone && <span className="text-muted-foreground"> · {facility.phone}</span>}
+      </p>
+      <p className="text-sm text-muted-foreground">{facility.openingHours ? `Hours: ${facility.openingHours}` : 'Hours not listed'}</p>
       {facility.specialties.length > 0 && (
-        <div className="flex flex-wrap gap-1 mt-2">
-          {facility.specialties.slice(0, 3).map((s, i) => (
-            <span key={i} className="text-[10px] px-1.5 py-0.5 rounded bg-secondary text-muted-foreground">
-              {s}
-            </span>
-          ))}
-        </div>
+        <p className="text-sm text-muted-foreground">{facility.specialties.slice(0, 3).join(', ')}</p>
       )}
     </div>
-
-    <div className="flex items-center justify-between pt-3 border-t border-border">
-      <div className="flex items-center gap-2">
-        {facility.phone && (
-          <a href={`tel:${facility.phone}`} className="flex items-center gap-1 text-xs text-primary hover:underline">
-            <Phone className="w-3 h-3" /> Call
-          </a>
-        )}
-        {facility.website && (
-          <a href={facility.website} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-xs text-muted-foreground hover:text-primary">
-            <ExternalLink className="w-3 h-3" /> Web
-          </a>
-        )}
-      </div>
-      <Button 
-        size="sm" 
-        variant="ghost" 
-        className="h-7 gap-1 text-xs"
-        onClick={() => {
-          const url = `https://www.google.com/maps/dir/?api=1&destination=${facility.lat},${facility.lng}`;
-          window.open(url, '_blank');
-        }}
-      >
-        <Navigation className="w-3 h-3" /> Directions
+    <div className="flex items-center gap-2 shrink-0">
+      {facility.phone && (
+        <Button size="sm" variant="outline" className="h-11 sm:h-8" asChild><a href={`tel:${cleanTel(facility.phone)}`}><Phone className="w-4 h-4" /> Call</a></Button>
+      )}
+      <Button size="sm" variant="outline" className="h-11 sm:h-8" asChild>
+        <a href={`https://www.google.com/maps/dir/?api=1&destination=${facility.lat},${facility.lng}`} target="_blank" rel="noopener noreferrer">
+          <Navigation className="w-4 h-4" /> Directions
+        </a>
       </Button>
     </div>
-  </div>
+  </li>
 );
 
 export default function ResourcesPage() {
@@ -139,8 +103,7 @@ export default function ResourcesPage() {
       if (data.error) throw new Error(data.error);
       setFacilities(data.facilities || []);
     } catch (err: any) {
-      setError(err.message || 'Failed to load facilities');
-      toast.error('Could not load hospital data');
+      setError('We could not load nearby facilities. Check your connection and try again.');
     } finally {
       setLoading(false);
     }
@@ -153,7 +116,6 @@ export default function ResourcesPage() {
     if (profileLoc) {
       setUserLocation({ lat: profileLoc.lat, lng: profileLoc.lng });
       setLocationLabel(profileLoc.label);
-      fetchFacilities(profileLoc.lat, profileLoc.lng);
       return;
     }
 
@@ -164,8 +126,7 @@ export default function ResourcesPage() {
         if (data && data.latitude && data.longitude) {
           const loc = { lat: data.latitude, lng: data.longitude };
           setUserLocation(loc);
-          setLocationLabel(`${data.city}, ${data.region} (IP Detected)`);
-          fetchFacilities(loc.lat, loc.lng);
+          setLocationLabel(`${data.city}, ${data.region} (approximate)`);
           return;
         }
       } catch (e) {
@@ -175,8 +136,7 @@ export default function ResourcesPage() {
       // Final Fallback: Delhi
       const delhi = { lat: 28.6139, lng: 77.2090 };
       setUserLocation(delhi);
-      setLocationLabel('New Delhi (default fallback)');
-      fetchFacilities(delhi.lat, delhi.lng);
+      setLocationLabel('New Delhi (default, change below)');
     };
 
     // 2. Try browser geolocation
@@ -185,14 +145,10 @@ export default function ResourcesPage() {
         (pos) => {
           const loc = { lat: pos.coords.latitude, lng: pos.coords.longitude };
           setUserLocation(loc);
-          setLocationLabel('Your current location (GPS)');
-          fetchFacilities(loc.lat, loc.lng);
+          setLocationLabel('Your current location');
         },
         (error) => {
           // 3. Geolocation denied/failed — use IP Geolocation
-          if (error.code === error.PERMISSION_DENIED) {
-            toast.warning("GPS blocked by browser. Falling back to IP detection. Please enable location permissions for better accuracy.");
-          }
           fallbackToIP();
         },
         { timeout: 8000, maximumAge: 300000 }
@@ -200,7 +156,14 @@ export default function ResourcesPage() {
     } else {
       fallbackToIP();
     }
-  }, [fetchFacilities, getProfileLocation]);
+    // Detect once on mount; a manual city or a filter change must not re-run this.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Load facilities whenever the place or the type filter changes.
+  useEffect(() => {
+    if (userLocation) fetchFacilities(userLocation.lat, userLocation.lng);
+  }, [userLocation, fetchFacilities]);
 
   const filtered = facilities.filter(f =>
     f.name.toLowerCase().includes(search.toLowerCase()) ||
@@ -208,26 +171,26 @@ export default function ResourcesPage() {
     f.specialties.some(s => s.toLowerCase().includes(search.toLowerCase()))
   );
 
-  const openCount = facilities.filter(f => f.isOpen === true).length;
+
+  const [askingCity, setAskingCity] = useState(false);
+  const [cityInput, setCityInput] = useState('');
 
   const handleManualLocation = async () => {
-    const city = window.prompt("Enter your city name (e.g., Bangalore, Mumbai):");
-    if (!city || city.trim() === '') return;
+    const city = cityInput;
+    if (city.trim() === '') return;
+    setAskingCity(false);
 
     setLoading(true);
     setLocationLabel(`Searching for ${city}...`);
     try {
-      const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(city)}`);
-      const data = await res.json();
-      
-      if (data && data.length > 0) {
-        const lat = parseFloat(data[0].lat);
-        const lng = parseFloat(data[0].lon);
-        setUserLocation({ lat, lng });
-        setLocationLabel(`${data[0].display_name.split(',')[0]} (Manual)`);
-        fetchFacilities(lat, lng);
+      const res = await fetch(`/api/geocode?q=${encodeURIComponent(city.trim())}`);
+      const data = await res.json().catch(() => ({}));
+
+      if (res.ok) {
+        setUserLocation({ lat: data.lat, lng: data.lng });
+        setLocationLabel(String(data.name).trim());
       } else {
-        toast.error("City not found. Please try another name.");
+        toast.error(res.status === 404 ? "City not found. Please try another name." : (data.error || "Could not search for that place. Please try again."));
         setLocationLabel(locationLabel); // revert
         setLoading(false);
       }
@@ -239,145 +202,62 @@ export default function ResourcesPage() {
 
   return (
     <ProtectedRoute>
-      <div className="space-y-6 pb-6">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight">Health Resources</h1>
-            <p className="text-muted-foreground text-sm mt-1">
-              Real hospitals & pharmacies near your location.
-            </p>
+      <div className="space-y-6 pb-6 -mt-0">
+        <PageHeader
+          eyebrow="Nearby care"
+          title="Hospitals and pharmacies"
+          description={<>Within 10 km of {locationLabel}.{' '}
+            <button onClick={() => setAskingCity(true)} className="text-primary underline underline-offset-2 inline-flex items-center min-h-11 sm:min-h-0">Change location</button></>}
+        />
+        {askingCity && (
+          <form className="flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); handleManualLocation(); }}>
+            <Input aria-label="City name" autoFocus placeholder="City, e.g. Bangalore" value={cityInput} onChange={(e) => setCityInput(e.target.value)} className="h-11 w-full sm:w-64 text-base md:text-sm" />
+            <Button type="submit" className="h-11">Search</Button>
+            <Button type="button" variant="outline" className="h-11" onClick={() => setAskingCity(false)}>Cancel</Button>
+          </form>
+        )}
+
+        <div className="rounded-md border-2 border-destructive/50 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm">In an emergency, do not wait. Call the ambulance service.</p>
+          <Button variant="destructive" size="lg" asChild><a href="tel:108"><Phone className="w-4 h-4" /> Call 108</a></Button>
+        </div>
+
+        {!error && <div className="flex flex-col sm:flex-row gap-3 sm:items-center justify-between">
+          <div className="flex gap-2" role="group" aria-label="Facility type">
+            {(['all', 'hospital', 'pharmacy'] as const).map(t => (
+              <Button key={t} size="sm" className="h-11 sm:h-8" variant={filterType === t ? 'default' : 'outline'} aria-pressed={filterType === t} onClick={() => setFilterType(t)}>
+                {t === 'all' ? 'All' : t === 'hospital' ? 'Hospitals' : 'Pharmacies'}
+              </Button>
+            ))}
           </div>
-          <div className="flex items-center gap-2">
-            <div className="relative w-full md:w-64">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <Input
-                placeholder="Search facilities..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="h-10 pl-9 rounded-xl"
-              />
-            </div>
-            <Button
-              variant="outline"
-              size="icon"
-              className="h-10 w-10 shrink-0"
-              onClick={() => userLocation && fetchFacilities(userLocation.lat, userLocation.lng)}
-              disabled={loading}
-            >
-              <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+          <div className="relative w-full sm:w-72">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <Input aria-label="Search facilities" placeholder="Search by name or place" value={search} onChange={(e) => setSearch(e.target.value)} className="h-11 sm:h-10 pl-9 text-base md:text-sm" />
+          </div>
+        </div>}
+
+        {!loading && !error && (
+          <p className="text-xs font-mono font-semibold text-muted-foreground tabular-nums">{filtered.length} found</p>
+        )}
+
+        {loading ? (
+          <div className="flex items-center py-16 text-muted-foreground"><Loader2 className="w-5 h-5 animate-spin mr-2" /><span className="text-sm">Looking for facilities nearby…</span></div>
+        ) : error ? (
+          <div className="py-12 space-y-3">
+            <p className="text-sm">{error}</p>
+            <Button variant="outline" size="sm" onClick={() => userLocation && fetchFacilities(userLocation.lat, userLocation.lng)} disabled={!userLocation}>
+              <RefreshCw className="w-4 h-4" /> Try again
             </Button>
           </div>
-        </div>
+        ) : filtered.length === 0 ? (
+          <p className="py-12 text-sm text-muted-foreground">Nothing found. Try another search or change your location.</p>
+        ) : (
+          <ul className="divide-y divide-dashed divide-border border-y border-border">{filtered.map((f) => <FacilityCard key={f.id} facility={f} />)}</ul>
+        )}
 
-        {/* Location badge */}
-        <div className="flex items-center gap-3 text-xs text-muted-foreground bg-secondary/50 px-3 py-2 rounded-xl border border-border/50 w-fit">
-          <div className="flex items-center gap-2">
-            <MapPinned className="w-3.5 h-3.5 text-primary" />
-            <span>Showing results for: <span className="font-medium text-foreground">{locationLabel}</span></span>
-          </div>
-          <button 
-            onClick={handleManualLocation}
-            className="text-[10px] uppercase font-bold text-primary hover:text-primary-foreground hover:bg-primary px-2 py-1 rounded transition-colors"
-          >
-            Change
-          </button>
-        </div>
-
-        {/* Filter Tabs */}
-        <div className="flex gap-2">
-          {(['all', 'hospital', 'pharmacy'] as const).map(t => (
-            <button
-              key={t}
-              onClick={() => setFilterType(t)}
-              className={`text-xs px-3 py-1.5 rounded-lg font-medium transition-all border ${
-                filterType === t
-                  ? 'bg-primary text-primary-foreground border-primary'
-                  : 'bg-card text-muted-foreground border-border hover:bg-secondary'
-              }`}
-            >
-              {t === 'all' ? 'All' : t === 'hospital' ? 'Hospitals' : 'Pharmacies'}
-            </button>
-          ))}
-        </div>
-
-        {/* Stats */}
-        <div className="grid md:grid-cols-3 gap-4">
-          <div className="p-5 rounded-xl bg-primary/10 border border-primary/20">
-            <p className="text-xs text-primary font-medium mb-1">Nearby Facilities</p>
-            <h3 className="text-2xl font-bold">{loading ? '—' : filtered.length}</h3>
-          </div>
-          <div className="p-5 rounded-xl bg-card border border-border">
-            <div className="flex items-center gap-2 mb-1">
-              <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <p className="text-xs text-muted-foreground">Open Now</p>
-            </div>
-            <h3 className="text-2xl font-bold">{loading ? '—' : openCount}</h3>
-          </div>
-          <div className="p-5 rounded-xl bg-card border border-border">
-            <div className="flex items-center gap-2 mb-1">
-              <MapPin className="w-3.5 h-3.5 text-primary" />
-              <p className="text-xs text-muted-foreground">Search Radius</p>
-            </div>
-            <h3 className="text-2xl font-bold">10 km</h3>
-          </div>
-        </div>
-
-        {/* Content */}
-        <div className="grid lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-8">
-            {loading ? (
-              <div className="flex items-center justify-center py-20 text-muted-foreground">
-                <Loader2 className="w-6 h-6 animate-spin mr-2" />
-                <span className="text-sm">Fetching real hospital data...</span>
-              </div>
-            ) : error ? (
-              <div className="text-center py-20">
-                <p className="text-sm text-rose-500 mb-3">{error}</p>
-                <Button variant="outline" size="sm" onClick={() => userLocation && fetchFacilities(userLocation.lat, userLocation.lng)} disabled={!userLocation}>
-                  <RefreshCw className="w-3 h-3 mr-1" /> Retry
-                </Button>
-              </div>
-            ) : filtered.length === 0 ? (
-              <div className="text-center py-20 text-muted-foreground">
-                <Hospital className="w-8 h-8 mx-auto mb-2 opacity-50" />
-                <p className="text-sm">No facilities found. Try a different search or location.</p>
-              </div>
-            ) : (
-              <div className="grid md:grid-cols-2 gap-4">
-                {filtered.map((f) => (
-                  <FacilityCard key={f.id} facility={f} />
-                ))}
-              </div>
-            )}
-          </div>
-
-          <div className="lg:col-span-4 space-y-4">
-            <Card className="bg-rose-500/10 border border-rose-500/20">
-              <CardContent className="p-5 space-y-3">
-                <h4 className="font-semibold text-sm text-rose-500">Emergency</h4>
-                <Button className="w-full h-10 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-sm font-medium gap-2" asChild>
-                  <a href="tel:108">
-                    <Phone className="w-4 h-4" /> Call Emergency (108)
-                  </a>
-                </Button>
-              </CardContent>
-            </Card>
-
-            <Card className="bg-card border border-border">
-              <CardContent className="p-5 space-y-3">
-                <h4 className="font-semibold text-sm">Data Source</h4>
-                <p className="text-xs text-muted-foreground">
-                  Hospital data provided by OpenStreetMap contributors. Coordinates and details are community-maintained.
-                </p>
-                <Button variant="outline" size="sm" className="w-full" asChild>
-                  <a href="https://www.openstreetmap.org" target="_blank" rel="noopener noreferrer">
-                    <ExternalLink className="w-3 h-3 mr-1" /> OpenStreetMap
-                  </a>
-                </Button>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
+        <p className="text-sm text-muted-foreground">
+          Facility data comes from OpenStreetMap contributors and may be out of date. Call ahead before you travel.
+        </p>
       </div>
     </ProtectedRoute>
   );

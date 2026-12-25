@@ -18,12 +18,14 @@ export interface JWTPayload {
 }
 
 export class JWTService {
-  static generateToken(payload: Omit<JWTPayload, 'iat' | 'exp'>): string {
+  // The one-day session lives in a cookie that page scripts cannot read. Scripts get a 15-minute copy ('15m') for
+  // backend calls, so a token stolen by an injected script stops working quickly.
+  static generateToken(payload: Omit<JWTPayload, 'iat' | 'exp'>, expiresIn: '1d' | '15m' = '1d'): string {
     return jwt.sign(
       payload,
       JWT_SECRET,
       {
-        expiresIn: '1d',
+        expiresIn,
         algorithm: 'HS256'
       }
     );

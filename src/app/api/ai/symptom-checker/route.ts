@@ -1,6 +1,8 @@
 import { NextRequest } from "next/server";
+import { readJsonBody } from '@/lib/safeJson';
 import { checkAiLimit } from "@/lib/aiLimit";
 import { privateJsonResponse } from "@/lib/apiResponse";
+import { isEmergencyText, EMERGENCY_ADVICE } from "@/lib/emergency";
 
 function sanitizeMessageText(input: string): string {
   return input
@@ -16,7 +18,8 @@ export async function POST(req: NextRequest) {
       return privateJsonResponse({ error: 'Too many requests. Please try again later.' }, { status: 429 });
     }
 
-    const body = await req.json().catch(() => null);
+    const parsedBody = await readJsonBody(req);
+    const body = parsedBody.data;
     if (!body || !Array.isArray(body.messages) || body.messages.length === 0) {
       return privateJsonResponse({ error: "Invalid request: messages array is required." }, { status: 400 });
     }
@@ -35,10 +38,14 @@ export async function POST(req: NextRequest) {
       return privateJsonResponse({ error: "At least one valid message is required." }, { status: 400 });
     }
 
+    // Checked before any AI call; every reply below carries it.
+    const emergency = safeMessages.some((m: any) => m.role === 'user' && isEmergencyText(m.content));
+    const emergencyFields = emergency ? { emergency: true, emergencyAdvice: EMERGENCY_ADVICE } : {};
+
     const apiKey = process.env.GROQ_API_KEY;
     if (!apiKey) {
       return privateJsonResponse({
-        error: "AI triage service is not configured on this environment."
+        error: "AI triage service is not configured on this environment.", ...emergencyFields
       }, { status: 503 });
     }
 
@@ -51,8 +58,8 @@ CRITICAL SAFETY & INSTRUCTION CONSTRAINTS:
 3. Be empathetic, concise, and professional. Ask ONLY ONE question at a time.
 4. Once you have gathered sufficient information (typically after 3-5 questions) OR if the user describes clear primary symptoms, provide your educational triage summary.
 5. When making your final triage assessment, your response MUST be in this exact JSON format:
-{"prediction": "Possible condition or category to discuss with physician", "score": 70, "reasoning": "Brief educational explanation of why reported symptoms correlate with this condition", "symptoms": ["reported", "symptoms"], "disclaimer": "This is an automated educational assessment, not a clinical diagnosis. Always consult a healthcare professional. For emergencies, call 108."}
-Note: The score must reflect a reasonable estimate of symptom correlation (e.g., between 40 and 85), NEVER a guaranteed diagnostic certainty or 100%.
+{"prediction": "Possible condition or category to discuss with physician", "reasoning": "Brief educational explanation of why reported symptoms correlate with this condition", "symptoms": ["reported", "symptoms"], "disclaimer": "This is an automated educational assessment, not a clinical diagnosis. Always consult a healthcare professional. For emergencies, call 108."}
+Do NOT include any percentage, score or confidence number.
 6. Until you are ready to provide the final triage JSON assessment, reply ONLY with your next question in plain text.`;
 
     const apiMessages = [
@@ -77,7 +84,7 @@ Note: The score must reflect a reasonable estimate of symptom correlation (e.g.,
       const err = await response.text();
       console.error("Groq error:", err);
       return privateJsonResponse({
-        error: "Failed to communicate with AI triage service. Please try again later or consult a doctor."
+        error: "The AI service is not available right now. Please try again later or consult a doctor.", ...emergencyFields
       }, { status: 503 });
     }
 
@@ -88,6 +95,7 @@ Note: The score must reflect a reasonable estimate of symptom correlation (e.g.,
       return privateJsonResponse({
         error: "AI triage service returned an empty response. Please consult a doctor or try again.",
         status: "unavailable",
+        ...emergencyFields,
         disclaimer: "HealthNex automated triage service is currently unavailable. Please consult a qualified healthcare professional."
       }, { status: 503 });
     }
@@ -105,9 +113,7 @@ Note: The score must reflect a reasonable estimate of symptom correlation (e.g.,
         const parsed = JSON.parse(jsonCandidate);
         if (parsed.prediction) {
           parsed.disclaimer = "This is an automated educational assessment, not a clinical diagnosis. Always consult a healthcare professional. For emergencies, call 108.";
-          if (typeof parsed.score === 'number') {
-            parsed.score = Math.min(90, Math.max(10, Math.round(parsed.score)));
-          }
+          delete parsed.score; // a model-invented number is not a real probability
           sanitizedReply = JSON.stringify(parsed);
         }
       }
@@ -115,9 +121,9 @@ Note: The score must reflect a reasonable estimate of symptom correlation (e.g.,
       // Conversational message, keep reply as-is
     }
 
-    return privateJsonResponse({ reply: sanitizedReply });
+    return privateJsonResponse({ reply: sanitizedReply, ...emergencyFields });
   } catch (error: any) {
     console.error("Symptom checker error:", error);
-    return privateJsonResponse({ error: error.message || "Internal error" }, { status: 500 });
+    return privateJsonResponse({ error: "Something went wrong. Please try again." }, { status: 500 });
   }
 }

@@ -12,6 +12,10 @@ interface ProtectedRouteProps {
 // Paths accessible without auth or without full role checks
 const PUBLIC_PATHS = ['/login', '/register', '/onboarding', '/education', '/pending-approval'];
 
+// Pending health workers may still manage their own account here
+const PENDING_ALLOWED = ['/profile', '/settings'];
+const isPendingAllowed = (p: string) => PENDING_ALLOWED.some(a => p === a || p.startsWith(a + '/'));
+
 // Admin roles that skip onboarding
 const ADMIN_ROLES = ['admin'];
 
@@ -52,7 +56,7 @@ export default function ProtectedRoute({ children, allowedRoles }: ProtectedRout
 
     // Step 2: If onboarding is done but the account isn't approved yet → pending approval
     if (!isAdmin && user.onboardingCompleted && !isAccountApproved(user)) {
-      if (!pathname.startsWith('/pending-approval')) {
+      if (!pathname.startsWith('/pending-approval') && !isPendingAllowed(pathname)) {
         router.push('/pending-approval');
         return;
       }
@@ -89,7 +93,7 @@ export default function ProtectedRoute({ children, allowedRoles }: ProtectedRout
   }
 
   // Block rendering for users waiting for approval
-  if (user && !ADMIN_ROLES.includes(user.role) && user.onboardingCompleted && !isAccountApproved(user) && !pathname.startsWith('/pending-approval')) {
+  if (user && !ADMIN_ROLES.includes(user.role) && user.onboardingCompleted && !isAccountApproved(user) && !pathname.startsWith('/pending-approval') && !isPendingAllowed(pathname)) {
     return null;
   }
 

@@ -326,7 +326,7 @@ describe('Phase 1E — VAULT-01: Health Vault & Record Access Integrity', () => 
       req.formData = async () => mockFormData as any;
 
       const res = await POST(req);
-      expect(res.status).toBe(400);
+      expect(res.status).toBe(413);
       const data = await res.json();
       expect(data.error).toContain('File too large');
     });

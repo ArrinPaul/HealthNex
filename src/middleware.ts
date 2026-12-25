@@ -18,11 +18,18 @@ const PROTECTED_ROUTES = [
   '/vault',
   '/resources',
   '/language-settings',
+  '/chatbot',
+  '/symptom-checker',
+  '/onboarding',
+  '/pending-approval',
 ];
 
 // API routes that require authentication
 const PROTECTED_API_PREFIX = '/api/';
-const PUBLIC_API_ROUTES = ['/api/auth/login', '/api/auth/register', '/api/health', '/api/ready', '/api/cron/scrape-diseases', '/api/ai/symptom-checker'];
+const PUBLIC_API_ROUTES = ['/api/auth/login', '/api/auth/register', '/api/health', '/api/ready', '/api/cron/scrape-diseases', '/api/support/ticket'];
+
+// Staff-only API routes (admin and health-worker), same rule as the STAFF_ONLY_ROUTES pages.
+const STAFF_ONLY_API = ['/api/water-quality', '/api/predict', '/api/health-forecast', '/api/ai/analyze-symptoms', '/api/ai/process-report'];
 
 // One implementation of signature, expiry and issued-at checks, shared with Convex (it used to be copied here).
 async function verifyToken(token: string): Promise<{ valid: boolean; payload?: any }> {
@@ -33,6 +40,18 @@ async function verifyToken(token: string): Promise<{ valid: boolean; payload?: a
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const token = request.cookies.get('auth-token')?.value;
+
+  if (request.method === 'TRACE' || request.method === 'CONNECT') {
+    return new NextResponse(null, { status: 405, headers: { Allow: 'GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS' } });
+  }
+
+  // Routes that take file uploads keep their own, larger caps.
+  const OWN_BODY_CAP = ['/api/ai/process-report', '/api/user/credentials', '/api/community-reports'];
+  if (pathname.startsWith('/api/') && !OWN_BODY_CAP.some(r => pathname === r || pathname.startsWith(r + '/'))) {
+    if (Number(request.headers.get('content-length') ?? 0) > 1024 * 1024) {
+      return NextResponse.json({ error: 'Request body too large' }, { status: 413 });
+    }
+  }
 
   // CSRF Protection: Verify Origin/Referer for state-changing API requests
   if (pathname.startsWith('/api/') && ['POST', 'PUT', 'DELETE', 'PATCH'].includes(request.method)) {
@@ -55,6 +74,11 @@ export async function middleware(request: NextRequest) {
         return NextResponse.json({ error: 'CSRF validation failed' }, { status: 403 });
       }
     }
+  }
+
+  // A signed-in visitor has no reason to see the sign-in or sign-up forms.
+  if ((pathname === '/login' || pathname === '/register') && token && (await verifyToken(token)).valid) {
+    return NextResponse.redirect(new URL('/dashboard', request.url));
   }
 
   // 1. Handle Protected Frontend Routes
@@ -102,6 +126,14 @@ export async function middleware(request: NextRequest) {
         );
       }
 
+      const role = tokenResult.payload?.role;
+      if (STAFF_ONLY_API.some(r => pathname === r || pathname.startsWith(r + '/')) && role !== 'admin' && role !== 'health-worker') {
+        return NextResponse.json(
+          { error: 'Forbidden: staff access required' },
+          { status: 403, headers: { 'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate', 'Pragma': 'no-cache' } }
+        );
+      }
+
       // Admin-only API endpoints
       if (pathname.startsWith('/api/admin/')) {
         if (tokenResult.payload?.role !== 'admin') {
@@ -120,7 +152,29 @@ export async function middleware(request: NextRequest) {
     }
   }
 
-  return NextResponse.next();
+  // Pages get a fresh nonce per request, so only scripts Next itself emits can run (no 'unsafe-inline' for scripts).
+  if (pathname.startsWith('/api/')) return NextResponse.next();
+  const nonce = btoa(crypto.randomUUID());
+  const csp = [
+    "default-src 'self'",
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${process.env.NODE_ENV === 'production' ? '' : " 'unsafe-eval'"}`,
+    "style-src 'self' 'unsafe-inline' https:",
+    "img-src 'self' https: data: blob:",
+    "font-src 'self' https: data:",
+    "connect-src 'self' https: wss:",
+    "worker-src 'self' blob:",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-src https://www.youtube-nocookie.com https://www.youtube.com", // lesson videos
+    "frame-ancestors 'none'",
+  ].join('; ');
+  const headers = new Headers(request.headers);
+  headers.set('x-nonce', nonce);
+  headers.set('Content-Security-Policy', csp);
+  const response = NextResponse.next({ request: { headers } });
+  response.headers.set('Content-Security-Policy', csp);
+  return response;
 }
 
 export const config = {

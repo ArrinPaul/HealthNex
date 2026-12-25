@@ -6,6 +6,7 @@ import { validatePassword } from '@/lib/passwordValidation';
 import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
 import { checkSharedRateLimit } from '@/lib/rateLimitShared';
 import { privateJsonResponse } from '@/lib/apiResponse';
+import { phoneError } from '../../../../../convex/lib/onboardingValidation';
 
 const convexUrl = process.env.NEXT_PUBLIC_CONVEX_URL;
 const isValidUrl = convexUrl && (convexUrl.startsWith('http://') || convexUrl.startsWith('https://'));
@@ -34,7 +35,7 @@ export async function PATCH(request: NextRequest) {
       return privateJsonResponse({ error: 'Invalid request payload.' }, { status: 400 });
     }
 
-    const { name, location, newPassword, currentPassword } = body;
+    const { name, location, phone, newPassword, currentPassword } = body;
 
     // Validate name if provided
     if (name !== undefined) {
@@ -54,6 +55,11 @@ export async function PATCH(request: NextRequest) {
       if (location.trim().length > 200) {
         return privateJsonResponse({ error: 'Location must be under 200 characters.' }, { status: 400 });
       }
+    }
+
+    if (phone !== undefined) {
+      const bad = typeof phone !== 'string' ? 'Phone number must be text.' : phone.trim() && phoneError(phone.trim());
+      if (bad) return privateJsonResponse({ error: bad }, { status: 400 });
     }
 
     let sessionToken = token;
@@ -90,6 +96,7 @@ export async function PATCH(request: NextRequest) {
       token: sessionToken,
       name: name !== undefined ? name.trim() : undefined,
       locationAddress: location !== undefined ? location.trim() : undefined,
+      phone: phone !== undefined ? phone.trim() : undefined,
     });
 
     const response = privateJsonResponse({

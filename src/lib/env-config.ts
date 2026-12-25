@@ -5,6 +5,7 @@
 
 export const REQUIRED_SERVER_ENVS = [
   'JWT_SECRET',
+  'SERVER_API_SECRET', // sign-in, sign-up and password changes fail without it
   'GOOGLE_AI_API_KEY',
   'CONVEX_DEPLOYMENT',
 ] as const;

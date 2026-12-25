@@ -4,8 +4,10 @@ import { useQuery, useMutation } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { friendlyError } from "@/lib/friendlyError";
 import { toast } from "sonner";
-import { Check, X, Loader2, User, FileText } from "lucide-react";
+import { Check, X, Loader2, FileText } from "lucide-react";
 import { useState } from "react";
 
 export default function VerificationQueue() {
@@ -15,6 +17,8 @@ export default function VerificationQueue() {
   const verifyUser = useMutation(api.users.verifyUser);
   const [loadingId, setLoadingId] = useState<string | null>(null);
   const [viewingDocId, setViewingDocId] = useState<string | null>(null);
+  const [confirming, setConfirming] = useState<{ id: string; kind: 'approve' | 'reject' } | null>(null);
+  const [rejectReason, setRejectReason] = useState('');
 
   const handleViewCredential = async (targetUserId: string, userName: string) => {
     if (!token) return;
@@ -26,9 +30,13 @@ export default function VerificationQueue() {
       if (!res.ok) {
         const errorJson = await res.json().catch(() => ({}));
         if (errorJson.isLegacy) {
-          toast.info(`Legacy Registration: ${userName}`, {
-            description: `Only filename recorded (${errorJson.fileName || 'none'}). Document was not uploaded to cloud storage.`
+          toast.info(`Older registration: ${userName}`, {
+            description: `Only the file name was recorded (${errorJson.fileName}). The document itself was not stored.`
           });
+          return;
+        }
+        if (res.status === 404 && /No document/i.test(String(errorJson.error))) {
+          toast.info('No document was uploaded with this request');
           return;
         }
         throw new Error(errorJson.error || 'Failed to retrieve credential document');
@@ -38,8 +46,8 @@ export default function VerificationQueue() {
       if (contentType.includes('application/json')) {
         const data = await res.json();
         if (data.isLegacy) {
-          toast.info(`Legacy Registration: ${userName}`, {
-            description: `Only filename recorded (${data.fileName || 'none'}). Document was not uploaded to cloud storage.`
+          toast.info(`Older registration: ${userName}`, {
+            description: `Only the file name was recorded (${data.fileName}). The document itself was not stored.`
           });
           return;
         }
@@ -81,12 +89,13 @@ export default function VerificationQueue() {
         targetUserId: userId,
         status: "verified",
       });
-      toast.success("Professional Verified", { description: "User has been promoted to their requested role." });
+      toast.success("Request approved", { description: "The user now has the role they asked for." });
     } catch (error: any) {
       console.error("Verification failed:", error);
-      toast.error("Verification Failed", { description: error.message });
+      toast.error("Could not approve", { description: friendlyError(error, 'Please try again.') });
     } finally {
       setLoadingId(null);
+      setConfirming(null);
     }
   };
 
@@ -101,21 +110,23 @@ export default function VerificationQueue() {
         token,
         targetUserId: userId,
         status: "rejected",
-        adminNotes: "Does not meet professional criteria"
+        ...(rejectReason.trim() ? { adminNotes: rejectReason.trim() } : {}),
       });
-      toast.info("Verification Rejected", { description: "The request has been rejected." });
+      toast.info("Request rejected");
     } catch (error: any) {
       console.error("Rejection failed:", error);
-      toast.error("Action Failed", { description: error.message });
+      toast.error("Could not reject", { description: friendlyError(error, 'Please try again.') });
     } finally {
       setLoadingId(null);
+      setConfirming(null);
+      setRejectReason('');
     }
   };
 
   if (pendingUsers.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center p-12 bg-secondary/30 border border-dashed border-border rounded-2xl">
-         <div className="w-12 h-12 rounded-full bg-secondary flex items-center justify-center mb-4">
+      <div className="flex flex-col items-center justify-center p-12 bg-secondary/30 border border-dashed border-border ">
+         <div className="w-12 h-12 border-2 border-border flex items-center justify-center mb-4">
             <Check className="w-6 h-6 text-muted-foreground" />
          </div>
          <h3 className="text-sm font-semibold">Queue Clear</h3>
@@ -126,50 +137,58 @@ export default function VerificationQueue() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-3">
-         <h2 className="text-lg font-semibold">Pending Verifications</h2>
-         <span className="text-xs bg-amber-500/10 text-amber-600 px-2 py-0.5 rounded-full font-medium">{pendingUsers.length}</span>
+      <div className="flex items-center gap-3 pb-2 border-b-2 border-border">
+         <h2 className="text-xs font-mono font-semibold text-muted-foreground">Pending Verifications</h2>
+         <span className="text-xs font-mono font-semibold text-warning tabular-nums">{pendingUsers.length}</span>
       </div>
 
-      <div className="grid gap-4">
+      <ul className="divide-y divide-dashed divide-border">
         {pendingUsers.map((u: any) => (
-          <div key={u._id} className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 rounded-xl bg-card border border-border hover:border-primary/40 transition-colors">
-            <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-xl bg-amber-500/10 flex items-center justify-center text-amber-500">
-                <User className="w-6 h-6" />
-              </div>
-              <div>
+          <li key={u._id} className="flex flex-col md:flex-row md:items-center justify-between gap-4 py-5">
+            <div className="min-w-0">
                 <h4 className="font-semibold">{u.name}</h4>
-                <p className="text-sm text-muted-foreground">{u.email}</p>
-                <span className="text-xs text-amber-600 mt-1 inline-block">
+                <p className="text-xs font-mono text-muted-foreground break-all">{u.email}</p>
+                <span className="text-xs font-mono text-warning mt-1 inline-block">
                   Requesting: {u.requestedRole.replace('-', ' ')}
                 </span>
-              </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            {confirming && confirming.id === u._id ? (
+              <div className="space-y-2 border-2 border-border bg-card p-3" role="group" aria-label="Confirm">
+                <p className="text-sm font-medium">{confirming.kind === 'approve' ? `Approve ${u.name} as health worker?` : `Reject ${u.name}'s request?`}</p>
+                {confirming.kind === 'reject' && (
+                  <Input aria-label="Reason (optional)" placeholder="Reason (optional, shown to the user)" maxLength={200} value={rejectReason} onChange={(e) => setRejectReason(e.target.value)} className="h-11" />
+                )}
+                <div className="flex gap-2">
+                  <Button size="sm" className="min-h-11" disabled={loadingId === u._id} onClick={() => (confirming!.kind === 'approve' ? handleApprove(u._id) : handleReject(u._id))}>Confirm</Button>
+                  <Button size="sm" variant="outline" className="min-h-11" onClick={() => { setConfirming(null); setRejectReason(''); }}>Cancel</Button>
+                </div>
+              </div>
+            ) : (
+            <div className="flex flex-wrap items-center gap-2">
                <Button
                   variant="outline"
                   size="sm"
                   disabled={viewingDocId === u._id}
                   onClick={() => handleViewCredential(u._id, u.name)}
-                  className="text-xs flex items-center gap-1"
+                  className="text-xs flex items-center gap-1 min-h-11"
                >
                   {viewingDocId === u._id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <FileText className="w-3.5 h-3.5" />}
-                  View Credential
+                  View document
                </Button>
-               <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-rose-500" onClick={() => handleReject(u._id)}>
+               <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-rose-500 min-h-11" onClick={() => setConfirming({ id: u._id, kind: 'reject' })}>
                   <X className="w-4 h-4 mr-1" />
                   Reject
                </Button>
-               <Button size="sm" className="bg-emerald-600 hover:bg-emerald-700 text-white px-4" onClick={() => handleApprove(u._id)}>
+               <Button size="sm" className="px-4 min-h-11" onClick={() => setConfirming({ id: u._id, kind: 'approve' })}>
                   <Check className="w-4 h-4 mr-1" />
                   Approve
                </Button>
             </div>
-          </div>
+            )}
+          </li>
         ))}
-      </div>
+      </ul>
     </div>
   );
 }

@@ -7,6 +7,7 @@ import { v } from "convex/values";
 import { mutationWithAuth, queryWithAuth } from "./lib/withAuth";
 import { ROLES } from "./roles";
 import { recordFailedStorageDeletion } from "./storageCleanup";
+import { cleanHealthData, cleanNotes, commonHealthError } from "./lib/healthValidation";
 
 // Add health data
 export const addHealthData = mutationWithAuth({
@@ -20,21 +21,26 @@ export const addHealthData = mutationWithAuth({
     })),
     severity: v.optional(v.number()),
     notes: v.optional(v.string()),
+    timestamp: v.optional(v.number()),
   },
   handler: async (ctx: any, args: any) => {
-    const { userId, type, data, location, severity, notes } = args;
+    const { userId, type, data, location, severity, notes, timestamp } = args;
     // `data` is free-form JSON: cap it so one account cannot fill the database.
     if (JSON.stringify(data ?? null).length > 10_000 || (notes && notes.length > 2000)) {
       throw new Error("Health record is too large (data max 10KB, notes max 2000 characters)");
     }
+    const bad = commonHealthError({ severity, notes, timestamp, location });
+    if (bad) throw new Error(bad);
+    const cleaned = cleanHealthData(type, data);
+    if (cleaned.error) throw new Error(cleaned.error);
     return await ctx.db.insert("healthData", {
       userId,
       type,
-      data,
-      location,
+      data: cleaned.data,
+      location: location && { ...location, address: location.address?.trim() },
       severity,
-      notes,
-      timestamp: Date.now(),
+      notes: cleanNotes(notes),
+      timestamp: timestamp ?? Date.now(),
     });
   },
 });
@@ -73,10 +79,11 @@ export const getHealthDataById = queryWithAuth({
       throw new Error("User not found");
     }
 
+    // Admin reads any record; everyone else only their own (a health worker cannot read other people's).
     const isOwner = record.userId === userId;
-    const isPrivileged = currentUser.role === ROLES.ADMIN || currentUser.role === ROLES.HEALTH_WORKER;
+    const allowed = currentUser.role === ROLES.ADMIN || isOwner;
 
-    if (!isOwner && !isPrivileged) {
+    if (!allowed) {
       throw new Error("Unauthorized: You do not have permission to view this health record");
     }
 
@@ -191,9 +198,15 @@ export const updateHealthData = mutationWithAuth({
     data: v.any(),
     severity: v.optional(v.number()),
     notes: v.optional(v.string()),
+    location: v.optional(v.object({
+      latitude: v.number(),
+      longitude: v.number(),
+      address: v.optional(v.string())
+    })),
+    timestamp: v.optional(v.number()),
   },
   handler: async (ctx: any, args: any) => {
-    const { userId, id, type, data, severity, notes } = args;
+    const { userId, id, type, data, severity, notes, location, timestamp } = args;
     
     const record = await ctx.db.get(id);
     if (!record) {
@@ -207,12 +220,23 @@ export const updateHealthData = mutationWithAuth({
       throw new Error("Unauthorized: You cannot edit another user's health records");
     }
 
+    if (JSON.stringify(data ?? null).length > 10_000) {
+      throw new Error("Health record is too large (data max 10KB, notes max 2000 characters)");
+    }
+    const bad = commonHealthError({ severity, notes, timestamp, location });
+    if (bad) throw new Error(bad);
     const updates: any = {};
     if (type !== undefined) updates.type = type;
-    if (data !== undefined) updates.data = data;
+    if (data !== undefined) {
+      const cleaned = cleanHealthData(type ?? record.type, data);
+      if (cleaned.error) throw new Error(cleaned.error);
+      updates.data = cleaned.data;
+    }
     if (severity !== undefined) updates.severity = severity;
-    if (notes !== undefined) updates.notes = notes;
-    updates.timestamp = Date.now();
+    if (notes !== undefined) updates.notes = cleanNotes(notes);
+    if (location !== undefined) updates.location = { ...location, address: location.address?.trim() };
+    // The record keeps its original date unless the caller sends a new one.
+    if (timestamp !== undefined) updates.timestamp = timestamp;
 
     await ctx.db.patch(id, updates);
 

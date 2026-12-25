@@ -41,9 +41,9 @@ describe('Convex write guards (Phase 3)', () => {
   it('broadcastAlert enforces length and radius limits', async () => {
     const hw = { ...me, role: 'health-worker' };
     const ctx = { db: dbWith(hw) };
-    const ok = { token: tok('u1'), title: 'T', message: 'M', type: 'outbreak', severity: 'high' };
-    await expect(call(broadcastAlert, ctx, { ...ok, message: 'm'.repeat(2001) })).rejects.toThrow('Invalid alert');
-    await expect(call(broadcastAlert, ctx, { ...ok, radius: 99999 })).rejects.toThrow('Invalid alert');
+    const ok = { token: tok('u1'), title: 'Title', message: 'Message', type: 'outbreak', severity: 'high' };
+    await expect(call(broadcastAlert, ctx, { ...ok, message: 'm'.repeat(1001) })).rejects.toThrow('Message must be');
+    await expect(call(broadcastAlert, ctx, { ...ok, radius: 99999 })).rejects.toThrow('Radius must be');
     expect(await call(broadcastAlert, ctx, { ...ok, radius: 50 })).toBe('new');
   });
 });

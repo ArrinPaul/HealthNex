@@ -11,7 +11,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Upload, Droplet, AlertCircle, MapPin, Loader2, X, Image as ImageIcon } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
+import { ensureOnline } from '@/lib/offline';
 
+const MAX_DESCRIPTION = 2000;
 const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024; // 5MB
 const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
@@ -22,10 +24,10 @@ export default function ReportForm() {
 
   const [locating, setLocating] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [descError, setDescError] = useState('');
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
 
   const [formData, setFormData] = useState({
-    name: '',
     location: '',
     issueType: 'water' as "water" | "health" | "outbreak" | "environmental" | "safety",
     description: ''
@@ -62,9 +64,20 @@ export default function ReportForm() {
     );
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+
+    // The first bytes tell the real file type; the name and the reported type can be faked.
+    const b = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+    const isPng = b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4E && b[3] === 0x47;
+    const isJpg = b[0] === 0xFF && b[1] === 0xD8 && b[2] === 0xFF;
+    const isWebp = b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 && b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50;
+    if (!isPng && !isJpg && !isWebp) {
+      toast.error('Unsupported File Type', { description: 'This file is not a real JPEG, PNG or WebP image.' });
+      if (fileInputRef.current) fileInputRef.current.value = '';
+      return;
+    }
 
     if (!ALLOWED_MIME_TYPES.includes(file.type.toLowerCase())) {
       toast.error('Unsupported File Type', {
@@ -105,9 +118,15 @@ export default function ReportForm() {
     }
 
     if (!formData.description.trim()) {
-      toast.error('Missing Description', { description: 'Please provide a description of the issue.' });
+      setDescError('Please describe the issue');
       return;
     }
+    if (formData.description.trim().length > MAX_DESCRIPTION) {
+      setDescError(`Description is too long (max ${MAX_DESCRIPTION} characters)`);
+      return;
+    }
+    setDescError('');
+    if (!ensureOnline()) return;
 
     setSubmitting(true);
 
@@ -116,8 +135,10 @@ export default function ReportForm() {
       const lng = coords?.lng || 78.9629;
 
       const submitData = new FormData();
-      submitData.append('title', formData.issueType === 'water' ? 'Unsafe Water Source' : 'Health Issue');
-      submitData.append('description', formData.description);
+      const label = formData.issueType.charAt(0).toUpperCase() + formData.issueType.slice(1);
+      const firstWords = formData.description.trim().split(/\s+/).slice(0, 8).join(' ');
+      submitData.append('title', `${label}: ${firstWords}`.slice(0, 100));
+      submitData.append('description', formData.description.trim());
       submitData.append('category', formData.issueType);
       submitData.append('latitude', String(lat));
       submitData.append('longitude', String(lng));
@@ -148,7 +169,6 @@ export default function ReportForm() {
 
       // Reset form
       setFormData({
-        name: '',
         location: '',
         issueType: 'water',
         description: ''
@@ -166,26 +186,13 @@ export default function ReportForm() {
   };
 
   return (
-    <Card className="backdrop-blur-xl bg-card/50">
-      <CardHeader>
-        <CardTitle>{t('reportIssue')}</CardTitle>
+    <Card className="sheet dark:!shadow-[8px_8px_0_color-mix(in_oklab,var(--foreground)_22%,transparent)] dark:!shadow-[8px_8px_0_color-mix(in_oklab,var(--foreground)_22%,transparent)] rounded-md">
+      <CardHeader className="border-b-2 border-border">
+        <CardTitle className="text-sm font-mono font-semibold text-muted-foreground">{t('reportIssue')}</CardTitle>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid md:grid-cols-2 gap-4">
-            <div>
-              <Label htmlFor="name">{t('name')}</Label>
-              <Input
-                id="name"
-                name="name"
-                value={formData.name}
-                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                required
-                className="mt-1"
-                placeholder="Your name or Anonymous"
-              />
-            </div>
-
+          <div className="grid gap-4">
             <div>
               <div className="flex items-center justify-between">
                 <Label htmlFor="location">{t('location')}</Label>
@@ -193,7 +200,7 @@ export default function ReportForm() {
                   type="button"
                   onClick={handleDetectGPS}
                   disabled={locating || submitting}
-                  className="text-[11px] font-medium text-primary hover:text-primary/80 flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                  className="text-xs font-medium text-primary hover:text-primary/80 flex items-center gap-1 cursor-pointer disabled:opacity-50"
                 >
                   {locating ? <Loader2 className="w-3 h-3 animate-spin" /> : <MapPin className="w-3 h-3" />}
                   <span>{coords ? "GPS Tagged" : "Detect GPS"}</span>
@@ -209,7 +216,7 @@ export default function ReportForm() {
                 placeholder="Village/Town, District"
               />
               {coords && (
-                <p className="text-[10px] text-emerald-600 dark:text-emerald-400 mt-1 flex items-center gap-1 font-mono">
+                <p className="text-xs text-emerald-600 dark:text-emerald-400 mt-1 flex items-center gap-1 font-mono">
                   ✓ Lat: {coords.lat.toFixed(4)}, Lng: {coords.lng.toFixed(4)}
                 </p>
               )}
@@ -250,10 +257,13 @@ export default function ReportForm() {
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
               required
+              maxLength={MAX_DESCRIPTION}
               className="mt-1"
               rows={5}
               placeholder="Describe the issue in detail."
             />
+            <p className="mt-1 text-xs text-muted-foreground">{formData.description.length}/{MAX_DESCRIPTION}</p>
+            {descError && <p role="alert" className="mt-1 text-sm text-destructive">{descError}</p>}
           </div>
 
           <div>

@@ -10,8 +10,9 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-instrument-sans);
-  --font-display: var(--font-unbounded);
+  --font-display: var(--font-newsreader), Georgia, serif;
   --font-mono: var(--font-jetbrains-mono);
+  --font-serif: var(--font-newsreader), Georgia, serif;
   
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
@@ -28,15 +29,19 @@
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
   
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  --radius-sm: 0.25rem;
-  --radius-md: 0.5rem;
-  --radius-lg: 0.75rem;
-  --radius-xl: 1rem;
-  --radius-2xl: 1.5rem;
+  --radius-sm: 0.125rem;
+  --radius-md: 0.25rem;
+  --radius-lg: 0.375rem;
+  --radius-xl: 0.5rem;
+  --radius-2xl: 0.75rem;
   --radius-3xl: 2rem;
 
   --animate-accordion-down: accordion-down 0.2s ease-out;
@@ -63,113 +68,125 @@
 }
 
 :root {
-  /* Light mode - clean inverse of noir system */
-  --background: #ffffff;
-  --foreground: #000000;
+  /* Ink on paper: zinc neutrals, one clinical teal for action, red/amber only for danger. */
+  --background: #fafafa;
+  --foreground: #09090b;
 
-  --card: #fafafa;
-  --card-foreground: #000000;
+  --card: #ffffff;
+  --card-foreground: #09090b;
 
-  --popover: #f5f5f5;
-  --popover-foreground: #000000;
+  --popover: #ffffff;
+  --popover-foreground: #09090b;
 
-  --primary: #00b7d9;
-  --primary-rgb: 0, 183, 217;
+  --primary: #0e7490; /* teal-700: 5.4:1 with white text */
+  --primary-rgb: 14, 116, 144;
   --primary-foreground: #ffffff;
 
-  --secondary: #f5f5f5;
-  --secondary-foreground: #000000;
+  --secondary: #f4f4f5;
+  --secondary-foreground: #18181b;
 
-  --muted: #f0f0f0;
-  --muted-foreground: #404040;
+  --muted: #f4f4f5;
+  --muted-foreground: #3f3f46;
 
-  --accent: #ebebeb;
-  --accent-foreground: #000000;
+  --accent: #f4f4f5;
+  --accent-foreground: #18181b;
 
-  --destructive: #ef4444;
+  --destructive: #dc2626;
   --destructive-foreground: #ffffff;
+  --success: #047857;
+  --warning: #b45309;
 
-  --border: #b0b0b0;
-  --input: #d4d4d4;
-  --ring: #00b7d9;
+  --border: #e4e4e7;
+  --input: #d4d4d8;
+  --ring: #0e7490;
 
   --surface-1: #ffffff;
   --surface-2: #fafafa;
-  --surface-3: #f0f0f0;
-  --surface-4: #ebebeb;
-  --border-strong: #909090;
-  --border-soft: #d0d0d0;
-  --text-subtle: #404040;
-  --text-strong: #000000;
-  --grid-color: rgba(0, 0, 0, 0.06);
-  --glow-cyan: 0 0 40px rgba(0, 183, 217, 0.35);
-  --glow-lime: 0 0 40px rgba(34, 197, 94, 0.25);
-  --font-scale: 1;
-  --radius: 1rem;
+  --surface-3: #f4f4f5;
+  --surface-4: #e4e4e7;
+  --border-strong: #a1a1aa;
+  --border-soft: #ececef;
+  --text-subtle: #52525b;
+  --text-strong: #09090b;
+  --grid-color: rgba(9, 9, 11, 0.05);
+  --glow-cyan: none;
+  --glow-lime: none;
+  --radius: 0.375rem;
 }
 
 .dark {
-  /* Dark mode - noir biotech */
-  --background: #000000;
-  --foreground: #ffffff;
+  --background: #09090b;
+  --foreground: #fafafa;
 
-  --card: #0a0a0a;
-  --card-foreground: #ffffff;
+  --card: #121214;
+  --card-foreground: #fafafa;
 
-  --popover: #121212;
-  --popover-foreground: #ffffff;
+  --popover: #18181b;
+  --popover-foreground: #fafafa;
 
-  --primary: #00d9ff;
-  --primary-rgb: 0, 217, 255;
-  --primary-foreground: #000000;
+  --primary: #22d3ee;
+  --primary-rgb: 34, 211, 238;
+  --primary-foreground: #06222b;
 
-  --secondary: #121212;
-  --secondary-foreground: #ffffff;
+  --secondary: #1a1a1d;
+  --secondary-foreground: #fafafa;
 
-  --muted: #1a1a1a;
-  --muted-foreground: #b0b0b0;
+  --muted: #1a1a1d;
+  --muted-foreground: #a1a1aa;
 
-  --accent: #242424;
-  --accent-foreground: #ffffff;
+  --accent: #1f1f23;
+  --accent-foreground: #fafafa;
 
-  --destructive: #ef4444;
-  --destructive-foreground: #ffffff;
+  --destructive: #f87171;
+  --destructive-foreground: #09090b;
+  --success: #34d399;
+  --warning: #fbbf24;
 
-  --border: #4a4a4a;
-  --input: #333333;
-  --ring: #00d9ff;
+  --border: #27272a;
+  --input: #323238;
+  --ring: #22d3ee;
 
-  --surface-1: #0a0a0a;
-  --surface-2: #121212;
-  --surface-3: #1a1a1a;
-  --surface-4: #242424;
-  --border-strong: #5a5a5a;
-  --border-soft: #2a2a2a;
-  --text-subtle: #b0b0b0;
-  --text-strong: #ffffff;
-  --grid-color: rgba(255, 255, 255, 0.06);
-  --glow-cyan: 0 0 40px rgba(0, 217, 255, 0.4);
-  --glow-lime: 0 0 40px rgba(34, 197, 94, 0.35);
+  --surface-1: #121214;
+  --surface-2: #18181b;
+  --surface-3: #1f1f23;
+  --surface-4: #27272a;
+  --border-strong: #3f3f46;
+  --border-soft: #1f1f23;
+  --text-subtle: #a1a1aa;
+  --text-strong: #fafafa;
+  --grid-color: rgba(255, 255, 255, 0.05);
+  --glow-cyan: none;
+  --glow-lime: none;
 }
 
-[data-font-size="small"] {
-  --font-scale: 0.95;
-}
+/* Text size scales the root font-size, so every rem-based Tailwind size follows. */
+html[data-font-size="small"] { font-size: 14px; }
+html[data-font-size="large"] { font-size: 18px; }
 
-[data-font-size="large"] {
-  --font-scale: 1.08;
-}
-
+/* High contrast: borders and input outlines >= 3:1, muted text >= 7:1, thicker focus ring. */
 [data-contrast="high"] {
-  --border: #000000;
-  --border-strong: #000000;
-  --text-subtle: #1a1a1a;
+  --border: #27272a;
+  --border-strong: #09090b;
+  --border-soft: #52525b;
+  --input: #52525b;
+  --muted-foreground: #27272a;
+  --text-subtle: #27272a;
+  --ring: #0b5568;
 }
 
 .dark[data-contrast="high"] {
-  --border: #ffffff;
+  --border: #d4d4d8;
   --border-strong: #ffffff;
-  --text-subtle: #e0e0e0;
+  --border-soft: #a1a1aa;
+  --input: #a1a1aa;
+  --muted-foreground: #e4e4e7;
+  --text-subtle: #e4e4e7;
+  --ring: #67e8f9;
+}
+
+[data-contrast="high"] :focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
 }
 
 @layer base {
@@ -183,14 +200,20 @@
   
   body {
     @apply bg-background text-foreground antialiased font-sans;
-    font-size: calc(1rem * var(--font-scale));
     min-height: 100vh;
+    padding-bottom: var(--cookie-h, 0px); /* keep content above the cookie notice */
     transition: background-color 250ms ease, color 250ms ease;
   }
+
+  /* Long unbroken user text wraps instead of widening the page; tables keep normal wrapping. */
+  main { overflow-wrap: anywhere; }
+  main table { overflow-wrap: normal; }
 
   h1, h2, h3, h4, h5, h6 {
     @apply font-display tracking-tight font-semibold;
   }
+  /* Small headings (card labels, table heads) stay in the interface font. */
+  h4, h5, h6 { font-family: var(--font-sans); }
 
   ::selection {
     background-color: var(--primary);
@@ -299,3 +322,38 @@ nextjs-portal {
     padding-right: 4.5rem !important;
   }
 }
+
+/* Signature: a small dot marks data that really is live. Still under reduced motion. */
+.live-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--success);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .live-dot { animation: live-dot 2.4s ease-in-out infinite; }
+}
+@keyframes live-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+/* Landing page: scroll reveal, highlighter sweep, meter fill. Only hidden when motion is allowed. */
+.sheet { background: var(--card); border: 2px solid color-mix(in oklab, var(--foreground) 22%, transparent); box-shadow: 8px 8px 0 var(--foreground); }
+.hl { font-style: normal; background: linear-gradient(transparent 62%, color-mix(in oklab, var(--primary) 38%, transparent) 62% 92%, transparent 92%) no-repeat 0 0 / 100% 100%; }
+.meter { height: 20px; border: 2px solid color-mix(in oklab, var(--foreground) 22%, transparent); background: var(--card); position: relative; overflow: hidden; }
+.meter > i { position: absolute; inset: 0 auto 0 0; width: var(--w); background: repeating-linear-gradient(-45deg, var(--primary) 0 8px, color-mix(in oklab, var(--primary) 70%, black) 8px 16px); }
+@media (prefers-reduced-motion: no-preference) {
+  .rv { opacity: 0; transform: translateY(14px); transition: opacity .5s ease-out, transform .5s ease-out; }
+  .rv.in { opacity: 1; transform: none; }
+  .hero-in > * { animation: hero-in .6s ease-out both; }
+  .hero-in > *:nth-child(2) { animation-delay: .08s; } .hero-in > *:nth-child(3) { animation-delay: .16s; } .hero-in > *:nth-child(4) { animation-delay: .24s; }
+  .hl { background-size: 0 100%; transition: background-size .8s ease-out .35s; }
+  .rv.in .hl, .hero-in .hl { background-size: 100% 100%; }
+  .meter > i { transition: width 1s ease-out .2s; }
+  .rv:not(.in) .meter > i { width: 0; }
+  .sheet { transition: transform .2s ease-out, box-shadow .2s ease-out; }
+  .sheet:hover { transform: translate(-2px, -2px); box-shadow: 10px 10px 0 var(--foreground); }
+}
+@keyframes hero-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }

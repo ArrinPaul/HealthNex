@@ -42,11 +42,11 @@ export function PasswordStrengthIndicator({ password, showRequirements = true }:
         <div className="flex justify-between text-sm">
           <span className="text-muted-foreground">Password Strength</span>
           <span className={`font-medium ${
-            level === 'weak' ? 'text-rose-400' :
-            level === 'fair' ? 'text-amber-400' :
-            level === 'good' ? 'text-amber-300' :
-            'text-emerald-400'
-          }`}>
+ level === 'weak' ? 'text-rose-400' :
+ level === 'fair' ? 'text-amber-400' :
+ level === 'good' ? 'text-amber-300' :
+ 'text-emerald-400'
+ }`}>
             {getStrengthText(level)}
           </span>
         </div>

@@ -12,6 +12,9 @@ import {
   Loader2, Navigation, Globe
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { ensureOnline } from '@/lib/offline';
+
+import { dobError } from '../../../convex/lib/onboardingValidation';
 
 const INDIAN_STATES: Record<string, string[]> = {
   "Andhra Pradesh": ["Anantapur", "Chittoor", "East Godavari", "Guntur", "Krishna", "Kurnool", "Nellore", "Prakasam", "Srikakulam", "Visakhapatnam", "Vizianagaram", "West Godavari"],
@@ -78,6 +81,8 @@ export default function OnboardingPage() {
     occupation: '',
   });
 
+  const [located, setLocated] = useState(false);
+
   useEffect(() => {
     if (!isAuthenticated) {
       router.push('/login?callbackUrl=/onboarding');
@@ -96,6 +101,7 @@ export default function OnboardingPage() {
           longitude: pos.coords.longitude,
         }));
         toast.success('Location detected');
+        setLocated(true);
         setLocating(false);
       },
       () => {
@@ -121,8 +127,8 @@ export default function OnboardingPage() {
   const canProceed = () => {
     switch (step) {
       case 0: return !!form.state;
-      case 1: return !!form.dateOfBirth && !!form.gender;
-      case 2: return !!form.occupation;
+      case 1: return !dobError(form.dateOfBirth) && !!form.gender;
+      case 2: return form.occupation.trim().length <= 100 && form.medicalConditions.length <= 12;
       default: return true;
     }
   };
@@ -142,21 +148,21 @@ export default function OnboardingPage() {
   };
 
   const handleSubmit = async () => {
+    if (!ensureOnline()) return;
     setSubmitting(true);
     try {
-      const token = document.cookie.match(/auth-token=([^;]+)/)?.[1] || '';
       const res = await fetch('/api/user/onboarding', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token, ...form }),
+        body: JSON.stringify(form),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Failed to save');
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Could not save your profile, please try again.');
       toast.success('Profile completed!');
       await refreshUser();
       router.push('/dashboard');
     } catch (err: any) {
-      toast.error(err.message || 'Something went wrong');
+      toast.error(err instanceof TypeError ? 'Could not reach the server. Check your connection and try again.' : err.message || 'Something went wrong');
     } finally {
       setSubmitting(false);
     }
@@ -169,14 +175,16 @@ export default function OnboardingPage() {
         <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-3">
           <MapPin className="w-7 h-7 text-primary" />
         </div>
-        <h2 className="text-xl font-bold">Where are you located?</h2>
+        <h2 className="text-xl font-semibold">Where are you located?</h2>
         <p className="text-sm text-muted-foreground mt-1">This helps us provide region-specific health alerts and data.</p>
       </div>
 
       <Button variant="outline" className="w-full gap-2" onClick={detectLocation} disabled={locating}>
         {locating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Navigation className="w-4 h-4" />}
-        {locating ? 'Detecting...' : 'Use My Current Location'}
+        {locating ? 'Detecting...' : 'Use my current location'}
       </Button>
+
+      {located && !form.state && <p className="text-sm text-muted-foreground" role="status">Location found. Now choose your state to continue.</p>}
 
       <div className="relative">
         <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-border" /></div>
@@ -185,7 +193,7 @@ export default function OnboardingPage() {
 
       <div className="space-y-3">
         <div>
-          <label className="text-xs font-medium text-muted-foreground mb-1 block">State *</label>
+          <label className="text-sm font-medium text-muted-foreground mb-1 block">State *</label>
           <select
             value={form.state}
             onChange={e => setForm(f => ({ ...f, state: e.target.value, district: '' }))}
@@ -200,7 +208,7 @@ export default function OnboardingPage() {
 
         {form.state && (
           <div>
-            <label className="text-xs font-medium text-muted-foreground mb-1 block">District</label>
+            <label className="text-sm font-medium text-muted-foreground mb-1 block">District</label>
             <select
               value={form.district}
               onChange={e => setForm(f => ({ ...f, district: e.target.value }))}
@@ -215,7 +223,7 @@ export default function OnboardingPage() {
         )}
 
         <div>
-          <label className="text-xs font-medium text-muted-foreground mb-1 block">Address (optional)</label>
+          <label className="text-sm font-medium text-muted-foreground mb-1 block">Address (optional)</label>
           <Input
             placeholder="Village/Town, PIN code"
             value={form.address}
@@ -232,34 +240,38 @@ export default function OnboardingPage() {
         <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-3">
           <User className="w-7 h-7 text-primary" />
         </div>
-        <h2 className="text-xl font-bold">Personal Information</h2>
+        <h2 className="text-xl font-semibold">Personal Information</h2>
         <p className="text-sm text-muted-foreground mt-1">Helps us personalize your health profile.</p>
       </div>
 
       <div className="space-y-3">
         <div>
-          <label className="text-xs font-medium text-muted-foreground mb-1 block">Date of Birth *</label>
+          <label className="text-sm font-medium text-muted-foreground mb-1 block">Date of Birth *</label>
           <Input
             type="date"
             value={form.dateOfBirth}
             onChange={e => setForm(f => ({ ...f, dateOfBirth: e.target.value }))}
             className="h-10 rounded-xl"
+            min="1900-01-01"
             max={new Date().toISOString().split('T')[0]}
           />
+          {form.dateOfBirth && dobError(form.dateOfBirth) && (
+            <p role="alert" className="text-sm text-destructive mt-1">{dobError(form.dateOfBirth)}</p>
+          )}
         </div>
 
         <div>
-          <label className="text-xs font-medium text-muted-foreground mb-1 block">Gender *</label>
+          <label className="text-sm font-medium text-muted-foreground mb-1 block">Gender *</label>
           <div className="grid grid-cols-2 gap-2">
             {GENDERS.map(g => (
               <button
                 key={g}
                 onClick={() => setForm(f => ({ ...f, gender: g }))}
-                className={`h-10 rounded-xl text-xs font-medium border transition-all ${
-                  form.gender === g
-                    ? 'bg-primary text-primary-foreground border-primary'
-                    : 'bg-card text-muted-foreground border-border hover:border-primary/40'
-                }`}
+                className={`h-11 rounded-xl text-xs font-medium border transition-all ${
+ form.gender === g
+ ? 'bg-primary text-primary-foreground border-primary'
+ : 'bg-card text-muted-foreground border-border hover:border-primary/40'
+ }`}
               >
                 {g}
               </button>
@@ -268,17 +280,17 @@ export default function OnboardingPage() {
         </div>
 
         <div>
-          <label className="text-xs font-medium text-muted-foreground mb-1 block">Blood Group</label>
+          <label className="text-sm font-medium text-muted-foreground mb-1 block">Blood Group</label>
           <div className="grid grid-cols-4 gap-2">
             {BLOOD_GROUPS.map(bg => (
               <button
                 key={bg}
                 onClick={() => setForm(f => ({ ...f, bloodGroup: bg }))}
-                className={`h-10 rounded-xl text-xs font-medium border transition-all ${
-                  form.bloodGroup === bg
-                    ? 'bg-primary text-primary-foreground border-primary'
-                    : 'bg-card text-muted-foreground border-border hover:border-primary/40'
-                }`}
+                className={`h-11 rounded-xl text-xs font-medium border transition-all ${
+ form.bloodGroup === bg
+ ? 'bg-primary text-primary-foreground border-primary'
+ : 'bg-card text-muted-foreground border-border hover:border-primary/40'
+ }`}
               >
                 {bg}
               </button>
@@ -294,33 +306,34 @@ export default function OnboardingPage() {
         <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-3">
           <Heart className="w-7 h-7 text-primary" />
         </div>
-        <h2 className="text-xl font-bold">Health & Occupation</h2>
+        <h2 className="text-xl font-semibold">Health & Occupation</h2>
         <p className="text-sm text-muted-foreground mt-1">Optional — helps with personalized health insights.</p>
       </div>
 
       <div className="space-y-3">
         <div>
-          <label className="text-xs font-medium text-muted-foreground mb-1 block">Occupation *</label>
+          <label className="text-sm font-medium text-muted-foreground mb-1 block">Occupation (optional)</label>
           <Input
             placeholder="e.g. Student, Teacher, Farmer, Doctor"
             value={form.occupation}
+            maxLength={100}
             onChange={e => setForm(f => ({ ...f, occupation: e.target.value }))}
             className="h-10 rounded-xl"
           />
         </div>
 
         <div>
-          <label className="text-xs font-medium text-muted-foreground mb-1 block">Medical Conditions</label>
+          <label className="text-sm font-medium text-muted-foreground mb-1 block">Medical Conditions</label>
           <div className="flex flex-wrap gap-2">
             {COMMON_CONDITIONS.map(cond => (
               <button
                 key={cond}
                 onClick={() => toggleCondition(cond)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all ${
-                  (cond === 'None' && form.medicalConditions.length === 0) || form.medicalConditions.includes(cond)
-                    ? 'bg-primary text-primary-foreground border-primary'
-                    : 'bg-card text-muted-foreground border-border hover:border-primary/40'
-                }`}
+                className={`px-3 min-h-11 rounded-lg text-xs font-medium border transition-all ${
+ (cond === 'None' && form.medicalConditions.length === 0) || form.medicalConditions.includes(cond)
+ ? 'bg-primary text-primary-foreground border-primary'
+ : 'bg-card text-muted-foreground border-border hover:border-primary/40'
+ }`}
               >
                 {cond}
               </button>
@@ -336,7 +349,7 @@ export default function OnboardingPage() {
         <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-3">
           <Check className="w-7 h-7 text-primary" />
         </div>
-        <h2 className="text-xl font-bold">Review Your Profile</h2>
+        <h2 className="text-xl font-semibold">Review Your Profile</h2>
         <p className="text-sm text-muted-foreground mt-1">Make sure everything looks correct.</p>
       </div>
 
@@ -376,21 +389,16 @@ export default function OnboardingPage() {
         {/* Progress bar */}
         <div className="mb-6">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-medium text-muted-foreground">Step {step + 1} of {totalSteps}</span>
-            <span className="text-xs font-medium text-primary">{Math.round(((step + 1) / totalSteps) * 100)}%</span>
+            <span className="text-xs font-mono font-semibold text-muted-foreground">Step {step + 1} of {totalSteps}</span>
+            <span className="text-xs font-mono font-semibold text-primary tabular-nums">{Math.round(((step + 1) / totalSteps) * 100)}%</span>
           </div>
-          <div className="h-1.5 rounded-full bg-secondary overflow-hidden">
-            <motion.div
-              className="h-full rounded-full bg-primary"
-              initial={{ width: 0 }}
-              animate={{ width: `${((step + 1) / totalSteps) * 100}%` }}
-              transition={{ duration: 0.3 }}
-            />
+          <div className="meter !h-3" role="progressbar" aria-valuemin={1} aria-valuemax={totalSteps} aria-valuenow={step + 1} aria-label="Setup progress">
+            <i style={{ '--w': `${((step + 1) / totalSteps) * 100}%` } as React.CSSProperties} />
           </div>
         </div>
 
         {/* Step content */}
-        <div className="rounded-2xl border border-border bg-card p-6 shadow-sm min-h-[420px] flex flex-col">
+        <div className="sheet dark:!shadow-[8px_8px_0_color-mix(in_oklab,var(--foreground)_22%,transparent)] border-border bg-card p-6 min-h-[420px] flex flex-col">
           <div className="flex-1">
             <AnimatePresence mode="wait" custom={direction}>
               <motion.div

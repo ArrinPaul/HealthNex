@@ -12,6 +12,9 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useMutation } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import { toast } from 'sonner';
+import { ensureOnline } from '@/lib/offline';
+import { friendlyError } from '@/lib/friendlyError';
+import { cleanHealthData, commonHealthError, MAX_NOTES } from '../../../convex/lib/healthValidation';
 
 export default function HealthReportForm() {
   const { t } = useTranslation();
@@ -56,8 +59,11 @@ export default function HealthReportForm() {
     location: '',
     date: '',
     age: '',
-    gender: ''
+    gender: '',
+    severity: ''
   });
+  const [error, setError] = useState('');
+  const today = new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD in local time
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -77,8 +83,8 @@ export default function HealthReportForm() {
         setFormData(prev => ({
           ...prev,
           patientName: result.data.patientName || prev.patientName,
-          age: result.data.age || prev.age,
-          gender: result.data.gender || prev.gender,
+          age: result.data.age != null ? String(result.data.age) : prev.age,
+          gender: (['Male', 'Female', 'Other', 'Prefer not to say'].find(g => g.toLowerCase() === String(result.data.gender || '').trim().toLowerCase()) ?? prev.gender),
           symptoms: result.data.symptoms || prev.symptoms,
         }));
         toast.success('Document Analyzed', { description: 'Patient details and symptoms successfully extracted.' });
@@ -97,23 +103,39 @@ export default function HealthReportForm() {
     e.preventDefault();
     if (!token) return toast.error("Authentication Required", { description: "Please login to submit a report" });
     
+    const symptoms = formData.symptoms.trim();
+    const place = formData.location.trim();
+    // The date the worker typed is the record date (today keeps the current time).
+    const timestamp = !formData.date ? undefined : formData.date === today ? Date.now() : new Date(`${formData.date}T00:00:00`).getTime();
+    const severity = formData.severity ? Number(formData.severity) : undefined;
+    const cleaned = cleanHealthData('symptom', { patientName: formData.patientName, age: formData.age, gender: formData.gender });
+    const problem =
+      cleaned.error ||
+      (!symptoms ? 'Describe the symptoms' : '') ||
+      (symptoms.length > MAX_NOTES ? `Symptoms are too long (max ${MAX_NOTES} characters)` : '') ||
+      (!place ? 'Enter a location' : '') ||
+      commonHealthError({ severity, timestamp });
+    if (problem) {
+      setError(problem);
+      return;
+    }
+    setError('');
+    if (!ensureOnline()) return;
+
     setLoading(true);
     try {
       await (addReport as any)({
         token,
         type: "symptom",
-        data: {
-          patientName: formData.patientName,
-          age: formData.age,
-          gender: formData.gender
-        },
+        data: cleaned.data,
         location: {
           latitude: coords?.lat || 20.5937,
           longitude: coords?.lng || 78.9629,
-          address: formData.location
+          address: place
         },
-        severity: 5,
-        notes: formData.symptoms
+        severity,
+        notes: symptoms,
+        timestamp
       });
       toast.success(t('reportSuccess', 'Health report submitted successfully!'));
       setFormData({
@@ -122,24 +144,23 @@ export default function HealthReportForm() {
         location: '',
         date: '',
         age: '',
-        gender: ''
+        gender: '',
+        severity: ''
       });
       setCoords(null);
     } catch (err) {
       console.error(err);
-      toast.error(t('reportError', 'Failed to submit report.'));
+      setError(friendlyError(err, t('reportError', 'Failed to submit report.')));
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <Card className="backdrop-blur-xl bg-card/60 border-border/50 shadow-xl overflow-hidden relative">
-      {/* Decorative gradient blob */}
-      <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl -mr-32 -mt-32 pointer-events-none" />
+    <Card className="sheet dark:!shadow-[8px_8px_0_color-mix(in_oklab,var(--foreground)_22%,transparent)] dark:!shadow-[8px_8px_0_color-mix(in_oklab,var(--foreground)_22%,transparent)] overflow-hidden relative rounded-md">
       
-      <CardHeader className="border-b border-border/40 bg-muted/20 pb-6">
-        <CardTitle className="text-xl flex items-center gap-2">
+      <CardHeader className="border-b-2 border-border pb-4">
+        <CardTitle className="text-sm font-mono font-semibold flex items-center gap-2">
           <Upload className="w-5 h-5 text-primary" />
           {t('submitReport')}
         </CardTitle>
@@ -150,8 +171,8 @@ export default function HealthReportForm() {
         <form onSubmit={handleSubmit} className="space-y-8">
           
           {/* AI Upload Section - Prominently featured */}
-          <div className="bg-secondary/20 rounded-xl p-1 border border-border/50">
-            <div className="relative border-2 border-dashed border-primary/20 rounded-lg p-10 text-center hover:border-primary/50 hover:bg-primary/5 transition-all cursor-pointer group overflow-hidden">
+          <div className="p-1 border border-border">
+            <div className="relative border-2 border-dashed border-primary/20 rounded-lg p-4 text-center hover:border-primary/50 hover:bg-primary/5 transition-all cursor-pointer group overflow-hidden">
               <input 
                 id="upload"
                 type="file" 
@@ -168,25 +189,23 @@ export default function HealthReportForm() {
               {processing ? (
                 <div className="flex flex-col items-center justify-center space-y-4">
                   <div className="relative">
-                    <div className="absolute inset-0 bg-primary/20 rounded-full blur-md animate-pulse" />
+                    
                     <Loader2 className="w-12 h-12 animate-spin text-primary relative z-10" />
                   </div>
                   <div className="space-y-1">
-                    <p className="text-base font-semibold text-foreground tracking-tight">Automated clinical OCR is extracting data...</p>
-                    <p className="text-sm text-muted-foreground">Parsing symptoms, patient details, and severity.</p>
+                    <p className="text-base font-semibold text-foreground tracking-tight">Reading the report…</p>
+                    <p className="text-sm text-muted-foreground">This takes a few seconds.</p>
                   </div>
                 </div>
               ) : (
-                <div className="flex flex-col items-center justify-center space-y-3">
-                  <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
-                    <Upload className="w-8 h-8 text-primary" />
-                  </div>
+                <div className="flex flex-col items-center justify-center space-y-2">
+                  <Upload className="w-6 h-6 text-primary" />
                   <div>
                     <p className="text-base font-medium text-foreground">
-                      Auto-fill with Medical Document
+                      Fill in from a photo of the report
                     </p>
                     <p className="text-sm text-muted-foreground mt-1">
-                      Drag & drop or click to upload a photo of the health report
+                      Tap to choose a photo. You can check and change every value before saving.
                     </p>
                   </div>
                 </div>
@@ -196,35 +215,36 @@ export default function HealthReportForm() {
 
           <div className="flex items-center gap-4">
             <div className="h-px bg-border flex-1" />
-            <span className="text-xs font-medium text-muted-foreground uppercase tracking-widest">Or enter manually</span>
+            <span className="text-xs font-medium text-muted-foreground ">Or type it in</span>
             <div className="h-px bg-border flex-1" />
           </div>
 
           <div className="grid md:grid-cols-2 gap-x-6 gap-y-6">
             <div className="space-y-2 group">
-              <Label htmlFor="patientName" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider group-focus-within:text-primary transition-colors">
+              <Label htmlFor="patientName" className="text-sm font-medium text-muted-foreground group-focus-within:text-foreground transition-colors">
                 {t('patientName')}
               </Label>
               <Input
                 id="patientName"
                 value={formData.patientName}
                 onChange={(e) => setFormData({ ...formData, patientName: e.target.value })}
+                maxLength={100}
                 required
                 className="bg-background/50 focus:bg-background transition-colors h-11"
-                placeholder="John Doe"
+                placeholder="Full name of the patient"
               />
             </div>
 
             <div className="space-y-2 group">
               <div className="flex items-center justify-between">
-                <Label htmlFor="location" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider group-focus-within:text-primary transition-colors">
+                <Label htmlFor="location" className="text-sm font-medium text-muted-foreground group-focus-within:text-foreground transition-colors">
                   {t('location')}
                 </Label>
                 <button
                   type="button"
                   onClick={handleDetectGPS}
                   disabled={locating}
-                  className="text-[10px] font-bold text-primary hover:underline flex items-center gap-1"
+                  className="text-xs font-semibold text-primary hover:underline flex items-center gap-1"
                 >
                   <MapPin className="w-3 h-3" />
                   {locating ? 'Detecting...' : coords ? `GPS Tagged (${coords.lat.toFixed(2)}, ${coords.lng.toFixed(2)})` : 'Attach GPS'}
@@ -234,6 +254,7 @@ export default function HealthReportForm() {
                 id="location"
                 value={formData.location}
                 onChange={(e) => setFormData({ ...formData, location: e.target.value })}
+                maxLength={200}
                 required
                 className="bg-background/50 focus:bg-background transition-colors h-11"
                 placeholder="District or City"
@@ -242,12 +263,14 @@ export default function HealthReportForm() {
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2 group">
-                <Label htmlFor="age" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider group-focus-within:text-primary transition-colors">
+                <Label htmlFor="age" className="text-sm font-medium text-muted-foreground group-focus-within:text-foreground transition-colors">
                   {t('age', 'Age')}
                 </Label>
                 <Input
                   id="age"
                   type="number"
+                  min={0}
+                  max={120}
                   value={formData.age}
                   onChange={(e) => setFormData({ ...formData, age: e.target.value })}
                   required
@@ -257,22 +280,24 @@ export default function HealthReportForm() {
               </div>
 
               <div className="space-y-2 group">
-                <Label htmlFor="gender" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider group-focus-within:text-primary transition-colors">
+                <Label htmlFor="gender" className="text-sm font-medium text-muted-foreground group-focus-within:text-foreground transition-colors">
                   {t('gender', 'Gender')}
                 </Label>
-                <Input
+                <select
                   id="gender"
                   value={formData.gender}
                   onChange={(e) => setFormData({ ...formData, gender: e.target.value })}
                   required
-                  className="bg-background/50 focus:bg-background transition-colors h-11"
-                  placeholder="M/F/Other"
-                />
+                  className="w-full h-11 rounded-md border border-input bg-background/50 px-3 text-sm"
+                >
+                  <option value="">Select</option>
+                  {['Male', 'Female', 'Other', 'Prefer not to say'].map((g) => <option key={g} value={g}>{g}</option>)}
+                </select>
               </div>
             </div>
 
             <div className="space-y-2 group">
-              <Label htmlFor="date" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider group-focus-within:text-primary transition-colors">
+              <Label htmlFor="date" className="text-sm font-medium text-muted-foreground group-focus-within:text-foreground transition-colors">
                 {t('date')}
               </Label>
               <Input
@@ -280,6 +305,7 @@ export default function HealthReportForm() {
                 type="date"
                 value={formData.date}
                 onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+                max={today}
                 required
                 className="bg-background/50 focus:bg-background transition-colors h-11"
               />
@@ -287,18 +313,40 @@ export default function HealthReportForm() {
           </div>
 
           <div className="space-y-2 group">
-            <Label htmlFor="symptoms" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider group-focus-within:text-primary transition-colors">
+            <Label htmlFor="symptoms" className="text-sm font-medium text-muted-foreground group-focus-within:text-foreground transition-colors">
               {t('symptoms')}
             </Label>
             <Textarea
               id="symptoms"
               value={formData.symptoms}
               onChange={(e) => setFormData({ ...formData, symptoms: e.target.value })}
+              maxLength={MAX_NOTES + 1}
+              aria-describedby="symptoms-count"
               required
               className="bg-background/50 focus:bg-background transition-colors min-h-[120px] resize-none"
               placeholder="Describe symptoms in detail..."
             />
+            <p id="symptoms-count" className={`text-xs ${formData.symptoms.length > MAX_NOTES ? 'text-destructive' : 'text-muted-foreground'}`}>
+              {formData.symptoms.length}/{MAX_NOTES}{formData.symptoms.length > MAX_NOTES ? ` · Symptoms are too long (max ${MAX_NOTES} characters)` : ''}
+            </p>
           </div>
+
+          <div className="space-y-2 group">
+            <Label htmlFor="severity" className="text-sm font-medium text-muted-foreground">Severity (optional)</Label>
+            <select
+              id="severity"
+              value={formData.severity}
+              onChange={(e) => setFormData({ ...formData, severity: e.target.value })}
+              className="w-full h-11 rounded-md border border-input bg-background/50 px-3 text-sm"
+            >
+              <option value="">Not rated</option>
+              {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
+                <option key={n} value={n}>{n} ({n <= 3 ? 'low' : n <= 7 ? 'medium' : 'high'})</option>
+              ))}
+            </select>
+          </div>
+
+          {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
 
           <div className="pt-2">
             <Button 
@@ -308,9 +356,9 @@ export default function HealthReportForm() {
             >
               {loading ? (
                 <span className="flex items-center gap-2">
-                  <Loader2 className="w-5 h-5 animate-spin" /> Committing to Ledger...
+                  <Loader2 className="w-5 h-5 animate-spin" /> Saving…
                 </span>
-              ) : t('submit')}
+              ) : 'Save report'}
             </Button>
           </div>
         </form>

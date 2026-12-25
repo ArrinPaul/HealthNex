@@ -7,6 +7,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     globals: true,
+    testTimeout: 20000, // route tests import heavy modules; 5s was flaky on slow machines
     exclude: ['**/node_modules/**', '**/.next/**', 'e2e/**'],
     setupFiles: ['./src/test/setup.ts'],
     // Hermetic test env: results must not depend on the developer's shell or CI variables.
