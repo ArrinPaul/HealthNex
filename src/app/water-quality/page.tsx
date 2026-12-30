@@ -1,16 +1,15 @@
 "use client";
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { useMutation } from 'convex/react';
 import { api } from '../../../convex/_generated/api';
 import { useAuth } from '@/contexts/AuthContext';
 import ProtectedRoute from '@/components/layout/ProtectedRoute';
+import { PageHeader } from '@/components/ui/page-header';
 import WaterSearch from '@/components/water/WaterSearch';
 import WaterResults from '@/components/water/WaterResults';
-import HistoricalTrends from '@/components/water/HistoricalTrends';
-import { motion } from 'framer-motion';
-import { Droplet, Activity } from 'lucide-react';
 
 export default function WaterQualityPage() {
   const { t } = useTranslation();
@@ -28,54 +27,31 @@ export default function WaterQualityPage() {
 
   return (
     <ProtectedRoute allowedRoles={['admin', 'health-worker']}>
-      <div className="flex flex-col gap-6 animate-in fade-in duration-500 relative">
-        {/* Page Header */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-border/40">
-          <div>
-            <div className="flex items-center gap-2 mb-1.5">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary/60 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
-              </span>
-              <span className="text-[10px] text-primary font-semibold uppercase tracking-wider">Environmental Monitoring</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">Water Quality</h1>
-            <p className="text-xs text-muted-foreground mt-1">Monitor water quality parameters using environmental data</p>
+      <div className="flex flex-col relative">
+        <PageHeader eyebrow="Water" title={t('waterQuality')} description="Enter a place to estimate water contamination risk from current rain, humidity and temperature. This is an estimate, not a lab test of the water." />
+
+        <div className="grid lg:grid-cols-3 gap-8 items-start">
+          <div className="lg:col-span-2 space-y-6">
+            <WaterSearch onResults={handleResults} loading={loading} setLoading={setLoading} />
+            {results && <WaterResults results={results} />}
           </div>
+
+          <aside className="space-y-6 text-sm">
+            <section className="border border-border border-l-4 border-l-destructive bg-card p-4">
+              <h2 className="text-xs font-mono font-semibold text-muted-foreground">If water looks or smells unsafe</h2>
+              <ol className="list-decimal pl-5 mt-3 space-y-2 text-muted-foreground">
+                <li>Stop using it for drinking and cooking.</li>
+                <li>Boil it at a rolling boil for at least one minute, then let it cool in a clean, covered container.</li>
+                <li>If you cannot boil it, use chlorine tablets as the label says.</li>
+                <li>Tell the health centre, and file a <Link href="/community-reports" className="text-primary underline underline-offset-2">community report</Link> so others are warned.</li>
+              </ol>
+            </section>
+            <section>
+              <h2 className="text-xs font-mono font-semibold text-muted-foreground pb-2 border-b-2">What the estimate uses</h2>
+              <p className="mt-3 text-muted-foreground">Heavy rain and warm, humid weather raise the risk of contaminated water. The tool reads current weather for your place. It cannot see your actual water source, so confirm with a test kit or the local water authority.</p>
+            </section>
+          </aside>
         </div>
-
-        {/* Search */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-        >
-          <WaterSearch
-            onResults={handleResults}
-            loading={loading}
-            setLoading={setLoading}
-          />
-        </motion.div>
-
-        {/* Dynamic Results */}
-        {results && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="flex flex-col gap-4"
-          >
-            <WaterResults results={results} />
-          </motion.div>
-        )}
-
-        {/* Charts */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.15 }}
-        >
-          <HistoricalTrends />
-        </motion.div>
       </div>
     </ProtectedRoute>
   );

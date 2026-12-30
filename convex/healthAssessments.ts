@@ -55,7 +55,8 @@ export const getAssessmentStatus = queryWithAuth({
       .first();
 
     return {
-      needsOnboarding: user.role !== "admin" && !latestAssessment,
+      // Someone who finished onboarding (registration steps) is not asked again; only people who skipped it are.
+      needsOnboarding: user.role !== "admin" && !user.onboardingCompleted && !latestAssessment,
       latestAssessment,
     };
   }

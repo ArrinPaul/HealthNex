@@ -8,6 +8,7 @@ const withSerwist = withSerwistInit({
 });
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   images: {
     remotePatterns: [
       {
@@ -20,9 +21,6 @@ const nextConfig: NextConfig = {
       },
     ],
     formats: ['image/webp', 'image/avif'],
-  },
-  eslint: {
-    ignoreDuringBuilds: false,
   },
   
   // Performance optimizations for Vercel
@@ -41,31 +39,24 @@ const nextConfig: NextConfig = {
   // API routes optimization
   serverExternalPackages: ['@google/generative-ai'],
   
+  // The policies are pop-ups now (?legal=<slug>); keep the old page addresses working.
+  async redirects() {
+    return [
+      { source: '/privacy', destination: '/?legal=privacy', permanent: true },
+      { source: '/privacy-code', destination: '/?legal=security', permanent: true },
+      { source: '/cookies', destination: '/?legal=cookies', permanent: true },
+    ];
+  },
+
   // Headers for security and performance
   async headers() {
     const allowedOrigin = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
     const isProd = process.env.NODE_ENV === 'production';
-    // Pages: these headers used to exist for /api only, so HTML pages had no CSP or clickjacking protection.
-    // shortcut: 'unsafe-inline' scripts stay because Next's inline bootstrap needs a per-request nonce
-    // (middleware work); eval is dev-only. Replace with nonces when that is done.
-    const pageCsp = [
-      "default-src 'self'",
-      `script-src 'self' 'unsafe-inline'${isProd ? '' : " 'unsafe-eval'"}`,
-      "style-src 'self' 'unsafe-inline' https:",
-      "img-src 'self' https: data: blob:",
-      "font-src 'self' https: data:",
-      "connect-src 'self' https: wss:",
-      "worker-src 'self' blob:",
-      "object-src 'none'",
-      "base-uri 'self'",
-      "form-action 'self'",
-      "frame-ancestors 'none'",
-    ].join('; ');
+    // The page Content-Security-Policy (with a per-request script nonce) is set in src/middleware.ts.
     return [
       {
         source: '/:path*',
         headers: [
-          { key: 'Content-Security-Policy', value: pageCsp },
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'X-Frame-Options', value: 'DENY' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },

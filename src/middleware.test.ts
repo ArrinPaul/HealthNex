@@ -163,4 +163,67 @@ describe('Middleware Route Protection & Access Control (ROUTE-01, ROUTE-02)', ()
       expect(json.error).toContain('Forbidden');
     });
   });
+  describe('Sign-in pages for signed-in visitors (F1-08)', () => {
+    it('sends a signed-in user from /login and /register to /dashboard, but lets a signed-out user in', async () => {
+      const token = JWTService.generateToken({ userId: 'u1', email: 'a@example.com', role: 'public-user' });
+      for (const path of ['/login', '/register']) {
+        const res = await middleware(createRequest(path, token));
+        expect(res.status).toBe(307);
+        expect(res.headers.get('location')).toBe('http://localhost:3000/dashboard');
+        expect((await middleware(createRequest(path))).status).toBe(200);
+      }
+    });
+    it('a garbage cookie does not redirect (the form must stay reachable)', async () => {
+      expect((await middleware(createRequest('/login', 'not.a.token'))).status).toBe(200);
+    });
+  });
+
+  describe('Staff-only API routes (F8-01, F9-02, F5-02, F9-06)', () => {
+    const tok = (role: string) => JWTService.generateToken({ userId: 'u-' + role, email: role + '@example.com', role: role as any });
+    const paths = ['/api/water-quality', '/api/water-quality/analyze', '/api/predict', '/api/health-forecast', '/api/ai/analyze-symptoms', '/api/ai/process-report'];
+
+    paths.forEach((path) => {
+      it(`${path}: 403 for public-user, allowed for health-worker and admin`, async () => {
+        expect((await middleware(createRequest(path, tok('public-user')))).status).toBe(403);
+        expect((await middleware(createRequest(path, tok('health-worker')))).status).toBe(200);
+        expect((await middleware(createRequest(path, tok('admin')))).status).toBe(200);
+      });
+    });
+
+    it('/api/ai/symptom-checker now needs sign-in', async () => {
+      expect((await middleware(createRequest('/api/ai/symptom-checker'))).status).toBe(401);
+      expect((await middleware(createRequest('/api/ai/symptom-checker', tok('public-user')))).status).toBe(200);
+    });
+  });
+
+  describe('Page CSP (F10-02)', () => {
+    it('allows only YouTube for frames (lesson videos)', async () => {
+      const csp = (await middleware(createRequest('/'))).headers.get('content-security-policy') ?? '';
+      expect(csp).toContain('frame-src https://www.youtube-nocookie.com https://www.youtube.com');
+      expect(csp).toContain("frame-ancestors 'none'");
+    });
+  });
+});
+
+describe('Middleware hardening (F13-04, F13-08, F13-10)', () => {
+  it('answers TRACE and CONNECT with 405', async () => {
+    for (const method of ['TRACE', 'CONNECT']) {
+      // NextRequest refuses these methods, so hand the middleware a minimal stand-in.
+      const res = await middleware({ method, nextUrl: new URL('http://localhost:3000/'), cookies: { get: () => undefined }, headers: new Headers() } as any);
+      expect(res.status).toBe(405);
+    }
+  });
+  it('rejects a body over 1 MB on API routes but not on upload routes', async () => {
+    const big = { 'content-length': String(2 * 1024 * 1024), origin: 'http://localhost:3000', host: 'localhost:3000' };
+    const post = (path: string) => middleware(new NextRequest(`http://localhost:3000${path}`, { method: 'POST', headers: big }));
+    expect((await post('/api/user/profile')).status).toBe(413);
+    expect((await post('/api/user/credentials')).status).not.toBe(413);
+    expect((await post('/api/community-reports')).status).not.toBe(413);
+  });
+  it('sends signed-out visitors of the newly protected pages to /login', async () => {
+    for (const p of ['/chatbot', '/symptom-checker', '/onboarding', '/pending-approval']) {
+      const res = await middleware(new NextRequest(`http://localhost:3000${p}`));
+      expect(res.headers.get('location')).toContain('/login?callbackUrl=');
+    }
+  });
 });

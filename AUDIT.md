@@ -25,7 +25,7 @@ Everything marked FIXED is merged to `main` (pull requests #4 to #9, #19 to #28)
 | 14 | Three copies of the token check | PARTLY: middleware now shares the Convex verifier. Route handlers still use `jsonwebtoken` (Node only) | Phase 4 finish |
 | 15 | Login hid its own errors | FIXED | Phase 4 finish |
 | 16 | Cookie and token lifetimes disagreed | FIXED (both 1 day) | #6 |
-| 17 | Loose CSP, headers only on `/api` | PARTLY: headers and a CSP now cover every page, no eval in production. `unsafe-inline` scripts remain (needs nonces) | #26 |
+| 17 | Loose CSP, headers only on `/api` | FIXED: headers and a CSP cover every page; scripts need a per-request nonce, so no `unsafe-inline` and no eval in production (set in `src/middleware.ts`) | #26 |
 | 18 | `digest.txt` clutter | DONE | direct |
 | 19 | Convex guidelines file missing | DONE (Convex wrote its agent rules into `CLAUDE.md`) | #3 |
 
@@ -49,7 +49,7 @@ Everything marked FIXED is merged to `main` (pull requests #4 to #9, #19 to #28)
 
 - **You must do:** rotate `JWT_SECRET` and `CRON_SECRET` (they were shared in chat); set `SERVER_API_SECRET` and check `JWT_SECRET` on production Convex; run `npx convex deploy`, then `npx convex run stats:refreshSiteStats` once; run the email dry run on production; rename `NEXT_PUBLIC_OPENWEATHER_API_KEY` to `OPENWEATHER_API_KEY`; delete the unused GitHub secret `CONVEX_DEPLOY_KEY`.
 - **Decisions waiting on you:** delete the Docker and nginx files and other clutter; two teammate branches are unreviewed (`copilot/fix-b1f337d1...`, `fix/local-setup-and-modal-close`); Dependabot #14 (56 small updates).
-- **Engineering:** CSP nonces (remove `unsafe-inline`); upgrade Next.js to clear the last high (`postcss`); the login token is still returned in the response body because the browser sends it to Convex directly (moving to cookie-only needs a Convex auth integration); other routes still use per-instance rate limits; a deploy workflow (deploys are paused on purpose); the branch rule requires 0 approvals until a second reviewer exists.
+- **Engineering:** the login token is still returned in the response body because the browser sends it to Convex directly (moving to cookie-only needs a Convex auth integration); other routes still use per-instance rate limits; a deploy workflow (deploys are paused on purpose); the branch rule requires 0 approvals until a second reviewer exists.
 - **Not checked:** the UI components, the landing page content, the service worker and i18n files, and anything on a real production deployment.
 
 ## How to re-check

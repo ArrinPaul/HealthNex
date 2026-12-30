@@ -2,13 +2,11 @@
 
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Activity, BarChart2, TrendingUp, HelpCircle } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useDashboardAggregates } from '@/services/healthDataService';
 
 import {
-  LineChart, Line, BarChart, Bar, Cell,
+  LineChart, Line, BarChart, Bar,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
 } from 'recharts';
 
@@ -18,11 +16,11 @@ const AXIS_TICK = { fontSize: 11, fontWeight: 600, fill: 'var(--muted-foreground
 const TOOLTIP_STYLE = {
   backgroundColor: 'var(--popover)',
   border: '1px solid var(--border)',
-  borderRadius: '0.75rem',
+  borderRadius: '0.25rem',
   fontSize: '11px',
   fontWeight: 600,
   color: 'var(--popover-foreground)',
-  boxShadow: '0 8px 24px rgba(0, 0, 0, 0.12)',
+  boxShadow: 'none',
   padding: '10px 14px'
 };
 
@@ -86,7 +84,7 @@ export default function ChartsSection({ compact, trendsData, distributionData }:
             contentStyle={TOOLTIP_STYLE}
             cursor={{ stroke: 'var(--primary)', strokeWidth: 1, strokeDasharray: '4 4' }}
           />
-          <Bar dataKey="actual" fill="var(--primary)" radius={[6, 6, 0, 0]} name="Confirmed Cases" />
+          <Bar dataKey="actual" fill="var(--primary)" radius={[0, 0, 0, 0]} name="Confirmed Cases" />
         </BarChart>
       );
     }
@@ -132,7 +130,7 @@ export default function ChartsSection({ compact, trendsData, distributionData }:
   };
 
   const ChartContent = (
-    <div className="flex-1 min-h-0 w-full p-2 h-full bg-secondary/20 rounded-xl">
+    <div className="flex-1 min-h-0 w-full p-2 h-full ">
       <ResponsiveContainer width="100%" height="100%">
         {renderTrendChart()}
       </ResponsiveContainer>
@@ -141,74 +139,44 @@ export default function ChartsSection({ compact, trendsData, distributionData }:
 
   if (compact) return ChartContent;
 
-  return (
-    <div className="grid gap-6 lg:grid-cols-2">
-      {/* Dynamic Line/Bar Trend Chart */}
-      <Card className="bg-card border border-border/80 rounded-2xl overflow-hidden shadow-lg hover:border-primary/20 transition-all duration-300">
-        <CardHeader className="border-b border-border/60 bg-secondary/20 py-4 px-5 flex flex-row items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Activity className="w-4.5 h-4.5 text-primary" />
-            <CardTitle className="text-sm font-bold text-foreground">{t('casesTrend', 'Case Trends')}</CardTitle>
-          </div>
-          
-          {/* Interactive Chart Type Toggle */}
-          <div className="flex bg-secondary p-0.5 rounded-lg border border-border/85 text-[10px] font-bold">
-            <button 
-              onClick={() => setChartType("line")}
-              className={`px-2 py-1 rounded-md transition-all ${chartType === "line" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
-            >
-              Line
-            </button>
-            <button 
-              onClick={() => setChartType("bar")}
-              className={`px-2 py-1 rounded-md transition-all ${chartType === "bar" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
-            >
-              Bar
-            </button>
-          </div>
-        </CardHeader>
-        <CardContent className="h-[300px] p-4">
-          {ChartContent}
-        </CardContent>
-      </Card>
+  const total = currentDistribution.reduce((n: number, d: any) => n + Number(d.value || 0), 0) || 1;
+  const max = Math.max(1, ...currentDistribution.map((d: any) => Number(d.value || 0)));
+  const ranked = [...currentDistribution].sort((x: any, y: any) => Number(y.value) - Number(x.value));
 
-      {/* Distribution categories Bar Chart */}
-      <Card className="bg-card border border-border/80 rounded-2xl overflow-hidden shadow-lg hover:border-primary/20 transition-all duration-300">
-        <CardHeader className="border-b border-border/60 bg-secondary/20 py-4 px-5 flex flex-row items-center gap-2">
-          <BarChart2 className="w-4.5 h-4.5 text-primary" />
-          <CardTitle className="text-sm font-bold text-foreground">{t('waterQualityTrend', 'Cases by Category')}</CardTitle>
-        </CardHeader>
-        <CardContent className="h-[300px] p-4">
-          <div className="flex-1 min-h-0 w-full p-2 h-full bg-secondary/20 rounded-xl">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={currentDistribution}>
-                <CartesianGrid strokeDasharray="3 3" stroke={AXIS_STROKE} strokeOpacity={0.6} vertical={false} />
-                <XAxis
-                  dataKey="name"
-                  axisLine={{ stroke: AXIS_STROKE, strokeWidth: 1 }}
-                  tickLine={false}
-                  tick={AXIS_TICK}
-                />
-                <YAxis
-                  axisLine={{ stroke: AXIS_STROKE, strokeWidth: 1 }}
-                  tickLine={false}
-                  tick={AXIS_TICK}
-                />
-                <Tooltip contentStyle={TOOLTIP_STYLE} />
-                <Bar 
-                  dataKey="value" 
-                  radius={[6, 6, 0, 0]} 
-                  name="Active Incidents"
-                >
-                  {currentDistribution?.map((entry: any, index: number) => (
-                    <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
+  return (
+    <div className="space-y-6">
+      <section className="sheet dark:!shadow-[8px_8px_0_color-mix(in_oklab,var(--foreground)_22%,transparent)]">
+        <div className="border-b-2 border-border px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-xs font-mono font-semibold text-muted-foreground">{t('casesTrend', 'Case Trends')}</h3>
+          <div className="flex border border-border text-xs font-mono font-semibold" role="group" aria-label="Chart type">
+            {(['line', 'bar'] as const).map((k) => (
+              <button
+                key={k}
+                aria-pressed={chartType === k}
+                onClick={() => setChartType(k)}
+                className={`px-3 h-8 max-md:h-11 capitalize transition-colors ${chartType === k ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground'}`}
+              >
+                {k}
+              </button>
+            ))}
           </div>
-        </CardContent>
-      </Card>
+        </div>
+        <div className="h-[340px] p-4">{ChartContent}</div>
+      </section>
+
+      <section className="border border-border bg-card">
+        <h3 className="text-xs font-mono font-semibold text-muted-foreground border-b-2 border-border px-5 py-3">{t('waterQualityTrend', 'Cases by Category')}</h3>
+        <ol className="divide-y divide-dashed divide-border">
+          {ranked.map((d: any, i: number) => (
+            <li key={d.name} className="grid grid-cols-[1.5rem_1fr_auto] items-center gap-x-3 gap-y-2 px-5 py-3">
+              <span className="font-mono text-xs text-muted-foreground tabular-nums">{String(i + 1).padStart(2, '0')}</span>
+              <span className="text-sm">{d.name}</span>
+              <span className="font-mono text-sm font-semibold tabular-nums">{d.value} <span className="text-xs text-muted-foreground">{Math.round((Number(d.value) / total) * 100)}%</span></span>
+              <div className="col-start-2 col-span-2 meter" style={{ ['--w' as any]: `${(Number(d.value) / max) * 100}%`, height: 10 }} role="img" aria-label={`${d.name}: ${d.value}`}><i style={{ width: 'var(--w)' }} /></div>
+            </li>
+          ))}
+        </ol>
+      </section>
     </div>
   );
 }

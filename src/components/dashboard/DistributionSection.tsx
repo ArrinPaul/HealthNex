@@ -33,7 +33,7 @@ export default function DistributionSection({ compact, distributionData }: Distr
   const currentData = distributionData || aggregates?.distribution || defaultDistribution;
 
   if (!isMounted) {
-    return <div className="h-full flex items-center justify-center animate-pulse bg-[var(--surface-2)] text-[8px] font-bold uppercase tracking-widest opacity-20">Loading...</div>;
+    return <div className="h-full flex items-center justify-center animate-pulse bg-[var(--surface-2)] text-[8px] font-semibold opacity-20">Loading...</div>;
   }
 
   return (
@@ -77,8 +77,8 @@ export default function DistributionSection({ compact, distributionData }: Distr
         </ResponsiveContainer>
         {/* Center Text Indicator */}
         <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-          <span className="text-[9px] uppercase tracking-wider text-muted-foreground font-semibold">Total</span>
-          <span className="text-sm font-bold text-foreground">
+          <span className="text-xs text-muted-foreground font-semibold">Total</span>
+          <span className="text-sm font-semibold text-foreground">
             {currentData?.reduce((acc: number, item: any) => acc + (item.value || 0), 0) || 0}
           </span>
         </div>
@@ -93,9 +93,9 @@ export default function DistributionSection({ compact, distributionData }: Distr
            >
               <div className="flex items-center gap-2 min-w-0">
                 <div className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: COLORS[index % COLORS.length] }} />
-                <span className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider truncate">{d.name}</span>
+                <span className="text-xs text-muted-foreground font-semibold truncate">{d.name}</span>
               </div>
-              <span className="text-xs font-bold text-foreground font-mono bg-background/50 px-2 py-0.5 rounded border border-border/20">{d.value}</span>
+              <span className="text-xs font-semibold text-foreground font-mono bg-background/50 px-2 py-0.5 rounded border border-border/20">{d.value}</span>
            </div>
          ))}
       </div>

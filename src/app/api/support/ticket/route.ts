@@ -2,7 +2,7 @@ import { NextRequest } from 'next/server';
 import { JWTService } from '@/lib/jwt';
 import { ConvexHttpClient } from 'convex/browser';
 import { api } from '../../../../../convex/_generated/api';
-import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
+import { checkRateLimit, getClientIp, refundRateLimit, retryText } from '@/lib/rateLimit';
 import { privateJsonResponse } from '@/lib/apiResponse';
 
 const convexUrl = process.env.NEXT_PUBLIC_CONVEX_URL;
@@ -13,19 +13,6 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function POST(request: NextRequest) {
   try {
-    // 1. Enforce rate limiting: 10 accepted tickets per client IP per hour (3,600,000 ms)
-    const clientIp = getClientIp(request);
-    const rateLimit = checkRateLimit(`support-ticket:${clientIp}`, 10, 3600000);
-    if (!rateLimit.allowed) {
-      return privateJsonResponse(
-        {
-          error: 'Rate limit exceeded: Too many support ticket submissions. Please try again later.',
-          retryAfterMs: rateLimit.retryAfterMs,
-        },
-        { status: 429 }
-      );
-    }
-
     // 2. Parse and validate JSON payload safely
     let body: any;
     try {
@@ -100,15 +87,34 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // 6. Invoke Convex support mutation with server secret
-    const ticketId = await convex.mutation(api.support.sendTicket, {
+    // 6. Rate limit only now: invalid or server-failed posts must not use up the visitor's allowance.
+    const rateKey = `support-ticket:${getClientIp(request)}`;
+    const rateLimit = checkRateLimit(rateKey, 10, 3600000);
+    if (!rateLimit.allowed) {
+      return privateJsonResponse(
+        {
+          error: `You have sent too many support tickets. Please try again in ${retryText(rateLimit.retryAfterMs)}.`,
+          retryAfterMs: rateLimit.retryAfterMs,
+        },
+        { status: 429 }
+      );
+    }
+
+    // 7. Invoke Convex support mutation with server secret
+    let ticketId;
+    try {
+      ticketId = await convex.mutation(api.support.sendTicket, {
       secret: supportSecret,
       name: name.trim(),
       email: email.trim(),
       subject: subject.trim(),
       message: message.trim(),
       token: authToken,
-    });
+      });
+    } catch (e) {
+      refundRateLimit(rateKey);
+      throw e;
+    }
 
     return privateJsonResponse(
       {

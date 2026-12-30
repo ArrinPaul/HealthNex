@@ -103,3 +103,5 @@ skills-lock.json
 # Playwright
 /test-results/
 /playwright-report/
+public/sw.js
+public/swe-worker-*.js

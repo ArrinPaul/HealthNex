@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { checkRateLimit, getClientIp, retryText } from '@/lib/rateLimit';
 
 export const runtime = 'edge';
 
@@ -39,25 +40,6 @@ function parseFacility(element: OverpassElement, userLat: number, userLng: numbe
   const website = tags.website || tags['contact:website'] || '';
   const openingHours = tags.opening_hours || '';
 
-  let isOpen: boolean | null = null;
-  if (openingHours) {
-    try {
-      const now = new Date();
-      const dayNames = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
-      const today = dayNames[now.getDay()];
-      const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-
-      const todayRange = openingHours.match(new RegExp(`${today}.*?(\\d{2}:\\d{2})-(\\d{2}:\\d{2})`));
-      if (todayRange) {
-        isOpen = timeStr >= todayRange[1] && timeStr <= todayRange[2];
-      } else if (openingHours.includes('24/7')) {
-        isOpen = true;
-      }
-    } catch {
-      isOpen = null;
-    }
-  }
-
   const facilityType = tags.amenity === 'hospital'
     ? (tags.healthcare === 'hospital' || !tags.healthcare ? 'hospital' :
        tags.healthcare === 'clinic' ? 'clinic' :
@@ -85,7 +67,6 @@ function parseFacility(element: OverpassElement, userLat: number, userLng: numbe
     lat,
     lng,
     distance: Math.round(distance * 100) / 100,
-    isOpen,
     openingHours,
     specialties,
     operator: tags.operator || tags.network || '',
@@ -93,18 +74,40 @@ function parseFacility(element: OverpassElement, userLat: number, userLng: numbe
   };
 }
 
+const CACHE_TTL_MS = 15 * 60 * 1000;
+const hospitalCache = new Map<string, { at: number; body: any }>();
+
 export async function GET(request: NextRequest) {
   try {
+    const limit = checkRateLimit(`hospitals:${getClientIp(request)}`, 60, 60000);
+    if (!limit.allowed) {
+      return NextResponse.json({ error: `Too many requests. Please try again in ${retryText(limit.retryAfterMs)}.` }, { status: 429 });
+    }
     const { searchParams } = new URL(request.url);
-    const lat = parseFloat(searchParams.get('lat') || '28.6139');
-    const lng = parseFloat(searchParams.get('lng') || '77.2090');
-    const radius = parseFloat(searchParams.get('radius') || '10');
+    const latStr = searchParams.get('lat');
+    const lngStr = searchParams.get('lng');
+    if (!latStr?.trim() || !lngStr?.trim()) {
+      return NextResponse.json({ error: 'lat and lng are required' }, { status: 400 });
+    }
+    // Number() rejects trailing junk such as "12abc", which parseFloat would accept.
+    const lat = Number(latStr);
+    const lng = Number(lngStr);
+    const radius = Number(searchParams.get('radius') || '10');
     const type = searchParams.get('type') || 'all';
+    if (!['all', 'hospital', 'pharmacy'].includes(type)) {
+      return NextResponse.json({ error: 'type must be all, hospital or pharmacy' }, { status: 400 });
+    }
 
     // Bad numbers or a huge radius would make the Overpass query cover the whole map.
-    if (!(Math.abs(lat) <= 90) || !(Math.abs(lng) <= 180) || !(radius > 0) || radius > 50) {
+    if (!Number.isFinite(lat) || !Number.isFinite(lng) || !Number.isFinite(radius) || !(Math.abs(lat) <= 90) || !(Math.abs(lng) <= 180) || !(radius > 0) || radius > 50) {
       return NextResponse.json({ error: 'Invalid lat, lng or radius (radius must be 1-50 km)' }, { status: 400 });
     }
+
+    // Overpass is a free shared service and fails now and then. Remember answers for a while, and serve the last
+    // good one if every server is down. shortcut: per-instance memory, max 200 areas; use a shared cache if traffic grows.
+    const cacheKey = `${lat.toFixed(3)},${lng.toFixed(3)},${radius},${type}`;
+    const cached = hospitalCache.get(cacheKey);
+    if (cached && Date.now() - cached.at < CACHE_TTL_MS) return NextResponse.json(cached.body);
 
     const latDelta = radius / 111;
     const lngDelta = radius / (111 * Math.cos((lat * Math.PI) / 180));
@@ -138,7 +141,7 @@ export async function GET(request: NextRequest) {
       try {
         response = await fetch(endpoint, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'HealthNex/1.0 (public health app)' },
           body: `data=${encodeURIComponent(query)}`,
           signal: AbortSignal.timeout(12000),
         });
@@ -152,6 +155,7 @@ export async function GET(request: NextRequest) {
     }
 
     if (!response || !response.ok) {
+      if (cached) return NextResponse.json({ ...cached.body, meta: { ...cached.body.meta, stale: true } });
       throw new Error(`All Overpass endpoints failed: ${lastError}`);
     }
 
@@ -164,7 +168,7 @@ export async function GET(request: NextRequest) {
       .sort((a, b) => a.distance - b.distance)
       .slice(0, 50);
 
-    return NextResponse.json({
+    const body = {
       facilities,
       meta: {
         center: { lat, lng },
@@ -172,12 +176,16 @@ export async function GET(request: NextRequest) {
         count: facilities.length,
         source: 'OpenStreetMap',
       },
-    });
+    };
+    if (hospitalCache.size >= 200) hospitalCache.delete(hospitalCache.keys().next().value as string);
+    hospitalCache.set(cacheKey, { at: Date.now(), body });
+    return NextResponse.json(body);
   } catch (error: any) {
     console.error('Hospital API error:', error);
+    // The map-data service is a free shared one that is sometimes down: say so, without internal text.
     return NextResponse.json(
-      { error: error.message || 'Failed to fetch hospital data', facilities: [] },
-      { status: 500 }
+      { error: 'Facility data is temporarily unavailable. Please try again in a minute.', facilities: [] },
+      { status: 502 }
     );
   }
 }

@@ -8,9 +8,9 @@ const call = (fn: any, ctx: any, args: any) => (fn._handler || fn)(ctx, args);
 const tok = (userId: string, role: string) => JWTService.generateToken({ userId, email: 'a@b.co', role });
 
 describe('Phase 3: Convex public surface', () => {
-  it('getPendingOutbreaks rejects public users and needs a token', async () => {
+  it('getPendingOutbreaks gives public users an empty list and needs a token', async () => {
     const ctx = { db: { get: vi.fn().mockResolvedValue({ _id: 'u1', role: 'public-user', isActive: true }) } };
-    await expect(call(getPendingOutbreaks, ctx, { token: tok('u1', 'public-user') })).rejects.toThrow('Unauthorized');
+    expect(await call(getPendingOutbreaks, ctx, { token: tok('u1', 'public-user') })).toEqual([]);
     await expect(call(getPendingOutbreaks, ctx, {})).rejects.toThrow();
   });
 

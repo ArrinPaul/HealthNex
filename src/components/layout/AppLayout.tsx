@@ -23,7 +23,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     '/mission-state',
     '/help',
     '/documentation',
-    '/organization'
+    '/organization',
+    '/privacy',
+    '/pending-approval',
+    '/onboarding'
   ];
   
   const isPublicPage = publicRoutes.includes(pathname);
@@ -37,12 +40,16 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   );
   const needsOnboarding = statusQuery?.needsOnboarding === true;
   const [showModal, setShowModal] = useState(false);
-  // Once dismissed, don't re-open for the rest of the session.
+  // Once dismissed, don't re-open for the rest of the session (kept in sessionStorage so a page reload does not bring it back).
+  const dismissKey = `healthnex:assessor-dismissed:${user?.id ?? ''}`;
   const [onboardingDismissed, setOnboardingDismissed] = useState(false);
+  const dismissedThisSession = onboardingDismissed || (() => {
+    try { return typeof window !== 'undefined' && sessionStorage.getItem(dismissKey) === '1'; } catch { return false; }
+  })();
 
   // When status loads and they need onboarding, show it
   // But only if we're not on a public page to avoid annoying popups on public pages
-  if (!isPublicPage && needsOnboarding && !showModal && !onboardingDismissed) {
+  if (!isPublicPage && needsOnboarding && !showModal && !dismissedThisSession) {
     setShowModal(true);
   }
 
@@ -55,20 +62,17 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <div className="relative z-10 flex min-h-screen">
         <Navigation isCollapsed={isSidebarCollapsed} setIsCollapsed={setIsSidebarCollapsed} />
         
-        <main className={`flex-1 transition-all duration-300 ease-in-out ${isSidebarCollapsed ? 'lg:ml-[60px]' : 'lg:ml-56'}`}>
-          <div className="px-6 md:px-12 lg:px-16 py-8 max-w-8xl mx-auto pt-20 lg:pt-8">
-            <div className="bg-card border border-border rounded-2xl shadow-sm overflow-hidden flex flex-col min-h-[calc(100vh-80px)]">
-              <div className="flex-1 overflow-auto p-6 lg:p-8">
-                {children}
-              </div>
-            </div>
+        <main id="main-content" tabIndex={-1} className={`flex-1 min-w-0 ${isSidebarCollapsed ? 'lg:ml-[60px]' : 'lg:ml-56'}`}>
+          <div className="px-4 md:px-8 lg:px-10 py-6 pt-20 lg:pt-8 max-w-[1440px] mx-auto">
+            {user && <GlobalHUDAlert />}
+            {children}
           </div>
         </main>
       </div>
 
       <SymptomCheckerModal 
         isOpen={showModal} 
-        onClose={() => { setOnboardingDismissed(true); setShowModal(false); }}
+        onClose={() => { try { sessionStorage.setItem(dismissKey, '1'); } catch { /* storage blocked: stays closed until reload */ } setOnboardingDismissed(true); setShowModal(false); }}
         onComplete={() => setShowModal(false)}
         forceOnboarding={true}
       />

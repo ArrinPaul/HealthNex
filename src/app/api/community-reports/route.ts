@@ -18,14 +18,6 @@ export async function POST(request: NextRequest) {
 
   try {
     const clientIp = getClientIp(request);
-    const rateLimit = checkRateLimit(`community-report-submit:${clientIp}`, 10, 60000);
-    if (!rateLimit.allowed) {
-      return privateJsonResponse(
-        { error: 'Too many submissions. Please wait a moment before trying again.' },
-        { status: 429 }
-      );
-    }
-
     authToken = JWTService.extractTokenFromRequest(request);
     if (!authToken) {
       return privateJsonResponse(
@@ -39,6 +31,15 @@ export async function POST(request: NextRequest) {
       return privateJsonResponse(
         { error: 'Unauthorized: Invalid or expired session token.' },
         { status: 401 }
+      );
+    }
+
+    // Counted only after sign-in checks, so rejected signed-out posts do not use up the allowance.
+    const rateLimit = checkRateLimit(`community-report-submit:${clientIp}`, 10, 60000);
+    if (!rateLimit.allowed) {
+      return privateJsonResponse(
+        { error: 'Too many submissions. Please wait a moment before trying again.' },
+        { status: 429 }
       );
     }
 
@@ -62,7 +63,13 @@ export async function POST(request: NextRequest) {
     const lngRaw = formData.get('longitude');
     const severityRaw = formData.get('severity');
 
-    const description = typeof descriptionRaw === 'string' ? descriptionRaw.trim().slice(0, 2000) : '';
+    const description = typeof descriptionRaw === 'string' ? descriptionRaw.trim() : '';
+    if (description.length > 2000) {
+      return privateJsonResponse(
+        { error: 'Description is too long (max 2000 characters).' },
+        { status: 400 }
+      );
+    }
     if (!description) {
       return privateJsonResponse(
         { error: 'Problem description is required.' },
@@ -78,9 +85,11 @@ export async function POST(request: NextRequest) {
       ? titleRaw.trim().slice(0, 200)
       : (category === 'water' ? 'Unsafe Water Source' : 'Health Issue');
 
-    const latitude = Number(latRaw) || 20.5937;
-    const longitude = Number(lngRaw) || 78.9629;
-    if (latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) {
+    // A missing value keeps the old country-centre default; a given but non-numeric one is an error.
+    const given = (v: FormDataEntryValue | null) => typeof v === 'string' && v.trim() !== '';
+    const latitude = given(latRaw) ? Number(latRaw) : 20.5937;
+    const longitude = given(lngRaw) ? Number(lngRaw) : 78.9629;
+    if (!(Math.abs(latitude) <= 90) || !(Math.abs(longitude) <= 180)) {
       return privateJsonResponse(
         { error: 'Invalid coordinates provided.' },
         { status: 400 }

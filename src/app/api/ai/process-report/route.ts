@@ -18,7 +18,10 @@ export async function POST(request: NextRequest) {
       return privateJsonResponse({ error: 'File too large. Maximum size: 10MB' }, { status: 413 });
     }
 
-    const formData = await request.formData();
+    const formData = await request.formData().catch(() => null);
+    if (!formData) {
+      return privateJsonResponse({ error: 'Invalid upload.' }, { status: 400 });
+    }
     const image = formData.get('image') as File;
 
     if (!image) {
@@ -30,7 +33,7 @@ export async function POST(request: NextRequest) {
     }
 
     if (image.size > MAX_FILE_SIZE) {
-      return privateJsonResponse({ error: 'File too large. Maximum size: 10MB' }, { status: 400 });
+      return privateJsonResponse({ error: 'File too large. Maximum size: 10MB' }, { status: 413 });
     }
 
     const geminiApiKey = process.env.GOOGLE_AI_API_KEY;
@@ -89,7 +92,8 @@ export async function POST(request: NextRequest) {
 
     return privateJsonResponse({ data: JSON.parse(text) });
   } catch (error) {
+    // The AI provider failing is a gateway problem, not a server bug.
     console.error('OCR Error:', error);
-    return privateJsonResponse({ error: 'Failed to process document' }, { status: 500 });
+    return privateJsonResponse({ error: 'Failed to process document' }, { status: 502 });
   }
 }

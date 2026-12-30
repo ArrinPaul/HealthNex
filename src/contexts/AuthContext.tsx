@@ -12,6 +12,8 @@ export interface User {
   role: UserRole;
   location: string;
   verificationStatus: string;
+  hasVerificationDoc?: boolean;
+  verificationNote?: string | null;
   requestedRole?: string;
   onboardingCompleted?: boolean;
   dateOfBirth?: string;
@@ -26,6 +28,7 @@ export interface User {
   bloodGroup?: string;
   medicalConditions?: string[];
   occupation?: string;
+  phone?: string;
 }
 
 // Public users get immediate access to their (limited) feature set — no admin
@@ -64,24 +67,30 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const checkSession = async () => {
-      try {
-        const response = await fetch('/api/auth/me');
-        if (response.ok) {
-          const data = await response.json();
-          const u = data.user;
-          setUser(u);
-          if (data.token) setToken(data.token);
-          setIsAuthenticated(true);
-        } else {
-          setUser(null);
-          setToken(null);
-          setIsAuthenticated(false);
+      // Only a 401/403 means "signed out". A slow or failing backend (5xx, network error) is retried first,
+      // so a brief hiccup does not send people to the login page mid-task.
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          const response = await fetch('/api/auth/me');
+          if (response.ok) {
+            const data = await response.json();
+            setUser(data.user);
+            if (data.token) setToken(data.token);
+            setIsAuthenticated(true);
+            break;
+          }
+          if (response.status === 401 || response.status === 403) {
+            setUser(null);
+            setToken(null);
+            setIsAuthenticated(false);
+            break;
+          }
+        } catch (error) {
+          console.error('Session check failed:', error);
         }
-      } catch (error) {
-        console.error('Session check failed:', error);
-      } finally {
-        setIsLoading(false);
+        if (attempt < 2) await new Promise((r) => setTimeout(r, 1000));
       }
+      setIsLoading(false);
     };
 
     checkSession();
@@ -95,13 +104,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setUser(data.user);
         if (data.token) setToken(data.token);
         setIsAuthenticated(true);
+      } else if (response.status === 401 || response.status === 403) {
+        setUser(null);
+        setToken(null);
+        setIsAuthenticated(false);
       }
     } catch {}
   };
 
+  // The token the page holds lasts 15 minutes; ask for a fresh one every 10 while signed in.
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    const id = setInterval(() => { void refreshUser(); }, 10 * 60 * 1000);
+    return () => clearInterval(id);
+  }, [isAuthenticated]);
+
   const login = async (email: string, password: string): Promise<User> => {
     try {
-      setIsLoading(true);
       const response = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -128,14 +147,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } catch (error) {
       console.error('Login error:', error);
       throw error;
-    } finally {
-      setIsLoading(false);
     }
   };
 
   const register = async (name: string, email: string, password: string, role: UserRole, location: string, verificationDoc?: string) => {
     try {
-      setIsLoading(true);
       const response = await fetch('/api/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -157,8 +173,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } catch (error) {
       console.error('Registration error:', error);
       throw error;
-    } finally {
-      setIsLoading(false);
     }
   };
 
@@ -198,6 +212,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setUser(null);
       setToken(null);
       setIsAuthenticated(false);
+      // Hard navigation so the signed-out login page opens cleanly, without a callbackUrl for the page just left.
+      if (typeof window !== 'undefined') window.location.assign('/login');
     }
   };
 

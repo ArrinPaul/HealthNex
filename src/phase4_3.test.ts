@@ -334,7 +334,7 @@ describe('Phase 4.3 / SEC-ABUSE-01: Support Ticket API Gateway & Direct Mutation
       const limitedRes = await POST(limitedReq);
       expect(limitedRes.status).toBe(429);
       const limitedData = await limitedRes.json();
-      expect(limitedData.error).toContain('Rate limit exceeded');
+      expect(limitedData.error).toMatch(/try again in \d+ minutes/);
       expect(typeof limitedData.retryAfterMs).toBe('number');
     });
 

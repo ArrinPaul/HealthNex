@@ -58,11 +58,18 @@ describe('checkRateLimit', () => {
 });
 
 describe('getClientIp', () => {
-  it('returns x-forwarded-for header value', () => {
+  it('uses the last x-forwarded-for value, not the client-supplied first one', () => {
     const request = new Request('http://localhost', {
       headers: { 'x-forwarded-for': '1.2.3.4, 5.6.7.8' }
     });
-    expect(getClientIp(request)).toBe('1.2.3.4');
+    expect(getClientIp(request)).toBe('5.6.7.8');
+  });
+
+  it('prefers x-real-ip over x-forwarded-for', () => {
+    const request = new Request('http://localhost', {
+      headers: { 'x-real-ip': '9.8.7.6', 'x-forwarded-for': '1.2.3.4' }
+    });
+    expect(getClientIp(request)).toBe('9.8.7.6');
   });
 
   it('returns x-real-ip header value', () => {
@@ -72,8 +79,8 @@ describe('getClientIp', () => {
     expect(getClientIp(request)).toBe('9.8.7.6');
   });
 
-  it('returns 127.0.0.1 as fallback', () => {
+  it('returns unknown as fallback', () => {
     const request = new Request('http://localhost');
-    expect(getClientIp(request)).toBe('127.0.0.1');
+    expect(getClientIp(request)).toBe('unknown');
   });
 });
