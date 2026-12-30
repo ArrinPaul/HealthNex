@@ -304,7 +304,6 @@ When a vector-borne or waterborne outbreak is confirmed in your district, execut
     setQuizError(false);
     setActiveTab('video');
     setVideoError(false);
-    toast.info(`Lesson opened: ${mod.title}`, { id: 'lesson-opened' }); // fixed id: never shows twice
   };
 
   const navigateModule = (direction: 'prev' | 'next') => {

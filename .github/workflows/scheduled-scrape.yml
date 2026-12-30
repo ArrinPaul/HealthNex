@@ -1,0 +1,26 @@
+name: Disease data refresh
+
+# Calls the scraper route once a day. Needs repo secret CRON_SECRET (same value as on the host)
+# and repo variable APP_URL (for example https://your-domain). Does nothing until both are set.
+on:
+  schedule:
+    - cron: "30 2 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  refresh:
+    name: Call scrape-diseases
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      APP_URL: ${{ vars.APP_URL }}
+      CRON_SECRET: ${{ secrets.CRON_SECRET }}
+    steps:
+      - name: Call the route
+        run: |
+          if [ -z "$APP_URL" ] || [ -z "$CRON_SECRET" ]; then echo "APP_URL or CRON_SECRET not set, skipping"; exit 0; fi
+          code=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 120 -H "Authorization: Bearer $CRON_SECRET" "$APP_URL/api/cron/scrape-diseases")
+          echo "status $code"
+          [ "$code" = "200" ]
