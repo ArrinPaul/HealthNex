@@ -372,7 +372,7 @@ When a vector-borne or waterborne outbreak is confirmed in your district, execut
         {/* Interactive Lesson Overlay Modal */}
         <Dialog open={!!selectedModule} onOpenChange={(open) => { if (!open) setSelectedModule(null); }}>
           {selectedModule && (
-              <DialogContent showCloseButton={false} className="bg-card border-2 border-border rounded-md w-full max-w-4xl sm:max-w-4xl max-h-[85vh] overflow-hidden flex flex-col gap-0 p-0 shadow-[8px_8px_0_color-mix(in_oklab,var(--foreground)_22%,transparent)] relative text-left">
+              <DialogContent showCloseButton={false} className="bg-card border-2 border-border rounded-md w-full max-w-4xl sm:max-w-4xl max-h-[85vh] overflow-hidden flex flex-col gap-0 p-0 shadow-[8px_8px_0_color-mix(in_oklab,var(--foreground)_22%,transparent)] text-left">
                 <DialogDescription className="sr-only">Lesson: {selectedModule.title}</DialogDescription>
                 {/* Modal Close Button */}
                 <button

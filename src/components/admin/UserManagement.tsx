@@ -264,7 +264,7 @@ export default function UserManagement() {
                       <div className="space-y-2 pt-2 mt-1 border-t border-dashed border-border" role="group" aria-label="Confirm">
                         <p className="text-sm font-medium">{confirming.kind === 'approve' ? `Approve ${u.name} as health worker?` : `Reject ${u.name}'s request?`}</p>
                         {confirming.kind === 'reject' && (
-                          <Input aria-label="Reason (optional)" placeholder="Reason (optional, shown to the user)" maxLength={200} value={rejectReason} onChange={(e) => setRejectReason(e.target.value)} className="h-11 max-w-sm" />
+                          <Input aria-label="Reason (optional)" placeholder="Reason (optional)" title="The reason is shown to the user" maxLength={200} value={rejectReason} onChange={(e) => setRejectReason(e.target.value)} className="h-11 max-w-sm" />
                         )}
                         <div className="flex gap-2">
                           <Button size="sm" className="min-h-11" disabled={loadingId === u._id} onClick={() => handleVerifyStatus(u._id, confirming!.kind === 'approve' ? 'verified' : 'rejected', confirming!.kind === 'reject' ? rejectReason : undefined)}>Confirm</Button>

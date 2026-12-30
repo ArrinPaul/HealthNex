@@ -157,7 +157,7 @@ export default function VerificationQueue() {
               <div className="space-y-2 border-2 border-border bg-card p-3" role="group" aria-label="Confirm">
                 <p className="text-sm font-medium">{confirming.kind === 'approve' ? `Approve ${u.name} as health worker?` : `Reject ${u.name}'s request?`}</p>
                 {confirming.kind === 'reject' && (
-                  <Input aria-label="Reason (optional)" placeholder="Reason (optional, shown to the user)" maxLength={200} value={rejectReason} onChange={(e) => setRejectReason(e.target.value)} className="h-11" />
+                  <Input aria-label="Reason (optional)" placeholder="Reason (optional)" title="The reason is shown to the user" maxLength={200} value={rejectReason} onChange={(e) => setRejectReason(e.target.value)} className="h-11" />
                 )}
                 <div className="flex gap-2">
                   <Button size="sm" className="min-h-11" disabled={loadingId === u._id} onClick={() => (confirming!.kind === 'approve' ? handleApprove(u._id) : handleReject(u._id))}>Confirm</Button>
